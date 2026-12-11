@@ -32,7 +32,7 @@ const EstimateLife = 15 * time.Minute
 
 // jobLocks say what a kind may not run beside, in one project.
 var jobLocks = map[string]string{
-	"source.generate.seeds": "generate", "source.generate.docs": "generate", "source.distill": "generate",
+	"source.import": "import", "source.generate.seeds": "generate", "source.generate.docs": "generate", "source.distill": "generate",
 	"quality.run": "quality", "dataset.build": "dataset", "evaluation.run": "eval",
 }
 
@@ -69,18 +69,24 @@ func (s *Server) startJob(ctx context.Context, q *Req, kind string, inputs json.
 	if len(inputs) == 0 {
 		inputs = json.RawMessage(`{}`)
 	}
-	vol, ok := s.Files.(artifacts.Volume)
-	if !ok {
-		return nil, errors.New("jobs need the artifact volume")
-	}
-	dir, err := vol.ProjectDir(q.Caller.TenantID, q.Project.Name)
+	sc, err := s.jobScope(q)
 	if err != nil {
 		return nil, err
 	}
-	if err := k.check(ctx, jobScope{Store: q.Store, Settings: q.Project.Settings, Dir: dir}, inputs); err != nil {
+	if err := k.check(ctx, sc, inputs); err != nil {
 		return nil, err
 	}
 	return q.Store.CreateJob(ctx, kind, lockFor(kind, inputs), inputs, map[string]any{}, q.Author)
+}
+
+// jobScope is the request's project, to check a job's inputs against.
+func (s *Server) jobScope(q *Req) (jobScope, error) {
+	vol, ok := s.Files.(artifacts.Volume)
+	if !ok {
+		return jobScope{}, errors.New("this needs the artifact volume")
+	}
+	dir, err := vol.ProjectDir(q.Caller.TenantID, q.Project.Name)
+	return jobScope{Store: q.Store, Settings: q.Project.Settings, Dir: dir}, err
 }
 
 // confirmJob queues an awaiting job again once its token and inputs match.
@@ -266,6 +272,7 @@ func (s *Server) startJobAction(ctx context.Context, c module.Caller, project, a
 // ---- Pages ----
 
 var jobsBody = template.Must(template.New("jobs").Funcs(template.FuncMap{"json": func(b json.RawMessage) string { return string(b) }}).Parse(`
+<p><a href="{{.Base}}/uploads">{{.V.T "Uploads and imports" "上传与导入"}}</a></p>
 {{if .Operator}}<div class="card"><h2>{{.V.T "Start a job" "启动作业"}}</h2>
 <form method="post" action="{{.Base}}/jobs">
 <label>{{.V.T "Kind" "类型"}} <select name="kind">{{range .Kinds}}<option>{{.}}</option>{{end}}</select></label>
@@ -322,10 +329,8 @@ func (s *Server) jobsPage(w http.ResponseWriter, r *http.Request) {
 	}
 	js, err := q.Store.Jobs(r.Context(), 100)
 	kinds := make([]string, 0, len(JobKinds))
-	for k, def := range JobKinds {
-		if def.unavailable == "" {
-			kinds = append(kinds, k)
-		}
+	for k := range JobKinds {
+		kinds = append(kinds, k)
 	}
 	sort.Strings(kinds)
 	base := jobsBase(q.Caller.TenantID, q.Project.Name)

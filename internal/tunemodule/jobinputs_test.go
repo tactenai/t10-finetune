@@ -17,6 +17,7 @@ import (
 	"t10-finetune/internal/curation"
 	"t10-finetune/internal/llm"
 	"t10-finetune/internal/projectcfg"
+	"t10-finetune/internal/uploads"
 )
 
 // post starts a job through the API as the project's operator.
@@ -56,7 +57,11 @@ func (f *workerFixture) finishedRun() string {
 func TestEachKindTakesOnlyItsInputs(t *testing.T) {
 	f := newWorkerFixture(t, nil)
 	run := f.finishedRun()
+	csv := f.upload("faq.csv", "question,answer\nHow?,So.\n")
+	doc := f.upload("policy.md", "Refunds take fourteen days.")
 	good := map[string]string{
+		"source.import":         `{"upload":"` + csv + `","format":"csv","user_field":"question","assistant_field":"answer","category":"faq"}`,
+		"source.generate.docs":  `{"uploads":["` + doc + `"],"per_passage":1,"fake":true}`,
 		"source.generate.seeds": `{"seed_ids":["` + f.ids[0] + `"],"n":2,"seeds_per_call":1,"category":"returns","instructions":"short"}`,
 		"source.distill":        `{"limit":3,"fake":true}`,
 		"quality.run":           `{"no_judge":true,"rescore":false,"spend_limit":1}`,
@@ -66,7 +71,7 @@ func TestEachKindTakesOnlyItsInputs(t *testing.T) {
 		"run.cancel":            `{"run_id":"` + run + `"}`,
 		"evaluation.run":        `{"run_id":"` + run + `"}`,
 	}
-	for kind, def := range JobKinds {
+	for kind := range JobKinds {
 		t.Run(kind, func(t *testing.T) {
 			before := f.count()
 			code, body := f.post(kind, `{"sede":1,"fake":true}`)
@@ -75,12 +80,6 @@ func TestEachKindTakesOnlyItsInputs(t *testing.T) {
 			}
 			if code, body := f.post(kind, `[1]`); code != 400 || f.count() != before {
 				t.Fatalf("not an object: %d %s", code, body)
-			}
-			if def.unavailable != "" {
-				if code, body := f.post(kind, `{}`); code != 400 || !strings.Contains(body, "uploaded files") || f.count() != before {
-					t.Fatalf("unavailable: %d %s", code, body)
-				}
-				return
 			}
 			in, ok := good[kind]
 			if !ok {
@@ -126,11 +125,19 @@ func TestInputsCannotReachOutsideTheProject(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	theirUpload, _, err := uploads.Dir(filepath.Join(f.volume(), "ten_other", "sales", "data", "sources")).Save("notes.md", "usr_x", strings.NewReader("User: a secret"))
+	if err != nil {
+		t.Fatal(err)
+	}
 	for _, c := range []struct {
 		kind, inputs string
 		code         int
 	}{
 		{"source.generate.docs", `{"paths":["../../ten_other/sales/notes.md"]}`, 400},
+		{"source.generate.docs", `{"uploads":["../../../../ten_other/sales/notes.md"]}`, 404},
+		{"source.generate.docs", `{"uploads":["` + theirUpload.ID + `"]}`, 404},
+		{"source.import", `{"upload":"` + theirUpload.ID + `","format":"transcript"}`, 404},
+		{"source.import", `{"upload":"../../../../ten_other/sales/notes.md","format":"transcript"}`, 404},
 		{"source.generate.seeds", `{"seed_file":"../../ten_other/sales/notes.md"}`, 400},
 		{"source.generate.seeds", `{"seed_ids":["` + theirs.ID + `"],"n":1,"seeds_per_call":1}`, 404},
 		{"quality.run", `{"config":"../../ten_other/sales/configs/a.yaml"}`, 400},
@@ -296,11 +303,9 @@ func TestJobInputsAreDocumented(t *testing.T) {
 	want := map[string][]string{}
 	for kind, def := range JobKinds {
 		var own []string
-		if def.unavailable == "" {
-			for _, f := range def.fields {
-				if f != "fake" && f != "spend_limit" { // every kind's; in the text
-					own = append(own, f)
-				}
+		for _, f := range def.fields {
+			if f != "fake" && f != "spend_limit" { // every kind's; in the text
+				own = append(own, f)
 			}
 		}
 		want[kind] = own

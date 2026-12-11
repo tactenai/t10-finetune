@@ -3,6 +3,7 @@ package sourcing
 import (
 	"bufio"
 	"bytes"
+	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
@@ -20,100 +21,126 @@ import (
 // complete sessions have to be logged by the harness client.
 var ErrNotASession = errors.New("not a complete session (no task or no assistant turns): sessions must be logged by the harness client, not the tool server")
 
-// importSessions reads JSONL agent sessions in OpenAI or Anthropic message format. Each line
-// is {"messages": [...], "tools": [...]?, "system": ...?, "category": ...?}; "tools" on a line
-// overrides the tools file.
-func importSessions(ctx context.Context, s *curation.Store, r io.Reader, path string, m Mapping) (*ImportReport, error) {
-	var defaultTools []curation.ToolDef
-	if m.ToolsFile != "" {
-		b, err := os.ReadFile(m.ToolsFile)
-		if err != nil {
-			return nil, err
-		}
-		if defaultTools, err = ParseToolDefs(b); err != nil {
-			return nil, fmt.Errorf("%s: %w", m.ToolsFile, err)
+// session is one line of a session log: a session ready to add, or why it can't be.
+type session struct {
+	line     int
+	msgs     []curation.Message
+	tools    []curation.ToolDef
+	category string
+	taskID   string
+	err      error
+}
+
+// readSessions reads JSONL agent sessions in OpenAI or Anthropic message format and gives each
+// to fn. Each line is {"messages": [...], "tools": [...]?, "system": ...?, "category": ...?};
+// "tools" on a line overrides the mapping's.
+func readSessions(r io.Reader, m Mapping, fn func(session) error) error {
+	name, defs := m.ToolsFile, m.Tools
+	if len(defs) == 0 && name != "" {
+		var err error
+		if defs, err = os.ReadFile(name); err != nil {
+			return err
 		}
 	}
-	rep := &ImportReport{File: path}
-	base := filepath.Base(path)
-	seenSets := map[string]bool{}
+	var defaultTools []curation.ToolDef
+	if len(defs) > 0 {
+		var err error
+		if defaultTools, err = ParseToolDefs(defs); err != nil {
+			return fmt.Errorf("%s: %w", cmp.Or(name, "tool definitions"), err)
+		}
+	}
 	sc := bufio.NewScanner(r)
 	sc.Buffer(make([]byte, 1<<20), 64<<20)
-	notSession := 0
-	for line := 1; sc.Scan(); line++ {
+	n := 0
+	for line := 1; !m.full(n) && sc.Scan(); line++ {
 		text := bytes.TrimSpace(sc.Bytes())
 		if len(text) == 0 {
 			continue
 		}
-		fail := func(err error) {
-			rep.Errors = append(rep.Errors, RowError{Line: line, Reason: err.Error()})
+		n++
+		x := parseSession(text, m.Format, defaultTools)
+		x.line = line
+		if err := fn(x); err != nil {
+			return err
+		}
+	}
+	return sc.Err()
+}
+
+func parseSession(text []byte, format string, defaultTools []curation.ToolDef) session {
+	var raw struct {
+		Messages json.RawMessage `json:"messages"`
+		Tools    json.RawMessage `json:"tools"`
+		System   json.RawMessage `json:"system"`
+		Category string          `json:"category"`
+		TaskID   string          `json:"task_id"`
+	}
+	if err := json.Unmarshal(text, &raw); err != nil {
+		return session{err: fmt.Errorf("not a JSON object: %w", err)}
+	}
+	x := session{category: raw.Category, taskID: raw.TaskID, tools: defaultTools}
+	if format == "anthropic" {
+		x.msgs, x.err = fromAnthropic(raw.Messages, raw.System)
+	} else {
+		x.msgs, x.err = fromOpenAI(raw.Messages)
+	}
+	if x.err != nil {
+		return x
+	}
+	if x.err = completeSession(x.msgs); x.err != nil {
+		return x
+	}
+	if len(raw.Tools) > 0 {
+		var err error
+		if x.tools, err = ParseToolDefs(raw.Tools); err != nil {
+			x.err = fmt.Errorf("tools: %w", err)
+			return x
+		}
+	}
+	if len(x.tools) == 0 {
+		x.err = errors.New("no tool definitions: pass --tools with the tools the harness offered (or a \"tools\" field per line)")
+	}
+	return x
+}
+
+// importSessions adds the sessions of a log as drafts.
+func importSessions(ctx context.Context, s *curation.Store, r io.Reader, path string, m Mapping) (*ImportReport, error) {
+	rep := &ImportReport{File: path}
+	base := filepath.Base(path)
+	seenSets := map[string]bool{}
+	notSession := 0
+	err := readSessions(r, m, func(x session) error {
+		skip := func(err error) error {
+			rep.Errors = append(rep.Errors, RowError{Line: x.line, Reason: err.Error()})
 			if errors.Is(err, ErrNotASession) {
 				notSession++
 			}
+			return nil
 		}
-		var raw struct {
-			Messages json.RawMessage `json:"messages"`
-			Tools    json.RawMessage `json:"tools"`
-			System   json.RawMessage `json:"system"`
-			Category string          `json:"category"`
-			TaskID   string          `json:"task_id"`
+		if x.err != nil {
+			return skip(x.err)
 		}
-		if err := json.Unmarshal(text, &raw); err != nil {
-			fail(fmt.Errorf("not a JSON object: %w", err))
-			continue
+		ts, err := s.PutToolSet(ctx, Importer, m.Harness, m.HarnessVersion, x.tools)
+		if err != nil {
+			return skip(fmt.Errorf("tools: %w", err))
 		}
-		var msgs []curation.Message
-		var err error
-		if m.Format == "anthropic" {
-			msgs, err = fromAnthropic(raw.Messages, raw.System)
-		} else {
-			msgs, err = fromOpenAI(raw.Messages)
+		rec, err := s.CreateRecord(ctx, Importer, curation.NewRecord{Messages: x.msgs, Category: cmp.Or(x.category, m.Category), ToolSet: ts.Hash,
+			Provenance: curation.Provenance{Origin: curation.OriginImport, SourceRef: fmt.Sprintf("%s:%d", base, x.line),
+				Harness: m.Harness, HarnessVersion: m.HarnessVersion, TaskID: x.taskID}})
+		if errors.Is(err, curation.ErrInvalidMessages) {
+			return skip(err)
 		}
 		if err != nil {
-			fail(err)
-			continue
-		}
-		if err := completeSession(msgs); err != nil {
-			fail(err)
-			continue
-		}
-		tools := defaultTools
-		if len(raw.Tools) > 0 {
-			if tools, err = ParseToolDefs(raw.Tools); err != nil {
-				fail(fmt.Errorf("tools: %w", err))
-				continue
-			}
-		}
-		if len(tools) == 0 {
-			fail(errors.New("no tool definitions: pass --tools with the tools the harness offered (or a \"tools\" field per line)"))
-			continue
-		}
-		ts, err := s.PutToolSet(ctx, Importer, m.Harness, m.HarnessVersion, tools)
-		if err != nil {
-			fail(fmt.Errorf("tools: %w", err))
-			continue
-		}
-		cat := raw.Category
-		if cat == "" {
-			cat = m.Category
-		}
-		rec, err := s.CreateRecord(ctx, Importer, curation.NewRecord{Messages: msgs, Category: cat, ToolSet: ts.Hash,
-			Provenance: curation.Provenance{Origin: curation.OriginImport, SourceRef: fmt.Sprintf("%s:%d", base, line),
-				Harness: m.Harness, HarnessVersion: m.HarnessVersion, TaskID: raw.TaskID}})
-		if err != nil {
-			if errors.Is(err, curation.ErrInvalidMessages) {
-				fail(err)
-				continue
-			}
-			return rep, err
+			return err
 		}
 		rep.Created = append(rep.Created, rec.ID)
 		if !seenSets[ts.Hash] {
 			seenSets[ts.Hash] = true
 			rep.ToolSets = append(rep.ToolSets, ts.Hash)
 		}
-	}
-	if err := sc.Err(); err != nil {
+		return nil
+	})
+	if err != nil {
 		return rep, err
 	}
 	if len(rep.Created) == 0 && notSession > 0 && notSession == len(rep.Errors) {

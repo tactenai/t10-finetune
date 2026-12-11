@@ -138,7 +138,7 @@ func TestAgentsRefusedOnPersonRoutes(t *testing.T) {
 	if len(s.personRoutes) == 0 {
 		t.Fatal("no person routes registered")
 	}
-	fill := strings.NewReplacer("{tenant}", admin.TenantID, "{project}", "sales", "{id}", f.rec, "{pid}", "1", "{version}", "v1", "{run}", "run_1", "{job}", "job_1", "{batch}", "b_1", "{name}", "x", "{kind}", "review", "{$}", "")
+	fill := strings.NewReplacer("{tenant}", admin.TenantID, "{project}", "sales", "{id}", f.rec, "{pid}", "1", "{version}", "v1", "{run}", "run_1", "{job}", "job_1", "{batch}", "b_1", "{upload}", "u1", "{name}", "x", "{kind}", "review", "{$}", "")
 	for _, pattern := range s.personRoutes {
 		method, path, _ := strings.Cut(pattern, " ")
 		for _, tok := range []string{"agent:tune:read,tune:review,tune:operate,tune:admin", "agent-apply"} {

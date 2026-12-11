@@ -78,12 +78,14 @@ func GenerateSeeds(ctx context.Context, e *Env, in SeedsInput) (*sourcing.GenRep
 
 // DocsInput generates question-and-answer drafts grounded in documents (ft source generate docs).
 type DocsInput struct {
-	Paths        []string `json:"paths"`
-	PerPassage   int      `json:"per_passage"`
-	MaxPassages  int      `json:"max_passages,omitempty"`
-	ChunkChars   int      `json:"chunk_chars"`
-	Category     string   `json:"category,omitempty"`
-	Instructions string   `json:"instructions,omitempty"`
+	Paths []string `json:"paths"`
+	// Names are what the drafts call a path's document (by default its file name).
+	Names        map[string]string `json:"-"`
+	PerPassage   int               `json:"per_passage"`
+	MaxPassages  int               `json:"max_passages,omitempty"`
+	ChunkChars   int               `json:"chunk_chars"`
+	Category     string            `json:"category,omitempty"`
+	Instructions string            `json:"instructions,omitempty"`
 }
 
 // GenerateDocs generates drafts from document passages.
@@ -108,7 +110,7 @@ func GenerateDocs(ctx context.Context, e *Env, in DocsInput) (*sourcing.GenRepor
 		return nil, err
 	}
 	g := &sourcing.Generator{Store: e.Store, Client: c, Instructions: in.Instructions}
-	rep, err := g.GenerateFromDocuments(ctx, sourcing.DocOptions{Paths: in.Paths, PerPassage: in.PerPassage, MaxPassages: in.MaxPassages, ChunkChars: in.ChunkChars, Category: in.Category})
+	rep, err := g.GenerateFromDocuments(ctx, sourcing.DocOptions{Paths: in.Paths, Names: in.Names, PerPassage: in.PerPassage, MaxPassages: in.MaxPassages, ChunkChars: in.ChunkChars, Category: in.Category})
 	return rep, reportGen(e, rep, err, "created")
 }
 

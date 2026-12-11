@@ -10,13 +10,13 @@
 
 ## 2. Uploads and imports
 
-- [ ] 2.1 Add the uploads folder to `internal/artifacts` and the upload store (hash name, details file, list, delete, duplicate detection); verify tests for a hostile name, a repeated file, the 64 MB cap leaving no temporary file, and two projects with the same file
-- [ ] 2.2 Split row parsing from record creation in `internal/sourcing` and take a reader with a display name; verify existing importer and CLI tests pass unchanged and that a 20-row preview creates no records
-- [ ] 2.3 Add the uploads page (upload, list, choose columns and format, preview) for operators; verify page tests for CSV columns, a marked bad row, a reader seeing no upload form, and a cross-site post refused
-- [ ] 2.4 Add the `source.import` job kind with skipped lines in its result and the "already imported" tick; verify worker tests for 97 of 100 rows imported, provenance naming the original file and line, and a second import refused without the tick
-- [ ] 2.5 Support agent session formats with an uploaded tool definitions file; verify with `data/examples/sessions/` from the order-management template
-- [ ] 2.6 Let document generation take uploads; verify a job test whose drafts name the original file, and that the estimate comes first
-- [ ] 2.7 Document importing in `docs/t10-module.md`; verify by following it on a module started with `make alone`
+- [x] 2.1 Add the uploads folder to `internal/artifacts` and the upload store (hash name, details file, list, delete, duplicate detection); verify tests for a hostile name, a repeated file, the 64 MB cap leaving no temporary file, and two projects with the same file
+- [x] 2.2 Split row parsing from record creation in `internal/sourcing` and take a reader with a display name; verify existing importer and CLI tests pass unchanged and that a 20-row preview creates no records
+- [x] 2.3 Add the uploads page (upload, list, choose columns and format, preview) for operators; verify page tests for CSV columns, a marked bad row, a reader seeing no upload form, and a cross-site post refused
+- [x] 2.4 Add the `source.import` job kind with skipped lines in its result and the "already imported" tick; verify worker tests for 97 of 100 rows imported, provenance naming the original file and line, and a second import refused without the tick
+- [x] 2.5 Support agent session formats with an uploaded tool definitions file; verify with `data/examples/sessions/` from the order-management template
+- [x] 2.6 Let document generation take uploads; verify a job test whose drafts name the original file, and that the estimate comes first
+- [x] 2.7 Document importing in `docs/t10-module.md`; verify by following it on a running service and worker with an artifact folder (`make alone` runs neither a worker nor a volume)
 
 ## 3. Run and model settings
 

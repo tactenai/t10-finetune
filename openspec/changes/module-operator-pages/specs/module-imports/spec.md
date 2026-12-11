@@ -17,6 +17,10 @@ An operator SHALL be able to upload a file of up to 64 MB to a project they oper
 - **WHEN** an operator uploads a 65 MB file
 - **THEN** it is refused with the limit stated, and nothing is kept
 
+#### Scenario: Not UTF-8 text
+- **WHEN** an operator uploads an Excel workbook or a GBK-encoded CSV
+- **THEN** it is refused, saying to save it as UTF-8 text, and nothing is kept
+
 #### Scenario: Reviewer who doesn't operate
 - **WHEN** a reviewer who isn't an operator of the project posts a file
 - **THEN** it is refused, and nothing is kept
@@ -44,7 +48,7 @@ Before an import starts, the app SHALL show how the file's first 20 rows would b
 - **THEN** the preview marks row 3 with the reason
 
 ### Requirement: Import as a job
-Importing SHALL run as a job that adds each usable row as a draft record whose provenance names the original file name and line. The job's result SHALL give the number added and each skipped line with its reason.
+Importing SHALL run as a job that adds each usable row as a draft record whose provenance names the original file name and line. The job's result SHALL give the number added, the number skipped, and the first 1,000 skipped lines with their reasons.
 
 #### Scenario: Some rows unusable
 - **WHEN** an operator imports a 100-row file in which 3 rows have no reply

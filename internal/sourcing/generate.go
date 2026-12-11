@@ -1,6 +1,7 @@
 package sourcing
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
@@ -149,9 +150,10 @@ func (g *Generator) ExpandSeeds(ctx context.Context, o SeedOptions) (*GenReport,
 // DocOptions configures document-grounded generation.
 type DocOptions struct {
 	Paths       []string
-	PerPassage  int // Q&A pairs requested per passage (default 3)
-	MaxPassages int // 0 = all
-	ChunkChars  int // passage size (default 1500)
+	Names       map[string]string // what records call a path's document; its file name by default
+	PerPassage  int               // Q&A pairs requested per passage (default 3)
+	MaxPassages int               // 0 = all
+	ChunkChars  int               // passage size (default 1500)
 	Category    string
 }
 
@@ -170,6 +172,7 @@ func (g *Generator) GenerateFromDocuments(ctx context.Context, o DocOptions) (*G
 		if err != nil {
 			return rep, err
 		}
+		name := cmp.Or(o.Names[path], filepath.Base(path))
 		for pi, passage := range SplitPassages(string(data), o.ChunkChars) {
 			if o.MaxPassages > 0 && done >= o.MaxPassages {
 				break
@@ -192,7 +195,7 @@ func (g *Generator) GenerateFromDocuments(ctx context.Context, o DocOptions) (*G
 				rec, err := g.Store.CreateRecord(ctx, g.author("generator"), curation.NewRecord{
 					Messages: []curation.Message{{Role: "user", Content: qa.Question}, {Role: "assistant", Content: qa.Answer}},
 					Category: o.Category,
-					Provenance: curation.Provenance{Origin: curation.OriginDocument, SourceRef: fmt.Sprintf("%s#passage-%d", filepath.Base(path), pi+1),
+					Provenance: curation.Provenance{Origin: curation.OriginDocument, SourceRef: fmt.Sprintf("%s#passage-%d", name, pi+1),
 						Passage: passage, Model: res.Model, PromptVersion: res.PromptVersion},
 				})
 				if errors.Is(err, curation.ErrInvalidMessages) {

@@ -47,11 +47,27 @@ type seedsInputs struct {
 
 type docsInputs struct {
 	JobInputs
-	PerPassage   int    `json:"per_passage"`
-	MaxPassages  int    `json:"max_passages"`
-	ChunkChars   int    `json:"chunk_chars"`
-	Category     string `json:"category"`
-	Instructions string `json:"instructions"`
+	Uploads      []string `json:"uploads"`
+	PerPassage   int      `json:"per_passage"`
+	MaxPassages  int      `json:"max_passages"`
+	ChunkChars   int      `json:"chunk_chars"`
+	Category     string   `json:"category"`
+	Instructions string   `json:"instructions"`
+}
+
+type importInputs struct {
+	JobInputs
+	Upload         string `json:"upload"`
+	Format         string `json:"format"` // jsonl, csv, transcript, openai-tools or anthropic; by default what the name suggests
+	SystemField    string `json:"system_field"`
+	UserField      string `json:"user_field"`
+	AssistantField string `json:"assistant_field"`
+	CategoryField  string `json:"category_field"`
+	Category       string `json:"category"`
+	ToolsUpload    string `json:"tools_upload"` // the tool definitions an agent session format needs
+	Harness        string `json:"harness"`
+	HarnessVersion string `json:"harness_version"`
+	Again          bool   `json:"again"` // import a file that was already imported
 }
 
 type distillInputs struct {
@@ -100,8 +116,6 @@ type jobKind struct {
 	check func(ctx context.Context, sc jobScope, in json.RawMessage) error
 	// run checks the inputs again and runs the operation, in the project's folder.
 	run func(ctx context.Context, sc jobScope, e *ops.Env, in json.RawMessage) (any, error)
-	// unavailable is why the kind can't be started yet; "" when it can.
-	unavailable string
 }
 
 // newKind makes a kind whose inputs are defaults overlaid with what was given.
@@ -247,10 +261,9 @@ func (sc jobScope) limit(in JobInputs, role string, others ...float64) error {
 
 // ---- The kinds ----
 
-const docsUnavailable = "generating from documents needs uploaded files, which the app doesn't take yet; run `ft source generate docs` in a local project"
-
 // JobKinds are the jobs the worker runs, each through its operation in internal/ops.
 var JobKinds = map[string]jobKind{
+	"source.import": newKind(importInputs{}, checkImport, runImport),
 	"source.generate.seeds": newKind(seedsInputs{},
 		func(ctx context.Context, sc jobScope, x seedsInputs) error {
 			for _, id := range x.SeedIDs {
@@ -265,17 +278,35 @@ var JobKinds = map[string]jobKind{
 		func(ctx context.Context, _ jobScope, e *ops.Env, x seedsInputs) (any, error) {
 			return ops.GenerateSeeds(ctx, e, ops.SeedsInput{SeedIDs: x.SeedIDs, N: x.N, SeedsPerCall: x.SeedsPerCall, Category: x.Category, Instructions: x.Instructions})
 		}),
-	"source.generate.docs": func() jobKind {
-		k := newKind(docsInputs{},
-			func(context.Context, jobScope, docsInputs) error {
-				return fmt.Errorf("%w: %s", errInvalidInputs, docsUnavailable)
-			},
-			func(context.Context, jobScope, *ops.Env, docsInputs) (any, error) {
-				return nil, errors.New(docsUnavailable)
-			})
-		k.unavailable = docsUnavailable
-		return k
-	}(),
+	"source.generate.docs": newKind(docsInputs{PerPassage: 3, ChunkChars: 1500},
+		func(_ context.Context, sc jobScope, x docsInputs) error {
+			if len(x.Uploads) == 0 {
+				return fmt.Errorf("%w: give uploads, the documents to generate from", errInvalidInputs)
+			}
+			for _, id := range x.Uploads {
+				u, err := sc.upload(id)
+				if err != nil {
+					return err
+				}
+				if !isDocument(u.Name) {
+					return fmt.Errorf("%w: %s isn't a Markdown or text file", errInvalidInputs, u.Name)
+				}
+			}
+			return sc.limit(x.JobInputs, "llm")
+		},
+		func(ctx context.Context, sc jobScope, e *ops.Env, x docsInputs) (any, error) {
+			in := ops.DocsInput{Names: map[string]string{}, PerPassage: x.PerPassage, MaxPassages: x.MaxPassages, ChunkChars: x.ChunkChars, Category: x.Category, Instructions: x.Instructions}
+			for _, id := range x.Uploads {
+				u, err := sc.upload(id)
+				if err != nil {
+					return nil, err
+				}
+				p := sc.uploads().Path(id)
+				in.Paths = append(in.Paths, p)
+				in.Names[p] = u.Name
+			}
+			return ops.GenerateDocs(ctx, e, in)
+		}),
 	"source.distill": newKind(distillInputs{},
 		func(_ context.Context, sc jobScope, x distillInputs) error { return sc.limit(x.JobInputs, "llm") },
 		func(ctx context.Context, _ jobScope, e *ops.Env, x distillInputs) (any, error) {

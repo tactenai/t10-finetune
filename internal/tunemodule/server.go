@@ -104,6 +104,15 @@ func (s *Server) Handler() http.Handler {
 	s.personRoute(inner, "GET /t/{tenant}/p/{project}/jobs/{job}", s.jobPage)
 	s.personRoute(inner, "POST /t/{tenant}/p/{project}/jobs/{job}/confirm", s.jobConfirm)
 	s.personRoute(inner, "POST /t/{tenant}/p/{project}/jobs/{job}/cancel", s.jobCancel)
+	s.personRoute(inner, "POST /v1/projects/{project}/uploads", s.apiUpload)
+	s.personRoute(inner, "GET /v1/projects/{project}/uploads", s.apiUploads)
+	s.personRoute(inner, "DELETE /v1/projects/{project}/uploads/{upload}", s.apiDeleteUpload)
+	s.personRoute(inner, "GET /t/{tenant}/p/{project}/uploads", s.uploadsPage)
+	s.personRoute(inner, "POST /t/{tenant}/p/{project}/uploads", s.uploadsPost)
+	s.personRoute(inner, "GET /t/{tenant}/p/{project}/uploads/{upload}", s.uploadPage)
+	s.personRoute(inner, "POST /t/{tenant}/p/{project}/uploads/{upload}/import", s.uploadImport)
+	s.personRoute(inner, "POST /t/{tenant}/p/{project}/uploads/{upload}/generate", s.uploadGenerate)
+	s.personRoute(inner, "POST /t/{tenant}/p/{project}/uploads/{upload}/delete", s.uploadDelete)
 	s.personRoute(inner, "GET /t/{tenant}/projects", s.projectsPage)
 	s.personRoute(inner, "GET /t/{tenant}/datasets", s.artifactPage(curation.ArtifactDataset, "datasets", "Datasets", "数据集",
 		[]column{{"version", "Version", "版本"}, {"train", "Train", "训练集"}, {"val", "Validation", "验证集"}, {"test", "Test", "测试集"}},

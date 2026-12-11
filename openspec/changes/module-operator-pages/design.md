@@ -30,7 +30,7 @@ Each job kind in `tunemodule` gets an input type of its own, a strict decoder (u
 
 | Kind | Inputs in the module |
 | --- | --- |
-| `source.import` (new) | `upload`, `format`, column choices, `category`, `tools_upload`, `again` |
+| `source.import` (new) | `upload`, `format`, column choices, `category`, `tools_upload`, `harness`, `harness_version`, `again` |
 | `source.generate.seeds` | `seed_ids`, `n`, `seeds_per_call`, `category`, `instructions` |
 | `source.generate.docs` | `uploads`, `per_passage`, `max_passages`, `chunk_chars`, `category`, `instructions` |
 | `source.distill` | `limit` |
@@ -66,9 +66,13 @@ They're already in `projects.settings`. The form changes only the model, price, 
 
 ### 5. Uploads are named by their content
 
-`POST /t/{tenant}/p/{project}/uploads` streams one multipart file, capped at 64 MB, to a temporary file while hashing it, then renames it to `data/uploads/<sha256>` beside a small JSON file (name, size, who, when, imports). The upload's ID is the hash. Pages and jobs refer to the ID, so the name never becomes a path.
+`POST /t/{tenant}/p/{project}/uploads` streams one multipart file, capped at 64 MB, to a temporary file while hashing it, then renames it to `data/sources/<sha256>` (the folder the artifact layout already had for uploaded sources) beside a small JSON file (name, size, who, when, imports). The upload's ID is the hash. Pages and jobs refer to the ID, so the name never becomes a path.
 
 `sourcing.ImportFile` gets a variant that takes a reader and a display name, so provenance says `faq.csv:12` and not the hash. Its row parsing is split from record creation, which gives the preview: the same parser, stopped after 20 rows, writing nothing. The document generator takes display names the same way.
+
+Only UTF-8 text is taken, since Postgres would refuse anything else halfway through an import; the message tells Excel users how to save it. An import is noted in the details file when it starts and completed when it ends, so one that was cut short still warns before a second.
+
+The CLI imports a question whose reply is empty, for distillation to answer. In the module, choosing a reply column means it is expected: rows without one are skipped and listed. Choosing none keeps the CLI's behaviour.
 
 Uploads are kept until an operator deletes them. Deleting one leaves its records alone.
 
@@ -95,5 +99,5 @@ Keys are in the worker's environment, not the service's, so the service can't ch
 
 1. Ship decision 1 on its own first. It closes both holes and needs nothing else here. Until the uploads group lands, document generation is unavailable in the module.
 2. Then uploads, settings, forms and results, in that order; each is usable by itself.
-3. No data migration. `data/uploads/` and `configs/runs/` are created on first use.
+3. No data migration. `data/sources/` and `configs/runs/` are created on first use.
 4. Rolling back to an older image leaves both folders unused. Jobs queued by the newer version should finish or be cancelled first, and the older image has the two holes again.

@@ -74,7 +74,8 @@ A job runs with the worker's rights, beside every tenant's files and the deploym
 | Kind | Inputs |
 | --- | --- |
 | `source.generate.seeds` | `seed_ids` (records in the project), `n`, `seeds_per_call`, `category`, `instructions` |
-| `source.generate.docs` | Not available in the app yet: it needs uploaded files |
+| `source.import` | `upload` (an uploaded file's ID), `format`, `system_field`, `user_field`, `assistant_field`, `category_field`, `category`; for agent sessions `tools_upload`, `harness`, `harness_version`; `again` to import a file a second time |
+| `source.generate.docs` | `uploads` (IDs of Markdown or text files), `per_passage`, `max_passages`, `chunk_chars`, `category`, `instructions` |
 | `source.distill` | `limit` |
 | `quality.run` | `no_judge`, `rescore` |
 | `dataset.build` | `seed`, `train`, `val`, `test` |
@@ -83,7 +84,19 @@ A job runs with the worker's rights, beside every tenant's files and the deploym
 
 Every kind also takes `fake` (the offline model: no keys, no cost) and `spend_limit`, which may lower the project's limit but not raise it.
 
-These stay CLI-only, where they run with your own rights on your own machine: file paths (`ft source generate docs`, `--seed-file`, `--config`, `--root`), and `ft eval run`'s `--endpoint`, `--tuned-model` and `--key-env`, which would let an operator send any of the worker's keys to any address. An evaluation in the module uses the endpoint its provider gave.
+These stay CLI-only, where they run with your own rights on your own machine: file paths (`--seed-file`, `--config`, `--root`), and `ft eval run`'s `--endpoint`, `--tuned-model` and `--key-env`, which would let an operator send any of the worker's keys to any address. An evaluation in the module uses the endpoint its provider gave.
+
+### Uploading and importing data
+
+An operator opens **Projects → Import data** (or **Uploads and imports** on a project's Jobs page):
+
+1. **Upload** a file of up to 64 MB, as UTF-8 text: example conversations (CSV, JSONL or a plain-text transcript), agent sessions, or documents. Nothing is added yet. A file the project already has isn't kept twice.
+2. **Preview** the first 20 rows as they will be read. For CSV and JSONL, choose the columns with the user's turn and the reply; a row with an empty reply is marked as skipped. Without a reply column, questions are added on their own for `source.distill` to answer.
+3. **Import**. It runs as a job that adds each usable row as a draft naming the file and line, and lists the first 1,000 lines it skipped with the reason. Importing the same file again needs a tick, because it adds the records again.
+
+Agent sessions also need the tool definitions they were made with: upload that JSON file too, and choose it. From a Markdown or text file you can instead generate questions and answers; that is a paid job, so it shows its cost first.
+
+Over the API: `POST /v1/projects/<project>/uploads` (a form with a `file` part) answers the upload's `id` for the job's inputs, `GET` lists them, and `DELETE /v1/projects/<project>/uploads/<id>` removes one. Files are kept in `data/sources/` in the project's folder on the volume until someone deletes them; records imported from them stay.
 
 ## Upstream: what the foundation would need
 

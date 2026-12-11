@@ -13,7 +13,7 @@ import (
 var projectsBody = template.Must(template.New("projects").Parse(`<div class="card">
 {{if .Rows}}<table class="rows"><tr><th>{{.V.T "Project" "项目"}}</th><th>{{.V.T "Template" "模板"}}</th><th>{{.V.T "Reviewers" "审核人"}}</th><th>{{.V.T "Operators" "操作员"}}</th><th></th></tr>
 {{range .Rows}}<tr><td><a href="{{.Link}}/queue">{{.Name}}</a></td><td>{{.Template}}</td><td>{{.Reviewers}}</td><td>{{.Operators}}</td>
-<td>{{if $.Admin}}<a href="{{$.Base}}p/{{.Name}}/settings">{{$.V.T "Members" "成员"}}</a>{{end}}</td></tr>{{end}}</table>
+<td>{{if .Operate}}<a href="{{.Uploads}}">{{$.V.T "Import data" "导入数据"}}</a> {{end}}{{if $.Admin}}<a href="{{$.Base}}p/{{.Name}}/settings">{{$.V.T "Members" "成员"}}</a>{{end}}</td></tr>{{end}}</table>
 {{else}}<p class="mut">{{.V.T "No projects you can open yet." "还没有你可以打开的项目。"}}</p>{{end}}</div>`))
 
 var artifactsBody = template.Must(template.New("artifacts").Parse(`<div class="card">
@@ -37,10 +37,13 @@ func (s *Server) projectsPage(w http.ResponseWriter, r *http.Request) {
 	type row struct {
 		Name, Template, Link string
 		Reviewers, Operators int
+		Uploads              string
+		Operate              bool
 	}
 	var rows []row
 	for _, p := range ps {
-		rows = append(rows, row{p.Name, p.Template, reviewBase(c.TenantID, p.Name), len(p.Settings.Reviewers), len(p.Settings.Operators)})
+		rows = append(rows, row{p.Name, p.Template, reviewBase(c.TenantID, p.Name), len(p.Settings.Reviewers), len(p.Settings.Operators),
+			jobsBase(c.TenantID, p.Name) + "/uploads", RolesIn(c, p).Operate})
 	}
 	s.drawList(w, r, v, "projects", v.T("Projects", "项目"), projectsBody, map[string]any{"V": v, "Rows": rows, "Admin": has(c, PermAdmin), "Base": base(c)}, err)
 }

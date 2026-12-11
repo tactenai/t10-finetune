@@ -7,7 +7,6 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"os"
 	"path/filepath"
 
 	"t10-finetune/internal/curation"
@@ -52,7 +51,7 @@ func ExportRecords(ctx context.Context, s *curation.Store, project string, state
 // importRecords adds ft-records lines as drafts in this project. Provenance is kept, with
 // the source project and record id added, so lineage shows where each record came from.
 // Review history stays behind: the records are reviewed again in their new project.
-func importRecords(ctx context.Context, s *curation.Store, f *os.File, path, project string) (*ImportReport, error) {
+func importRecords(ctx context.Context, s *curation.Store, f io.Reader, path, project string) (*ImportReport, error) {
 	rep := &ImportReport{File: path}
 	sc := bufio.NewScanner(f)
 	sc.Buffer(make([]byte, 0, 1<<20), 64<<20)

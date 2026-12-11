@@ -8,8 +8,10 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"t10-finetune/internal/curation"
@@ -23,6 +25,8 @@ type Mapping struct {
 	// ToolsFile holds the tool definitions the harness offered (sessions only): an OpenAI
 	// tools list, an MCP tools/list result, or Anthropic tool definitions.
 	ToolsFile string `yaml:"tools_file"`
+	// Tools are the tool definitions themselves, in place of ToolsFile.
+	Tools []byte `yaml:"-"`
 	// Harness and HarnessVersion are recorded in each session's provenance.
 	Harness        string `yaml:"harness"`
 	HarnessVersion string `yaml:"harness_version"`
@@ -36,9 +40,18 @@ type Mapping struct {
 	CategoryField string `yaml:"category_field"`
 	// Category is applied to every record when CategoryField is empty.
 	Category string `yaml:"category"`
+	// RequireAnswer reports a row whose AssistantField is empty instead of importing the
+	// question alone for distillation to answer.
+	RequireAnswer bool `yaml:"-"`
 	// Project is the project importing (format ft-records refuses its own records).
 	Project string `yaml:"-"`
+
+	limit int // read only this many rows (Preview); 0 reads all
 }
+
+func (m Mapping) full(rows int) bool { return m.limit > 0 && rows >= m.limit }
+
+func (m Mapping) sessions() bool { return m.Format == "openai-tools" || m.Format == "anthropic" }
 
 // RowError is a source row that could not be mapped.
 type RowError struct {
@@ -65,41 +78,25 @@ func ImportFile(ctx context.Context, s *curation.Store, path string, m Mapping) 
 		return nil, err
 	}
 	defer f.Close()
-	format := m.Format
-	if format == "openai-tools" || format == "anthropic" {
-		return importSessions(ctx, s, f, path, m)
+	return Import(ctx, s, f, path, m)
+}
+
+// Import is ImportFile for data that is read from r. name is the file's name: it suggests the
+// format, and its last part is what each record's provenance names.
+func Import(ctx context.Context, s *curation.Store, r io.Reader, name string, m Mapping) (*ImportReport, error) {
+	r = skipBOM(r)
+	if m.sessions() {
+		return importSessions(ctx, s, r, name, m)
 	}
-	if format == FormatRecords {
-		return importRecords(ctx, s, f, path, m.Project)
+	if m.Format == FormatRecords {
+		return importRecords(ctx, s, r, name, m.Project)
 	}
-	if format == "" {
-		switch strings.ToLower(filepath.Ext(path)) {
-		case ".jsonl", ".ndjson":
-			format = "jsonl"
-		case ".csv":
-			format = "csv"
-		case ".txt", ".md":
-			format = "transcript"
-		default:
-			return nil, fmt.Errorf("cannot infer format of %s; set mapping format", path)
-		}
-	}
-	var rows []row
-	switch format {
-	case "jsonl":
-		rows, err = readJSONL(f, m)
-	case "csv":
-		rows, err = readCSV(f, m)
-	case "transcript":
-		rows, err = readTranscript(f)
-	default:
-		return nil, fmt.Errorf("unknown format %q", format)
-	}
+	rows, err := readRows(r, name, m)
 	if err != nil {
 		return nil, err
 	}
-	rep := &ImportReport{File: path}
-	base := filepath.Base(path)
+	rep := &ImportReport{File: name}
+	base := filepath.Base(name)
 	for _, r := range rows {
 		if r.err != "" {
 			rep.Errors = append(rep.Errors, RowError{Line: r.line, Reason: r.err})
@@ -126,6 +123,119 @@ func ImportFile(ctx context.Context, s *curation.Store, path string, m Mapping) 
 	return rep, nil
 }
 
+// FormatOf is the chat format a file's name suggests, or "".
+func FormatOf(name string) string {
+	switch strings.ToLower(filepath.Ext(name)) {
+	case ".jsonl", ".ndjson":
+		return "jsonl"
+	case ".csv":
+		return "csv"
+	case ".txt", ".md":
+		return "transcript"
+	}
+	return ""
+}
+
+// readRows reads chat data in the mapping's format, or the one the name suggests.
+func readRows(r io.Reader, name string, m Mapping) ([]row, error) {
+	format := m.Format
+	if format == "" {
+		if format = FormatOf(name); format == "" {
+			return nil, fmt.Errorf("cannot infer format of %s; set mapping format", name)
+		}
+	}
+	switch format {
+	case "jsonl":
+		return readJSONL(r, m)
+	case "csv":
+		return readCSV(r, m)
+	case "transcript":
+		return readTranscript(r, m)
+	}
+	return nil, fmt.Errorf("unknown format %q", format)
+}
+
+// PreviewRow is a source row as an import would read it: its messages, or why it can't be used.
+type PreviewRow struct {
+	Line     int
+	Messages []curation.Message
+	Category string
+	Problem  string
+}
+
+// Preview reads the first n rows as Import would, and adds nothing.
+func Preview(r io.Reader, name string, m Mapping, n int) ([]PreviewRow, error) {
+	m.limit = n
+	r = skipBOM(r)
+	var out []PreviewRow
+	add := func(line int, msgs []curation.Message, category, problem string) {
+		if problem == "" {
+			if err := curation.ValidateMessages(msgs); err != nil {
+				problem = err.Error()
+			}
+		}
+		if category == "" {
+			category = m.Category
+		}
+		out = append(out, PreviewRow{Line: line, Messages: msgs, Category: category, Problem: problem})
+	}
+	if m.sessions() {
+		err := readSessions(r, m, func(x session) error {
+			problem := ""
+			if x.err != nil {
+				problem = x.err.Error()
+			}
+			add(x.line, x.msgs, x.category, problem)
+			return nil
+		})
+		return out, err
+	}
+	rows, err := readRows(r, name, m)
+	for _, x := range rows {
+		add(x.line, x.msgs, x.category, x.err)
+	}
+	return out, err
+}
+
+// Columns are the columns of a CSV file, or the fields of a JSONL file's first object. Other
+// formats have none.
+func Columns(r io.Reader, format string) ([]string, error) {
+	r = skipBOM(r)
+	switch format {
+	case "csv":
+		cr := csv.NewReader(r)
+		header, err := cr.Read()
+		if err != nil {
+			return nil, fmt.Errorf("read CSV header: %w", err)
+		}
+		for i := range header {
+			header[i] = strings.TrimSpace(header[i])
+		}
+		return header, nil
+	case "jsonl":
+		sc := bufio.NewScanner(r)
+		sc.Buffer(make([]byte, 1<<20), 64<<20)
+		for sc.Scan() {
+			var obj map[string]json.RawMessage
+			if json.Unmarshal(sc.Bytes(), &obj) == nil && len(obj) > 0 {
+				return slices.Sorted(maps.Keys(obj)), nil
+			}
+		}
+		return nil, sc.Err()
+	}
+	return nil, nil
+}
+
+// skipBOM drops the byte-order mark that Excel puts before a UTF-8 CSV, which would otherwise
+// be part of the first column's name.
+func skipBOM(r io.Reader) io.Reader {
+	b := bufio.NewReader(r)
+	if p, _ := b.Peek(3); string(p) == "\uFEFF" {
+		b.Discard(3)
+	}
+	return b
+}
+
 type row struct {
 	line     int
 	msgs     []curation.Message
@@ -150,9 +260,12 @@ func fieldsToMessages(get func(string) (string, bool), m Mapping) ([]curation.Me
 	}
 	msgs = append(msgs, curation.Message{Role: "user", Content: u})
 	if m.AssistantField != "" {
-		// A missing answer is allowed: distillation can fill it later.
+		// A missing answer is allowed, unless the mapping requires one: distillation can fill
+		// it later.
 		if a, ok := get(m.AssistantField); ok && strings.TrimSpace(a) != "" {
 			msgs = append(msgs, curation.Message{Role: "assistant", Content: a})
+		} else if m.RequireAnswer {
+			return msgs, fmt.Sprintf("missing or empty %q", m.AssistantField)
 		}
 	}
 	return msgs, ""
@@ -166,7 +279,7 @@ func readJSONL(r io.Reader, m Mapping) ([]row, error) {
 		mf = "messages"
 	}
 	var out []row
-	for line := 1; sc.Scan(); line++ {
+	for line := 1; !m.full(len(out)) && sc.Scan(); line++ {
 		text := strings.TrimSpace(sc.Text())
 		if text == "" {
 			continue
@@ -220,16 +333,20 @@ func readCSV(r io.Reader, m Mapping) ([]row, error) {
 		}
 	}
 	var out []row
-	for {
+	for !m.full(len(out)) {
 		rec, err := cr.Read()
 		if err == io.EOF {
 			break
 		}
-		line, _ := cr.FieldPos(0)
 		if err != nil {
-			out = append(out, row{line: line, err: err.Error()})
+			var pe *csv.ParseError
+			if !errors.As(err, &pe) {
+				return out, err // reading failed, not this row
+			}
+			out = append(out, row{line: pe.StartLine, err: err.Error()})
 			continue
 		}
+		line, _ := cr.FieldPos(0)
 		get := func(k string) (string, bool) {
 			i, ok := idx[k]
 			if !ok || i >= len(rec) {
@@ -250,7 +367,7 @@ func readCSV(r io.Reader, m Mapping) ([]row, error) {
 // readTranscript parses plain-text conversations. Each turn starts with "User:",
 // "Assistant:" or "System:" (any case); following lines continue the turn. A line of
 // "---" separates conversations. The row's line is where the conversation starts.
-func readTranscript(r io.Reader) ([]row, error) {
+func readTranscript(r io.Reader, m Mapping) ([]row, error) {
 	sc := bufio.NewScanner(r)
 	sc.Buffer(make([]byte, 1<<20), 64<<20)
 	var out []row
@@ -268,7 +385,7 @@ func readTranscript(r io.Reader) ([]row, error) {
 		out = append(out, cur)
 		cur = row{}
 	}
-	for line := 1; sc.Scan(); line++ {
+	for line := 1; !m.full(len(out)) && sc.Scan(); line++ {
 		text := sc.Text()
 		trimmed := strings.TrimSpace(text)
 		if trimmed == "---" {

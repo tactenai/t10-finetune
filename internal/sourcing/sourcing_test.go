@@ -225,3 +225,48 @@ func contains(xs []string, x string) bool {
 	}
 	return false
 }
+
+func TestImportFromAReader(t *testing.T) {
+	s, _ := setup(t)
+	// A byte-order mark, as Excel writes; a broken first field; an empty answer.
+	const data = "\uFEFFquestion,answer\nHow?,So.\nx\"y,z\nWhy?,\nWhen?,Now.\n"
+	m := Mapping{UserField: "question", AssistantField: "answer", RequireAnswer: true, Category: "faq"}
+	if cols, err := Columns(strings.NewReader(data), "csv"); err != nil || strings.Join(cols, ",") != "question,answer" {
+		t.Fatalf("columns %q %v", cols, err)
+	}
+	rows, err := Preview(strings.NewReader(data), "faq.csv", m, 3)
+	if err != nil || len(rows) != 3 || rows[0].Problem != "" || rows[0].Category != "faq" || len(rows[0].Messages) != 2 || rows[1].Line != 3 || rows[1].Problem == "" ||
+		rows[2].Line != 4 || !strings.Contains(rows[2].Problem, `"answer"`) {
+		t.Fatalf("preview %+v %v", rows, err)
+	}
+	if recs, _ := s.List(ctx, curation.Filter{}); len(recs) != 0 {
+		t.Fatal("a preview added records")
+	}
+	rep, err := Import(ctx, s, strings.NewReader(data), "faq.csv", m)
+	if err != nil || len(rep.Created) != 2 || len(rep.Errors) != 2 {
+		t.Fatalf("%+v %v", rep, err)
+	}
+	r, _ := s.Get(ctx, rep.Created[1])
+	if r.Provenance.SourceRef != "faq.csv:5" {
+		t.Fatalf("source %q", r.Provenance.SourceRef)
+	}
+}
+
+func TestPreviewSessions(t *testing.T) {
+	tools, err := os.ReadFile(examples + "curation-tools.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	f, err := os.Open(examples + "openai-sessions.jsonl")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer f.Close()
+	rows, err := Preview(f, "log.jsonl", Mapping{Format: "openai-tools", Tools: tools}, 2)
+	if err != nil || len(rows) != 2 || rows[0].Problem != "" || len(rows[0].Messages) < 3 {
+		t.Fatalf("%+v %v", rows, err)
+	}
+	if _, err := Preview(strings.NewReader("{}"), "log.jsonl", Mapping{Format: "anthropic", Tools: []byte("not json")}, 2); err == nil {
+		t.Fatal("bad tool definitions accepted")
+	}
+}

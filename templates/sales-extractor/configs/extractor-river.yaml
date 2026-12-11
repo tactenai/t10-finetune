@@ -1,0 +1,32 @@
+# Capture extractor LoRA on River AI, scored on the gold sets. Needs RIVER_API_KEY and the
+# River worker (docs/providers.md). The base model is a placeholder: choose a small model with
+# good Chinese and tool calling once hosting is decided (PRD §6.9).
+name: kuaidan-extractor-river-v1
+provider: river
+base_model: Qwen/Qwen3.5-9B
+method: lora
+hyperparameters: {epochs: 2, learning_rate: 0.0001, batch_size: 8, warmup_ratio: 0.1, lora_rank: 16, lora_alpha: 32}
+provider_options: {max_length: 8192, grad_clip_norm: 1.0}
+dataset: latest
+spend_cap_usd: 20
+seed: 0
+
+eval:
+  mode: extraction
+  extraction:
+    gold: [data/gold/c74111-3.jsonl, data/gold/meddicc-demo-1.jsonl]
+    spend_limit_usd: 5
+  metrics:
+    - {name: exact, type: exact_match}
+  sanity_set: configs/eval/sanity-zh.jsonl
+  sanity_metric: exact
+  temperature: 0
+  max_tokens: 1024
+
+gate:
+  min_f1_improvement: 0.05
+  max_guess_increase: 0
+  max_invalid_increase: 0
+  held_out_floor: 0.3
+  max_held_out_drop: 0.05
+  max_sanity_drop: 0.05

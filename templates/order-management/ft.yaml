@@ -1,0 +1,15 @@
+# Project settings (committed). Put your reviewer name in ft.local.yaml:
+#   reviewer: your-name
+# Keys come from environment variables only (see .env.example).
+# reviewers: who may approve, reject, edit or audit records in this project.
+# Leave it out (or empty) to let any reviewer review.
+reviewers: []
+llm:
+  model: ""              # e.g. a model id served at FT_LLM_BASE_URL
+  pricing:
+    input_per_m: 0       # USD per million input tokens
+    output_per_m: 0      # USD per million output tokens
+  max_tokens: 1024
+  temperature: 0.7
+  spend_limit_usd: 5     # per job
+# judge: and agent: take the same fields and default to llm:

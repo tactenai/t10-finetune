@@ -1,0 +1,35 @@
+# LoRA fine-tune on River AI (https://docs.river.ai).
+# Needs: RIVER_API_KEY, Python 3.12+ with `pip install river-client` (set FT_RIVER_PYTHON if it
+# isn't `python3`), and FT_RIVER_TRAIN_PRICE_PER_M from your River console for a cost estimate
+# (otherwise submit needs --allow-unknown-cost).
+name: returns-assistant-river-v1
+provider: river
+base_model: Qwen/Qwen3.5-9B        # smallest listed model; access is per account
+method: lora                       # River can only sample LoRA checkpoints after SFT
+hyperparameters:
+  epochs: 2
+  learning_rate: 0.0001
+  batch_size: 8
+  warmup_ratio: 0.1
+  lora_rank: 16                    # River supports 1-32
+  lora_alpha: 32
+provider_options:
+  max_length: 4096                 # truncate long examples when tokenizing
+  grad_clip_norm: 1.0
+dataset: latest
+spend_cap_usd: 20
+seed: 0
+
+eval:
+  metrics:
+    - {name: judge, type: judge}
+    - {name: exact, type: exact_match}
+  sanity_set: configs/eval/sanity.jsonl
+  sanity_metric: exact
+  temperature: 0
+  max_tokens: 512
+
+gate:
+  metric: judge
+  min_improvement: 0.05
+  max_sanity_drop: 0.05

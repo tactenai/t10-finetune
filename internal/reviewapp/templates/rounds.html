@@ -1,0 +1,38 @@
+{{template "head" .}}{{with .Data}}
+{{if .One}}{{with .One}}
+<div class="page-head">
+  <div><div class="crumbs"><a href="{{base}}/rounds">Rounds</a><span>/</span><span>{{.ID}}</span></div>
+  <h1>Round <span class="id" style="font-size:15px">{{.ID}}</span></h1>
+  <p>{{.Model}} on <code>{{.TaskSet}}</code> · {{.Attempts}} attempts per task · started by {{.CreatedBy}}{{with .Note}} · {{.}}{{end}}</p></div>
+  <form method="post" action="{{base}}/rounds/{{.ID}}/approve-rest">{{if .Blocked}}<button type="button" disabled style="opacity:.55;cursor:not-allowed" title="{{.Blocked}}">Approve the rest</button>{{else}}<button class="primary">Approve the rest ({{index .States "needs_review"}})</button>{{end}}</form>
+</div>
+<div class="card stats">
+  <div class="stat"><b>{{len .Records}}</b><span>Sessions</span></div>
+  <div class="stat"><b style="color:var(--info)">{{index .States "needs_review"}}</b><span>Verified, in review</span></div>
+  <div class="stat"><b>{{index .States "draft"}}</b><span>Held back</span></div>
+  <div class="stat"><b style="color:var(--good)">{{index .States "approved"}}</b><span>Approved</span></div>
+  <div class="stat"><b>${{printf "%.4f" .SpendUSD}}</b><span>Spent</span></div>
+</div>
+<div class="card">
+  <div class="card-head"><h2>Audit</h2><span class="sub">{{.Audit.Sampled}} sampled · {{.Audit.Approved}} approved · {{.Audit.Rejected}} rejected · {{len .Audit.Pending}} undecided · reject limit {{pct .Audit.MaxReject}}</span></div>
+  <div class="card-body">{{if .Blocked}}<div class="alert error" style="margin:0 0 12px">{{.Blocked}}</div>{{else}}<div class="alert flash" style="margin:0 0 12px">Audit decided and passed: the rest of the round can be approved.</div>{{end}}
+  <p class="small muted" style="margin:0">Review the audit sessions first. Each one is a normal record: approve it, reject it, mask steps or regenerate. Bulk approval then approves the remaining verified sessions one by one under the usual rules.</p></div>
+</div>
+<div class="card"><div class="table-wrap"><table>
+<thead><tr><th>Session</th><th>Task</th><th>Attempt</th><th>Verifier</th><th>State</th></tr></thead><tbody>
+{{$st := .Status}}{{range .Records}}{{$s := index $st .ID}}<tr class="link" onclick="if(!event.target.closest('a'))location.href=this.querySelector('a').href">
+<td><a href="{{base}}/records/{{.ID}}">{{.ID}}</a>{{if $s.Audit}} <span class="tag warn">audit</span>{{end}}</td>
+<td class="small">{{.Provenance.TaskID}}</td><td class="small">{{.Provenance.Attempt}}</td>
+<td>{{if eq $s.Verdict "pass"}}<span class="tag good">pass</span>{{else if eq $s.Verdict "fail"}}<span class="tag bad" title="{{$s.VerifyReason}}">fail</span>{{else}}<span class="tag" title="{{$s.VerifyReason}}">unverified</span>{{end}}</td>
+<td><span class="tag dot state-{{.State}}">{{.State}}</span></td></tr>{{end}}
+</tbody></table></div></div>
+{{end}}{{else}}
+<div class="page-head"><div><h1>Rounds</h1><p>Self-training rounds: a model runs the training tasks in sandboxes, verified sessions come here for review, and an audit sample gates bulk approval. Start one with <code>ft round start</code>.</p></div></div>
+<div class="card">{{if .Rounds}}<div class="table-wrap"><table>
+<thead><tr><th>Round</th><th>Model</th><th>Status</th><th>Sessions</th><th>Audit</th></tr></thead><tbody>
+{{range .Rounds}}<tr class="link" onclick="if(!event.target.closest('a'))location.href=this.querySelector('a').href"><td><a href="{{base}}/rounds/{{.ID}}">{{.ID}}</a></td><td class="small">{{.Model}}</td><td><span class="tag">{{.Status}}</span></td>
+<td class="small">{{index .States "needs_review"}} in review · {{index .States "approved"}} approved</td>
+<td>{{if .Blocked}}<span class="tag warn">{{len .Audit.Pending}} undecided</span>{{else}}<span class="tag good">passed</span>{{end}}</td></tr>{{end}}
+</tbody></table></div>{{else}}<div class="empty"><h3>No rounds yet</h3><p><code>ft round start --tasks data/tasks/curation-train.jsonl --fake</code> runs one offline.</p></div>{{end}}</div>
+{{end}}
+{{end}}{{template "foot"}}

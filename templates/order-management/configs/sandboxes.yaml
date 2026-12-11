@@ -1,0 +1,15 @@
+# Sandboxes the harness runner can drive a model through. Each run gets a fresh copy:
+# nothing a model does in a sandbox reaches real data. See docs/sessions.md.
+sandboxes:
+  # The curation MCP tools (`ft agent mcp`) over a private copy of a fixture store.
+  - name: curation
+    builtin: curation
+    fixture: data/fixtures/curation-sandbox.jsonl
+
+  # Your own harness: its MCP server, started on fixture data for every run.
+  # - name: my-harness
+  #   command: [node, tools/server.js, --data, "{workdir}/data"]
+  #   reset: [cp, -R, fixtures/my-harness, "{workdir}/data"]
+  #   env: [MY_HARNESS_MODE]
+  #   set: {MY_HARNESS_SANDBOX: "1"}
+  #   inspect_tools: [dump_state]

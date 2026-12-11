@@ -1,0 +1,3 @@
+{"id":"s1","messages":[{"role":"user","content":"What is the capital of France?"},{"role":"assistant","content":"Paris."}]}
+{"id":"s2","messages":[{"role":"user","content":"Translate 'thank you' into Spanish."},{"role":"assistant","content":"Gracias."}]}
+{"id":"s3","messages":[{"role":"user","content":"What is 12 times 7?"},{"role":"assistant","content":"84."}]}

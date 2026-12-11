@@ -1,0 +1,34 @@
+{{template "head" .}}{{with .Data}}
+<div class="page-head">
+  <div>
+    <div class="crumbs"><a href="{{base}}/queue">Queue</a><span>/</span><span>Agent batch</span></div>
+    <h1>Agent batch <span class="id" style="font-size:15px">{{.ID}}</span></h1>
+    {{if .Model}}<p>{{.Model}}</p>{{end}}
+  </div>
+  {{if .Pending}}<div class="row">
+    <form method="post" action="{{base}}/batches/{{.ID}}/reject-all"><button>Reject all pending</button></form>
+    <form method="post" action="{{base}}/batches/{{.ID}}/accept-all"><button class="primary">Accept all {{.Pending}} pending</button></form>
+  </div>{{end}}
+</div>
+
+<div class="card stats">
+  <div class="stat"><b>{{len .Items}}</b><span>Proposals</span></div>
+  <div class="stat"><b style="color:var(--accent)">{{.Pending}}</b><span>Pending</span></div>
+  <div class="stat"><b style="color:var(--good)">{{.Accepted}}</b><span>Accepted</span></div>
+  <div class="stat"><b style="color:var(--bad)">{{.Rejected}}</b><span>Rejected</span></div>
+  <div class="stat"><b style="color:var(--warn)">{{.Stale}}</b><span>Stale</span></div>
+  <div class="stat"><b>${{printf "%.4f" .CostUSD}}</b><span>Cost</span></div>
+</div>
+
+{{range .Items}}<div class="card">
+  <div class="card-head"><a class="id" style="color:var(--accent);font-size:13px" href="{{base}}/records/{{.Record.ID}}">{{.Record.ID}}</a><span class="tag dot status-{{.Status}}">{{.Status}}</span></div>
+  <div class="card-body">
+    {{if .Explanation}}<p class="small" style="margin:0 0 14px;color:var(--fg-2)">{{.Explanation}}</p>{{end}}
+    {{if .Session}}{{template "timeline" .Session}}<details style="margin-top:10px"><summary class="small muted">Show as a diff</summary>{{template "diff" .Diff}}</details>{{else}}{{template "diff" .Diff}}{{end}}
+  </div>
+  {{if eq .Status "pending"}}<div class="card-foot"><div class="row">
+    <form method="post" action="{{base}}/proposals/{{.ID}}/accept"><input type="hidden" name="back" value="/batches/{{.BatchID}}"><button class="primary">Accept</button></form>
+    <form method="post" action="{{base}}/proposals/{{.ID}}/reject"><input type="hidden" name="back" value="/batches/{{.BatchID}}"><button>Reject</button></form>
+  </div></div>{{end}}
+</div>{{end}}
+{{end}}{{template "foot"}}

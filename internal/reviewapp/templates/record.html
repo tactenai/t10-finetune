@@ -1,0 +1,143 @@
+{{template "head" .}}{{$q := .Query}}{{with .Data}}{{$r := .Record}}
+<div class="page-head">
+  <div>
+    <div class="crumbs"><a href="{{base}}/queue?{{$q}}">Queue</a><span>/</span><span>Record</span></div>
+    <h1 class="row" style="gap:10px">{{short (firstUser $r.Messages) 70}}</h1>
+    <div class="row" style="margin-top:8px;gap:6px">
+      <span class="tag dot state-{{$r.State}}">{{$r.State}}</span>
+      {{if $r.Category}}<span class="tag">{{$r.Category}}</span>{{end}}
+      <span class="id">{{$r.ID}}</span>
+    </div>
+  </div>
+  {{if .Position}}<div class="row small muted" style="gap:10px"><span><b style="color:var(--fg)">{{.Position}}</b> of {{.QueueLength}}</span><div class="progress"><span style="width:{{pctOf .Position .QueueLength}}%"></span></div></div>{{end}}
+</div>
+
+<div class="grid">
+<div>
+  {{with .Extraction}}<div class="card" id="extraction">
+    <div class="card-head"><h2>Extraction</h2><span class="sub">{{.Pack}} · {{.World}} · {{if eq .Labeler "code"}}label built by code{{else}}label written by {{.Labeler}}{{end}}</span></div>
+    <div class="card-body">
+      <div class="small muted">recorded {{.RecordedAt}} · {{.Scope}}</div>
+      <p class="utterance">{{range .Utterance}}{{if .N}}<mark class="ev" title="evidence for mutation {{.N}}">{{.Text}}<sup>{{.N}}</sup></mark>{{else}}{{.Text}}{{end}}{{end}}</p>
+      {{if .Mutations}}<div class="table-wrap"><table class="mut"><thead><tr><th>Intent</th><th>Targets</th><th>Fields · Due</th><th title="what code would do with it">Tier</th></tr></thead><tbody>
+      {{range .Mutations}}<tr><td><sup class="n">{{.N}}</sup> <b>{{.Intent}}</b></td><td class="small">{{range .Targets}}<div>{{.}}</div>{{end}}</td><td class="small">{{range .Fields}}<div>{{.}}</div>{{end}}{{with .Due}}<div>due: {{.}}</div>{{end}}</td><td>{{if .Error}}<span class="tag bad">{{.Error}}</span>{{else}}<span class="tag">{{.Tier}}</span>{{end}}</td></tr>{{end}}
+      </tbody></table></div>{{else}}<div class="small muted">No mutations.</div>{{end}}
+      {{with .Question}}<div class="alert" style="margin-top:12px"><b>Asks:</b> {{.Text}} <span class="tag">{{.Reason}}</span>{{range .Options}} <span class="tag">{{.}}</span>{{end}}</div>{{end}}
+      {{if .Problems}}<div class="alert error" style="margin-top:12px">{{range .Problems}}<div>{{.}}</div>{{end}}</div>{{end}}
+      <div class="small muted" style="margin-top:10px">Fix a label with <b>Edit arguments</b> on the propose_mutations step below; the edit is re-checked before it is saved.</div>
+    </div>
+  </div>{{end}}
+  <div class="card">
+    <div class="card-head"><h2>Conversation</h2><span class="sub">{{len $r.Messages}} message{{if ne (len $r.Messages) 1}}s{{end}}</span></div>
+    <div class="card-body" id="current">{{if .Session}}{{template "timeline" .Session}}{{else}}{{template "messages" $r.Messages}}{{end}}</div>
+    <div class="card-foot">
+      <div class="row spread">
+        <div class="row">
+          {{if and (eq $r.State "needs_review") (not .Status.Excluded)}}<form method="post" action="{{base}}/records/{{$r.ID}}/approve" id="approve-form" data-shortcut="a">
+            <input type="hidden" name="q" value="{{$q}}"><button class="success lg" title="Approve (a)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Approve <kbd>a</kbd></button></form>
+          {{else}}<button type="button" class="lg" disabled style="opacity:.55;cursor:not-allowed" title="{{if .Status.Excluded}}Override or fix the flags first{{else if eq $r.State "approved"}}Already approved{{else}}Only records that passed the automatic checks (needs_review) can be approved{{end}}">Approve</button>{{end}}
+          {{if not (isSession $r.Messages)}}<button type="button" class="lg" onclick="toggle('edit')" title="Edit (e)">Edit <kbd>e</kbd></button>{{end}}
+          <button type="button" class="lg danger" onclick="toggle('decline');document.getElementById('reject-preset').focus()" title="Reject (r)">Reject <kbd>r</kbd></button>
+        </div>
+        <a class="btn ghost" href="{{base}}/next?{{$q}}" id="next-link" data-shortcut="n">Skip <kbd>n</kbd></a>
+      </div>
+      {{if and (ne $r.State "needs_review") (ne $r.State "approved") (ne $r.State "rejected")}}<p class="small muted" style="margin:10px 0 0">{{if .Status.Excluded}}Flagged by the automatic checks: fix the record or override the flag in the panel on the right before approving.{{else}}Not checked yet: <code>ft quality run</code> (or saving an edit here) runs the checks and queues it for approval.{{end}}</p>{{end}}
+      <div id="decline" hidden style="margin-top:14px;padding-top:14px;border-top:1px solid var(--line)">
+        <form method="post" action="{{base}}/records/{{$r.ID}}/reject" class="row" id="reject-form">
+          <input type="hidden" name="q" value="{{$q}}">
+          <select name="preset" id="reject-preset" title="Reject reason (r)"><option value="">Reject reason…</option>{{range .RejectWhy}}<option>{{.}}</option>{{end}}</select>
+          <input type="text" name="reason" class="grow" placeholder="Details (optional with a preset)">
+          <button class="danger">Reject record</button></form>
+        <form method="post" action="{{base}}/records/{{$r.ID}}/needs-changes" class="row" style="margin-top:8px">
+          <input type="hidden" name="q" value="{{$q}}"><input type="text" name="reason" class="grow" placeholder="Or describe what needs to change…"><button>Send back for changes</button></form>
+      </div>
+    </div>
+  </div>
+
+  {{if isSession $r.Messages}}<p class="small muted" style="margin:-4px 2px 16px">Agent session{{with $r.ToolSet}} · tool set <code>{{.}}</code>{{end}}. Review it step by step: mask a step, edit a call's arguments, or regenerate from a step.</p>{{else}}
+  <div class="card" id="edit" hidden>
+    <div class="card-head"><h2>Edit record</h2><span class="sub">Saves a new revision; the old one stays in history</span></div>
+    <form method="post" action="{{base}}/records/{{$r.ID}}/edit" class="card-body">
+      <input type="hidden" name="q" value="{{$q}}">
+      {{range .EditSlots}}<div style="margin-bottom:14px"><select name="role" style="height:28px;font-size:12.5px;margin-bottom:6px">{{$role := .Role}}{{range $opt := (roles)}}<option {{if eq $opt $role}}selected{{end}}>{{$opt}}</option>{{end}}</select>
+        <textarea name="content" placeholder="(leave empty to omit)">{{.Content}}</textarea></div>{{end}}
+      <div class="row"><input type="text" name="reason" class="grow" placeholder="Why are you changing it? (optional)"><button type="button" class="ghost" onclick="toggle('edit')">Cancel</button><button class="primary">Save revision</button></div>
+    </form>
+  </div>{{end}}
+
+  {{range .Proposals}}<div class="card" style="border-color:color-mix(in srgb,var(--accent) 35%,var(--line))">
+    <div class="card-head"><div class="row"><span class="tag accent">Proposal #{{.ID}}</span>{{if eq .Status "stale"}}<span class="tag warn">stale</span>{{end}}</div><span class="sub">by {{.Author.Name}}{{if .Model}} · {{.Model}}{{end}}{{if .CostUSD}} · ${{printf "%.4f" .CostUSD}}{{end}}</span></div>
+    <div class="card-body">
+      {{if .Explanation}}<p class="small" style="margin:0 0 14px;color:var(--fg-2)">{{.Explanation}}</p>{{end}}
+      {{if .FromStep}}<div class="small muted" style="margin-bottom:8px">Changes start at step {{.FromStep}}.</div><div class="grid-2 cmp"><div><div class="cmp-h">Current, from step {{.FromStep}}</div>{{template "timeline" .Before}}</div><div><div class="cmp-h">Proposed, from step {{.FromStep}}</div>{{template "timeline" .After}}</div></div><details style="margin-top:10px"><summary class="small muted">Show as a diff</summary>{{template "diff" .Diff}}</details>{{else if .Session}}{{template "timeline" .Session}}<details style="margin-top:10px"><summary class="small muted">Show as a diff</summary>{{template "diff" .Diff}}</details>{{else}}{{template "diff" .Diff}}{{end}}
+    </div>
+    <div class="card-foot">{{if eq .Status "stale"}}<span class="small" style="color:var(--warn)">The record changed after this was proposed. Ask the agent again.</span>{{else}}
+    <div class="row"><form method="post" action="{{base}}/proposals/{{.ID}}/accept"><input type="hidden" name="q" value="{{$q}}"><button class="primary">Accept change</button></form>
+    <form method="post" action="{{base}}/proposals/{{.ID}}/reject"><input type="hidden" name="q" value="{{$q}}"><button>Reject</button></form>{{if .BatchID}}<a class="small" style="margin-left:auto" href="{{base}}/batches/{{.BatchID}}">Part of batch {{.BatchID}} →</a>{{end}}</div>{{end}}</div>
+  </div>{{end}}
+
+  {{if and .AgentOn (not (isSession $r.Messages))}}<div class="card">
+    <div class="card-head"><div class="row"><span class="avatar" style="width:24px;height:24px;font-size:10px;border-radius:7px;background:linear-gradient(135deg,#a855f7,#6366f1)">AI</span><h2>Ask the agent</h2></div><span class="sub">It proposes a diff. Nothing changes until you accept.</span></div>
+    <div class="card-body">
+      <form method="post" action="{{base}}/records/{{$r.ID}}/agent" class="row">
+        <input type="hidden" name="q" value="{{$q}}"><input type="text" name="instruction" id="agent-input" class="grow" placeholder="e.g. Correct the answer against the source passage">
+        <button class="primary">Propose edit <kbd>g</kbd></button></form>
+      {{if eq $r.State "approved"}}<form method="post" action="{{base}}/records/{{$r.ID}}/variants" class="row" style="margin-top:10px">
+        <input type="hidden" name="q" value="{{$q}}"><span class="small muted">Create</span><input type="number" name="n" value="3" min="1" max="20" style="width:70px"><button>variants as drafts</button></form>{{end}}
+    </div>
+  </div>{{end}}
+
+  <div class="section-title"><h2>History</h2><span class="count">{{len .Revisions}} revision{{if ne (len .Revisions) 1}}s{{end}}</span></div>
+  <div class="card">
+    {{range $i, $rv := .Revisions}}<details{{if $i}} style="border-top:1px solid var(--line)"{{end}}><summary class="row" style="padding:12px 20px;gap:10px"><span class="chev">›</span><b>Revision {{$rv.ID}}</b><span class="tag">{{$rv.Author.Name}} · {{$rv.Author.Kind}}</span>{{if $rv.AcceptedBy}}<span class="small muted">accepted by {{$rv.AcceptedBy}}</span>{{end}}{{if $rv.Reason}}<span class="small muted grow" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{$rv.Reason}}</span>{{end}}<span class="small muted" style="margin-left:auto">{{$rv.CreatedAt.Format "Jan 2, 15:04"}}</span></summary><div style="padding:4px 20px 18px">{{template "diff" $rv.Diff}}</div></details>{{end}}
+  </div>
+  {{if .Changes}}<div class="card card-pad"><h3 style="margin-bottom:14px">State changes</h3>
+  <ul class="timeline">{{range .Changes}}<li><div class="row" style="gap:6px">{{if .From}}<span class="tag state-{{.From}}">{{.From}}</span><span class="muted">→</span>{{end}}<span class="tag state-{{.To}}">{{.To}}</span><span class="muted small">by <b style="color:var(--fg-2)">{{.Author.Name}}</b></span>{{if .GuidelineVersion}}<span class="tag">guidelines v{{.GuidelineVersion}}</span>{{end}}</div>{{if .Reason}}<div style="margin-top:3px;color:var(--fg-2)">{{.Reason}}</div>{{end}}<div class="when">{{.CreatedAt.Format "2006-01-02 15:04"}}</div></li>{{end}}</ul></div>{{end}}
+</div>
+
+<aside class="aside">
+  <div class="card">
+    <div class="card-head"><h3>Automatic checks</h3>{{if .Status.Audit}}<span class="tag warn">audit sample</span>{{end}}</div>
+    <div class="card-body">
+    {{if .Status.HasScore}}<div class="row" style="gap:12px"><span class="score {{if lt .Status.Score .Low}}bad{{else}}good{{end}}" style="height:34px;min-width:58px;font-size:14px">{{score .Status.Score}} / 5</span><span class="small muted">judge score</span></div>{{with .Status.Rationale}}<p class="small" style="margin:10px 0 0;color:var(--fg-2)">{{.}}</p>{{end}}{{else}}<div class="small muted">Not scored yet.</div>{{end}}
+    {{range .Signals}}{{if or (eq .Kind "rule") (eq .Kind "duplicate") (eq .Kind "contaminated")}}
+      <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)"><div class="row spread"><span class="tag {{if .Restored}}good{{else}}bad{{end}}">{{.Kind}}: {{.Name}}{{if .Restored}} · overridden{{end}}</span>
+      {{if and (not .Restored) (ne .Kind "contaminated")}}<form method="post" action="{{base}}/records/{{$r.ID}}/restore"><input type="hidden" name="q" value="{{$q}}"><input type="hidden" name="kind" value="{{.Kind}}"><input type="hidden" name="name" value="{{.Name}}"><button class="sm">Override</button></form>{{end}}</div>
+      {{with .Detail}}<div class="small muted" style="margin-top:4px">{{.}}</div>{{end}}</div>
+    {{end}}{{end}}
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head"><h3>Provenance</h3></div>
+    <div class="card-body">
+    <dl class="kv">
+      <dt>Origin</dt><dd><span class="tag">{{$r.Provenance.Origin}}</span></dd>
+      {{with $r.Provenance.SourceRef}}<dt>Source</dt><dd><code>{{.}}</code></dd>{{end}}
+      {{with $r.Provenance.Model}}<dt>Model</dt><dd>{{.}}</dd>{{end}}
+      {{with $r.Provenance.PromptVersion}}<dt>Prompt</dt><dd>{{.}}</dd>{{end}}
+      {{with $r.Provenance.ParentIDs}}<dt>From</dt><dd>{{range .}}<a class="id" style="color:var(--accent)" href="{{base}}/records/{{.}}">{{.}}</a> {{end}}</dd>{{end}}
+    </dl>
+    {{with $r.Provenance.Passage}}<details open style="margin-top:12px"><summary class="small" style="font-weight:600"><span class="chev">›</span> Source passage</summary><div class="passage">{{.}}</div></details>{{end}}
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head"><h3>Guidelines</h3>{{if .Guideline}}<span class="tag">v{{.Guideline.Version}}</span>{{end}}</div>
+    <div class="card-body">{{if .Guideline}}<div class="prose">{{.Guideline.Body}}</div>{{else}}<p class="small muted" style="margin:0">None yet. <a href="{{base}}/guidelines">Write the first version →</a></p>{{end}}</div>
+  </div>
+  <div class="hint-keys" style="padding:0 4px"><span><kbd>a</kbd> approve</span><span><kbd>r</kbd> reject</span>{{if not (isSession $r.Messages)}}<span><kbd>e</kbd> edit</span>{{end}}<span><kbd>n</kbd> next</span>{{if .AgentOn}}<span><kbd>g</kbd> ask agent</span>{{end}}</div>
+</aside>
+</div>
+{{end}}
+<script>
+function toggle(id){const el=document.getElementById(id);if(!el)return;el.hidden=!el.hidden;if(!el.hidden){const t=el.querySelector('textarea');t&&t.focus()}}
+document.addEventListener('keydown',e=>{
+  if(e.metaKey||e.ctrlKey||e.altKey)return;
+  const tag=(e.target.tagName||'').toLowerCase();if(['input','textarea','select'].includes(tag))return;
+  if(e.key==='a'){const f=document.getElementById('approve-form');if(f){e.preventDefault();f.submit()}}
+  else if(e.key==='r'){e.preventDefault();document.getElementById('decline').hidden=false;document.getElementById('reject-preset').focus()}
+  else if(e.key==='e'){e.preventDefault();toggle('edit')}
+  else if(e.key==='n'){e.preventDefault();location.href=document.getElementById('next-link').href}
+  else if(e.key==='g'){const a=document.getElementById('agent-input');if(a){e.preventDefault();a.focus()}}
+});
+</script>
+{{template "foot"}}

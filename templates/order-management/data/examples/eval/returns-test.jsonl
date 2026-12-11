@@ -1,0 +1,2 @@
+{"id":"t1","messages":[{"role":"user","content":"Is store credit ever going to expire?"},{"role":"assistant","content":"No, store credit never expires."}]}
+{"id":"t2","messages":[{"role":"user","content":"Can I get a refund after 45 days?"},{"role":"assistant","content":"No. Returns are accepted within 30 days of delivery."}]}

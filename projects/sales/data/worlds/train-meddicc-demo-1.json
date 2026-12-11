@@ -1,0 +1,4647 @@
+{
+  "id": "train-meddicc-demo-1",
+  "synthetic": true,
+  "split": "train",
+  "pack": "meddicc-demo",
+  "pack_version": 1,
+  "seed": 1,
+  "generator_version": 1,
+  "start": "2026-10-12T00:00:00+08:00",
+  "days": 56,
+  "accounts": [
+    {
+      "id": "acc_001",
+      "name": "焦作市第一人民医院",
+      "city": "焦作",
+      "kind": "hospital"
+    },
+    {
+      "id": "acc_002",
+      "name": "焦作市第二人民医院",
+      "city": "焦作",
+      "kind": "hospital"
+    },
+    {
+      "id": "acc_003",
+      "name": "周口职业技术学院",
+      "city": "周口",
+      "kind": "school"
+    },
+    {
+      "id": "acc_004",
+      "name": "新乡市大数据局",
+      "city": "新乡",
+      "kind": "bureau"
+    },
+    {
+      "id": "acc_005",
+      "name": "驻马店市政务服务中心",
+      "city": "驻马店",
+      "kind": "bureau"
+    },
+    {
+      "id": "acc_006",
+      "name": "信阳市教育局",
+      "city": "信阳",
+      "kind": "bureau"
+    },
+    {
+      "id": "acc_007",
+      "name": "安阳市卫健委",
+      "city": "安阳",
+      "kind": "bureau"
+    },
+    {
+      "id": "acc_008",
+      "name": "南阳市大数据局",
+      "city": "南阳",
+      "kind": "bureau"
+    }
+  ],
+  "deals": [
+    {
+      "id": "deal_044",
+      "account_id": "acc_001",
+      "name": "焦作市第一人民医院 · 设备运维平台 · 200万",
+      "product": "设备运维平台",
+      "amount_wan": 200,
+      "roles": {
+        "p_009": "CH",
+        "p_011": "EB",
+        "p_013": "TB"
+      }
+    },
+    {
+      "id": "deal_045",
+      "account_id": "acc_001",
+      "name": "焦作市第一人民医院 · 财务共享平台 · 200万",
+      "product": "财务共享平台",
+      "amount_wan": 200,
+      "roles": {
+        "p_009": "CH",
+        "p_010": "TB",
+        "p_011": "US",
+        "p_013": "EB"
+      }
+    },
+    {
+      "id": "deal_046",
+      "account_id": "acc_002",
+      "name": "焦作市第二人民医院 · 供应链协同平台 · 320万",
+      "product": "供应链协同平台",
+      "amount_wan": 320,
+      "roles": {
+        "p_016": "EB",
+        "p_017": "CH"
+      }
+    },
+    {
+      "id": "deal_047",
+      "account_id": "acc_003",
+      "name": "周口职业技术学院 · 财务共享平台 · 770万",
+      "product": "财务共享平台",
+      "amount_wan": 770,
+      "roles": {
+        "p_019": "CH",
+        "p_022": "CH",
+        "p_023": "EB"
+      }
+    },
+    {
+      "id": "deal_048",
+      "account_id": "acc_003",
+      "name": "周口职业技术学院 · 设备运维平台 · 370万",
+      "product": "设备运维平台",
+      "amount_wan": 370,
+      "roles": {
+        "p_019": "TB",
+        "p_020": "CH",
+        "p_022": "TB",
+        "p_023": "EB"
+      }
+    },
+    {
+      "id": "deal_049",
+      "account_id": "acc_004",
+      "name": "新乡市大数据局 · 财务共享平台 · 200万",
+      "product": "财务共享平台",
+      "amount_wan": 200,
+      "roles": {
+        "p_024": "CH",
+        "p_025": "TB",
+        "p_026": "EB"
+      }
+    },
+    {
+      "id": "deal_050",
+      "account_id": "acc_004",
+      "name": "新乡市大数据局 · 设备运维平台 · 620万",
+      "product": "设备运维平台",
+      "amount_wan": 620,
+      "roles": {
+        "p_024": "EB",
+        "p_025": "TB",
+        "p_026": "CH",
+        "p_027": "US"
+      }
+    },
+    {
+      "id": "deal_051",
+      "account_id": "acc_005",
+      "name": "驻马店市政务服务中心 · 设备运维平台 · 420万",
+      "product": "设备运维平台",
+      "amount_wan": 420,
+      "roles": {
+        "p_028": "CH",
+        "p_029": "TB",
+        "p_030": "GK",
+        "p_032": "US",
+        "p_033": "EB"
+      }
+    },
+    {
+      "id": "deal_052",
+      "account_id": "acc_006",
+      "name": "信阳市教育局 · 供应链协同平台 · 330万",
+      "product": "供应链协同平台",
+      "amount_wan": 330,
+      "roles": {
+        "p_035": "CH",
+        "p_036": "EB"
+      }
+    },
+    {
+      "id": "deal_053",
+      "account_id": "acc_007",
+      "name": "安阳市卫健委 · 智能客服系统 · 300万",
+      "product": "智能客服系统",
+      "amount_wan": 300,
+      "roles": {
+        "p_038": "CH",
+        "p_039": "EB"
+      }
+    },
+    {
+      "id": "deal_054",
+      "account_id": "acc_008",
+      "name": "南阳市大数据局 · 供应链协同平台 · 660万",
+      "product": "供应链协同平台",
+      "amount_wan": 660,
+      "roles": {
+        "p_041": "CH",
+        "p_042": "EB",
+        "p_043": "TB"
+      }
+    },
+    {
+      "id": "deal_055",
+      "account_id": "acc_008",
+      "name": "南阳市大数据局 · 智能客服系统 · 790万",
+      "product": "智能客服系统",
+      "amount_wan": 790,
+      "roles": {
+        "p_041": "CH",
+        "p_043": "EB"
+      }
+    }
+  ],
+  "people": [
+    {
+      "id": "p_009",
+      "account_id": "acc_001",
+      "surname": "宋",
+      "given": "建华",
+      "title": "副院长",
+      "dept": "医务处"
+    },
+    {
+      "id": "p_010",
+      "account_id": "acc_001",
+      "surname": "刘",
+      "given": "丽",
+      "title": "科长",
+      "dept": "信息科"
+    },
+    {
+      "id": "p_011",
+      "account_id": "acc_001",
+      "surname": "郭",
+      "given": "伟",
+      "title": "主任",
+      "dept": "信息科"
+    },
+    {
+      "id": "p_012",
+      "account_id": "acc_001",
+      "surname": "韩",
+      "given": "婷",
+      "title": "主任",
+      "dept": "医务处"
+    },
+    {
+      "id": "p_013",
+      "account_id": "acc_001",
+      "surname": "徐",
+      "given": "晓东",
+      "title": "院长",
+      "dept": "医务处"
+    },
+    {
+      "id": "p_014",
+      "account_id": "acc_002",
+      "surname": "黄",
+      "given": "海涛",
+      "title": "院长",
+      "dept": "医务处"
+    },
+    {
+      "id": "p_015",
+      "account_id": "acc_002",
+      "surname": "朱",
+      "given": "勇",
+      "title": "院长",
+      "dept": "信息科"
+    },
+    {
+      "id": "p_016",
+      "account_id": "acc_002",
+      "surname": "张",
+      "given": "超",
+      "title": "副院长",
+      "dept": "信息科"
+    },
+    {
+      "id": "p_017",
+      "account_id": "acc_002",
+      "surname": "韩",
+      "given": "晓东",
+      "title": "主任",
+      "dept": "医务处"
+    },
+    {
+      "id": "p_018",
+      "account_id": "acc_002",
+      "surname": "朱",
+      "given": "文博",
+      "title": "科长",
+      "dept": "设备科"
+    },
+    {
+      "id": "p_019",
+      "account_id": "acc_003",
+      "surname": "马",
+      "given": "伟",
+      "title": "院长",
+      "dept": "教务处"
+    },
+    {
+      "id": "p_020",
+      "account_id": "acc_003",
+      "surname": "郭",
+      "given": "志强",
+      "title": "主任",
+      "dept": "教务处"
+    },
+    {
+      "id": "p_022",
+      "account_id": "acc_003",
+      "surname": "郑",
+      "given": "明",
+      "title": "处长",
+      "dept": "信息中心"
+    },
+    {
+      "id": "p_023",
+      "account_id": "acc_003",
+      "surname": "冯",
+      "given": "伟",
+      "title": "主任",
+      "dept": "教务处"
+    },
+    {
+      "id": "p_024",
+      "account_id": "acc_004",
+      "surname": "马",
+      "given": "春生",
+      "title": "副局长",
+      "dept": "信息中心"
+    },
+    {
+      "id": "p_025",
+      "account_id": "acc_004",
+      "surname": "梁",
+      "given": "春生",
+      "title": "局长",
+      "dept": "数据科"
+    },
+    {
+      "id": "p_026",
+      "account_id": "acc_004",
+      "surname": "冯",
+      "given": "军",
+      "title": "主任",
+      "dept": "信息中心"
+    },
+    {
+      "id": "p_027",
+      "account_id": "acc_004",
+      "surname": "张",
+      "given": "建华",
+      "title": "科长",
+      "dept": "信息中心"
+    },
+    {
+      "id": "p_028",
+      "account_id": "acc_005",
+      "surname": "周",
+      "given": "志强",
+      "title": "科长",
+      "dept": "综合科"
+    },
+    {
+      "id": "p_029",
+      "account_id": "acc_005",
+      "surname": "张",
+      "given": "华",
+      "title": "科长",
+      "dept": "技术科"
+    },
+    {
+      "id": "p_030",
+      "account_id": "acc_005",
+      "surname": "郭",
+      "given": "建国",
+      "title": "主任",
+      "dept": "综合科"
+    },
+    {
+      "id": "p_032",
+      "account_id": "acc_005",
+      "surname": "黄",
+      "given": "芳",
+      "title": "副主任",
+      "dept": "综合科"
+    },
+    {
+      "id": "p_033",
+      "account_id": "acc_005",
+      "surname": "黄",
+      "given": "军",
+      "title": "科长",
+      "dept": "技术科"
+    },
+    {
+      "id": "p_034",
+      "account_id": "acc_006",
+      "surname": "高",
+      "given": "建国",
+      "title": "科长",
+      "dept": "办公室"
+    },
+    {
+      "id": "p_035",
+      "account_id": "acc_006",
+      "surname": "胡",
+      "given": "宇",
+      "title": "科长",
+      "dept": "计财科"
+    },
+    {
+      "id": "p_036",
+      "account_id": "acc_006",
+      "surname": "黄",
+      "given": "海涛",
+      "title": "主任",
+      "dept": "电教馆"
+    },
+    {
+      "id": "p_037",
+      "account_id": "acc_007",
+      "surname": "曹",
+      "given": "婷",
+      "title": "处长",
+      "dept": "规划科"
+    },
+    {
+      "id": "p_038",
+      "account_id": "acc_007",
+      "surname": "唐",
+      "given": "春生",
+      "title": "科长",
+      "dept": "规划科"
+    },
+    {
+      "id": "p_039",
+      "account_id": "acc_007",
+      "surname": "谢",
+      "given": "宇",
+      "title": "副主任",
+      "dept": "财务科"
+    },
+    {
+      "id": "p_040",
+      "account_id": "acc_008",
+      "surname": "谢",
+      "given": "斌",
+      "title": "科长",
+      "dept": "办公室"
+    },
+    {
+      "id": "p_041",
+      "account_id": "acc_008",
+      "surname": "朱",
+      "given": "丽",
+      "title": "科长",
+      "dept": "办公室"
+    },
+    {
+      "id": "p_042",
+      "account_id": "acc_008",
+      "surname": "郭",
+      "given": "宇",
+      "title": "主任",
+      "dept": "信息中心"
+    },
+    {
+      "id": "p_043",
+      "account_id": "acc_008",
+      "surname": "李",
+      "given": "艳",
+      "title": "副局长",
+      "dept": "数据科"
+    }
+  ],
+  "ledger": [
+    {
+      "id": "rec_0001",
+      "occurred_at": "2026-10-12T00:00:00+08:00",
+      "recorded_at": "2026-10-12T08:00:00+08:00",
+      "intent": "Import",
+      "facts": [
+        {
+          "kind": "person_added",
+          "stakeholder_id": "p_009"
+        },
+        {
+          "kind": "alias",
+          "stakeholder_id": "p_009",
+          "value": "老宋"
+        },
+        {
+          "kind": "person_added",
+          "stakeholder_id": "p_010"
+        },
+        {
+          "kind": "alias",
+          "stakeholder_id": "p_010",
+          "value": "老刘"
+        },
+        {
+          "kind": "person_added",
+          "stakeholder_id": "p_011"
+        },
+        {
+          "kind": "person_added",
+          "stakeholder_id": "p_012"
+        },
+        {
+          "kind": "person_added",
+          "stakeholder_id": "p_013"
+        },
+        {
+          "kind": "alias",
+          "stakeholder_id": "p_013",
+          "value": "老徐"
+        },
+        {
+          "kind": "person_added",
+          "stakeholder_id": "p_014"
+        },
+        {
+          "kind": "alias",
+          "stakeholder_id": "p_014",
+          "value": "黄院"
+        },
+        {
+          "kind": "person_added",
+          "stakeholder_id": "p_015"
+        },
+        {
+          "kind": "person_added",
+          "stakeholder_id": "p_016"
+        },
+        {
+          "kind": "person_added",
+          "stakeholder_id": "p_017"
+        },
+        {
+          "kind": "person_added",
+          "stakeholder_id": "p_018"
+        },
+        {
+          "kind": "alias",
+          "stakeholder_id": "p_018",
+          "value": "朱科"
+        },
+        {
+          "kind": "person_added",
+          "stakeholder_id": "p_019"
+        },
+        {
+          "kind": "alias",
+          "stakeholder_id": "p_019",
+          "value": "马院"
+        },
+        {
+          "kind": "person_added",
+          "stakeholder_id": "p_020"
+        },
+        {
+          "kind": "person_added",
+          "stakeholder_id": "p_022"
+        },
+        {
+          "kind": "alias",
+          "stakeholder_id": "p_022",
+          "value": "郑处"
+        },
+        {
+          "kind": "person_added",
+          "stakeholder_id": "p_023"
+        },
+        {
+          "kind": "alias",
+          "stakeholder_id": "p_023",
+          "value": "老冯"
+        },
+        {
+          "kind": "person_added",
+          "stakeholder_id": "p_024"
+        },
+        {
+          "kind": "person_added",
+          "stakeholder_id": "p_025"
+        },
+        {
+          "kind": "person_added",
+          "stakeholder_id": "p_026"
+        },
+        {
+          "kind": "person_added",
+          "stakeholder_id": "p_027"
+        },
+        {
+          "kind": "person_added",
+          "stakeholder_id": "p_028"
+        },
+        {
+          "kind": "person_added",
+          "stakeholder_id": "p_029"
+        },
+        {
+          "kind": "alias",
+          "stakeholder_id": "p_029",
+          "value": "老张"
+        },
+        {
+          "kind": "person_added",
+          "stakeholder_id": "p_030"
+        },
+        {
+          "kind": "person_added",
+          "stakeholder_id": "p_032"
+        },
+        {
+          "kind": "alias",
+          "stakeholder_id": "p_032",
+          "value": "老黄"
+        },
+        {
+          "kind": "person_added",
+          "stakeholder_id": "p_034"
+        },
+        {
+          "kind": "alias",
+          "stakeholder_id": "p_034",
+          "value": "老高"
+        },
+        {
+          "kind": "person_added",
+          "stakeholder_id": "p_035"
+        },
+        {
+          "kind": "person_added",
+          "stakeholder_id": "p_037"
+        },
+        {
+          "kind": "person_added",
+          "stakeholder_id": "p_038"
+        },
+        {
+          "kind": "person_added",
+          "stakeholder_id": "p_040"
+        },
+        {
+          "kind": "person_added",
+          "stakeholder_id": "p_041"
+        },
+        {
+          "kind": "person_added",
+          "stakeholder_id": "p_042"
+        },
+        {
+          "kind": "person_added",
+          "stakeholder_id": "p_043"
+        },
+        {
+          "kind": "role",
+          "stakeholder_id": "p_009",
+          "deal_id": "deal_044",
+          "value": "CH"
+        },
+        {
+          "kind": "role",
+          "stakeholder_id": "p_011",
+          "deal_id": "deal_044",
+          "value": "EB"
+        },
+        {
+          "kind": "role",
+          "stakeholder_id": "p_013",
+          "deal_id": "deal_044",
+          "value": "TB"
+        },
+        {
+          "kind": "stage",
+          "deal_id": "deal_044",
+          "value": "qualification"
+        },
+        {
+          "kind": "role",
+          "stakeholder_id": "p_009",
+          "deal_id": "deal_045",
+          "value": "CH"
+        },
+        {
+          "kind": "role",
+          "stakeholder_id": "p_010",
+          "deal_id": "deal_045",
+          "value": "TB"
+        },
+        {
+          "kind": "role",
+          "stakeholder_id": "p_011",
+          "deal_id": "deal_045",
+          "value": "US"
+        },
+        {
+          "kind": "role",
+          "stakeholder_id": "p_013",
+          "deal_id": "deal_045",
+          "value": "EB"
+        },
+        {
+          "kind": "stage",
+          "deal_id": "deal_045",
+          "value": "qualification"
+        },
+        {
+          "kind": "role",
+          "stakeholder_id": "p_016",
+          "deal_id": "deal_046",
+          "value": "EB"
+        },
+        {
+          "kind": "role",
+          "stakeholder_id": "p_017",
+          "deal_id": "deal_046",
+          "value": "CH"
+        },
+        {
+          "kind": "stage",
+          "deal_id": "deal_046",
+          "value": "poc"
+        },
+        {
+          "kind": "role",
+          "stakeholder_id": "p_019",
+          "deal_id": "deal_047",
+          "value": "CH"
+        },
+        {
+          "kind": "role",
+          "stakeholder_id": "p_022",
+          "deal_id": "deal_047",
+          "value": "CH"
+        },
+        {
+          "kind": "role",
+          "stakeholder_id": "p_023",
+          "deal_id": "deal_047",
+          "value": "EB"
+        },
+        {
+          "kind": "stage",
+          "deal_id": "deal_047",
+          "value": "qualification"
+        },
+        {
+          "kind": "role",
+          "stakeholder_id": "p_019",
+          "deal_id": "deal_048",
+          "value": "TB"
+        },
+        {
+          "kind": "role",
+          "stakeholder_id": "p_020",
+          "deal_id": "deal_048",
+          "value": "CH"
+        },
+        {
+          "kind": "role",
+          "stakeholder_id": "p_022",
+          "deal_id": "deal_048",
+          "value": "TB"
+        },
+        {
+          "kind": "role",
+          "stakeholder_id": "p_023",
+          "deal_id": "deal_048",
+          "value": "EB"
+        },
+        {
+          "kind": "stage",
+          "deal_id": "deal_048",
+          "value": "qualification"
+        },
+        {
+          "kind": "role",
+          "stakeholder_id": "p_024",
+          "deal_id": "deal_049",
+          "value": "CH"
+        },
+        {
+          "kind": "role",
+          "stakeholder_id": "p_025",
+          "deal_id": "deal_049",
+          "value": "TB"
+        },
+        {
+          "kind": "role",
+          "stakeholder_id": "p_026",
+          "deal_id": "deal_049",
+          "value": "EB"
+        },
+        {
+          "kind": "stage",
+          "deal_id": "deal_049",
+          "value": "qualification"
+        },
+        {
+          "kind": "role",
+          "stakeholder_id": "p_024",
+          "deal_id": "deal_050",
+          "value": "EB"
+        },
+        {
+          "kind": "role",
+          "stakeholder_id": "p_025",
+          "deal_id": "deal_050",
+          "value": "TB"
+        },
+        {
+          "kind": "role",
+          "stakeholder_id": "p_026",
+          "deal_id": "deal_050",
+          "value": "CH"
+        },
+        {
+          "kind": "role",
+          "stakeholder_id": "p_027",
+          "deal_id": "deal_050",
+          "value": "US"
+        },
+        {
+          "kind": "stage",
+          "deal_id": "deal_050",
+          "value": "poc"
+        },
+        {
+          "kind": "role",
+          "stakeholder_id": "p_028",
+          "deal_id": "deal_051",
+          "value": "CH"
+        },
+        {
+          "kind": "role",
+          "stakeholder_id": "p_029",
+          "deal_id": "deal_051",
+          "value": "TB"
+        },
+        {
+          "kind": "role",
+          "stakeholder_id": "p_030",
+          "deal_id": "deal_051",
+          "value": "GK"
+        },
+        {
+          "kind": "role",
+          "stakeholder_id": "p_032",
+          "deal_id": "deal_051",
+          "value": "US"
+        },
+        {
+          "kind": "stage",
+          "deal_id": "deal_051",
+          "value": "poc"
+        },
+        {
+          "kind": "role",
+          "stakeholder_id": "p_035",
+          "deal_id": "deal_052",
+          "value": "CH"
+        },
+        {
+          "kind": "stage",
+          "deal_id": "deal_052",
+          "value": "qualification"
+        },
+        {
+          "kind": "role",
+          "stakeholder_id": "p_038",
+          "deal_id": "deal_053",
+          "value": "CH"
+        },
+        {
+          "kind": "stage",
+          "deal_id": "deal_053",
+          "value": "poc"
+        },
+        {
+          "kind": "role",
+          "stakeholder_id": "p_041",
+          "deal_id": "deal_054",
+          "value": "CH"
+        },
+        {
+          "kind": "role",
+          "stakeholder_id": "p_042",
+          "deal_id": "deal_054",
+          "value": "EB"
+        },
+        {
+          "kind": "role",
+          "stakeholder_id": "p_043",
+          "deal_id": "deal_054",
+          "value": "TB"
+        },
+        {
+          "kind": "stage",
+          "deal_id": "deal_054",
+          "value": "poc"
+        },
+        {
+          "kind": "role",
+          "stakeholder_id": "p_041",
+          "deal_id": "deal_055",
+          "value": "CH"
+        },
+        {
+          "kind": "role",
+          "stakeholder_id": "p_043",
+          "deal_id": "deal_055",
+          "value": "EB"
+        },
+        {
+          "kind": "stage",
+          "deal_id": "deal_055",
+          "value": "poc"
+        }
+      ],
+      "note": "初始导入：客户、商机、关键人"
+    },
+    {
+      "id": "rec_0002",
+      "occurred_at": "2026-10-13T13:00:00+08:00",
+      "recorded_at": "2026-10-13T15:00:00+08:00",
+      "deal_id": "deal_044",
+      "stakeholder_id": "p_013",
+      "action_type": "商务洽谈",
+      "intent": "LogAction",
+      "note": "商务洽谈：焦作市第一人民医院 徐院长"
+    },
+    {
+      "id": "rec_0004",
+      "occurred_at": "2026-10-13T14:00:00+08:00",
+      "recorded_at": "2026-10-13T15:00:00+08:00",
+      "deal_id": "deal_051",
+      "stakeholder_id": "p_032",
+      "action_type": "试点支持",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_051",
+          "key": "IP",
+          "value": "half"
+        },
+        {
+          "kind": "person_field",
+          "stakeholder_id": "p_032",
+          "key": "background",
+          "value": "刚从区里调上来"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_032",
+          "deal_id": "deal_051",
+          "value": "高层拜访：黄副主任",
+          "due": "2026-10-17"
+        }
+      ],
+      "note": "试点支持：驻马店市政务服务中心 黄副主任；痛点确认 知道一半；刚从区里调上来；下一步 高层拜访：黄副主任 2026-10-17"
+    },
+    {
+      "id": "rec_0006",
+      "occurred_at": "2026-10-13T14:00:00+08:00",
+      "recorded_at": "2026-10-13T16:00:00+08:00",
+      "deal_id": "deal_055",
+      "stakeholder_id": "p_041",
+      "action_type": "方案讲解",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_055",
+          "key": "DP",
+          "value": "half"
+        }
+      ],
+      "note": "方案讲解：南阳市大数据局 朱科长；决策流程 知道一半"
+    },
+    {
+      "id": "rec_0005",
+      "occurred_at": "2026-10-13T14:00:00+08:00",
+      "recorded_at": "2026-10-13T17:00:00+08:00",
+      "deal_id": "deal_054",
+      "stakeholder_id": "p_041",
+      "action_type": "方案讲解",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_054",
+          "key": "DC",
+          "value": "half"
+        }
+      ],
+      "note": "方案讲解：南阳市大数据局 朱科长；决策标准 知道一半"
+    },
+    {
+      "id": "rec_0003",
+      "occurred_at": "2026-10-13T13:00:00+08:00",
+      "recorded_at": "2026-10-14T08:30:00+08:00",
+      "deal_id": "deal_048",
+      "stakeholder_id": "p_019",
+      "action_type": "需求调研",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_048",
+          "key": "M",
+          "value": "half"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_019",
+          "deal_id": "deal_048",
+          "value": "方案讲解：马院长",
+          "due": "2026-10-15"
+        }
+      ],
+      "note": "需求调研：周口职业技术学院 马院长；量化收益 知道一半；下一步 方案讲解：马院长 2026-10-15"
+    },
+    {
+      "id": "rec_0008",
+      "occurred_at": "2026-10-14T12:00:00+08:00",
+      "recorded_at": "2026-10-14T14:00:00+08:00",
+      "deal_id": "deal_046",
+      "stakeholder_id": "p_017",
+      "action_type": "初次拜访",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_046",
+          "key": "DP",
+          "value": "half"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_017",
+          "deal_id": "deal_046",
+          "value": "方案讲解：韩主任",
+          "due": "2026-10-17"
+        }
+      ],
+      "note": "初次拜访：焦作市第二人民医院 韩主任；决策流程 知道一半；下一步 方案讲解：韩主任 2026-10-17"
+    },
+    {
+      "id": "rec_0007",
+      "occurred_at": "2026-10-14T15:00:00+08:00",
+      "recorded_at": "2026-10-14T17:00:00+08:00",
+      "deal_id": "deal_044",
+      "stakeholder_id": "p_009",
+      "action_type": "试点支持",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_044",
+          "key": "M",
+          "value": "half"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_009",
+          "deal_id": "deal_044",
+          "value": "产品演示：宋副院长",
+          "due": "2026-10-22"
+        }
+      ],
+      "note": "试点支持：焦作市第一人民医院 宋副院长；量化收益 知道一半；下一步 产品演示：宋副院长 2026-10-22"
+    },
+    {
+      "id": "rec_0009",
+      "occurred_at": "2026-10-15T13:00:00+08:00",
+      "recorded_at": "2026-10-15T15:00:00+08:00",
+      "deal_id": "deal_048",
+      "stakeholder_id": "p_019",
+      "action_type": "方案讲解",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_048",
+          "key": "CO",
+          "value": "half"
+        },
+        {
+          "kind": "task_done",
+          "deal_id": "deal_048",
+          "task": "rec_0003"
+        }
+      ],
+      "note": "方案讲解：周口职业技术学院 马院长；竞争态势 知道一半"
+    },
+    {
+      "id": "rec_0012",
+      "occurred_at": "2026-10-15T14:00:00+08:00",
+      "recorded_at": "2026-10-15T17:00:00+08:00",
+      "deal_id": "deal_054",
+      "stakeholder_id": "p_042",
+      "action_type": "需求调研",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_054",
+          "key": "DC",
+          "value": "full"
+        }
+      ],
+      "note": "需求调研：南阳市大数据局 郭主任；决策标准 清楚了"
+    },
+    {
+      "id": "rec_0010",
+      "occurred_at": "2026-10-15T16:00:00+08:00",
+      "recorded_at": "2026-10-15T18:00:00+08:00",
+      "deal_id": "deal_049",
+      "stakeholder_id": "p_025",
+      "action_type": "高层拜访",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_025",
+          "deal_id": "deal_049",
+          "value": "需求调研：梁局长",
+          "due": "2026-10-21"
+        }
+      ],
+      "note": "高层拜访：新乡市大数据局 梁局长；下一步 需求调研：梁局长 2026-10-21"
+    },
+    {
+      "id": "rec_0011",
+      "occurred_at": "2026-10-15T20:00:00+08:00",
+      "recorded_at": "2026-10-15T20:00:00+08:00",
+      "deal_id": "deal_049",
+      "stakeholder_id": "p_026",
+      "intent": "Correct",
+      "facts": [
+        {
+          "kind": "alias",
+          "stakeholder_id": "p_026",
+          "value": "老冯"
+        }
+      ],
+      "note": "更正：不是梁局长，是冯主任",
+      "corrects": "rec_0010"
+    },
+    {
+      "id": "rec_0013",
+      "occurred_at": "2026-10-16T11:00:00+08:00",
+      "recorded_at": "2026-10-16T12:00:00+08:00",
+      "deal_id": "deal_044",
+      "stakeholder_id": "p_009",
+      "action_type": "商务洽谈",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "task_done",
+          "deal_id": "deal_044",
+          "task": "rec_0007"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_009",
+          "deal_id": "deal_044",
+          "value": "方案讲解：宋副院长",
+          "due": "2026-10-23"
+        }
+      ],
+      "note": "商务洽谈：焦作市第一人民医院 宋副院长；下一步 方案讲解：宋副院长 2026-10-23"
+    },
+    {
+      "id": "rec_0015",
+      "occurred_at": "2026-10-16T13:00:00+08:00",
+      "recorded_at": "2026-10-16T14:00:00+08:00",
+      "deal_id": "deal_053",
+      "stakeholder_id": "p_038",
+      "action_type": "产品演示",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_053",
+          "key": "M",
+          "value": "half"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_038",
+          "deal_id": "deal_053",
+          "value": "试点支持：唐科长",
+          "due": "2026-10-25"
+        }
+      ],
+      "note": "产品演示：安阳市卫健委 唐科长；量化收益 知道一半；下一步 试点支持：唐科长 2026-10-25"
+    },
+    {
+      "id": "rec_0014",
+      "occurred_at": "2026-10-16T13:00:00+08:00",
+      "recorded_at": "2026-10-16T16:00:00+08:00",
+      "deal_id": "deal_048",
+      "stakeholder_id": "p_019",
+      "action_type": "产品演示",
+      "intent": "LogAction",
+      "note": "产品演示：周口职业技术学院 马院长"
+    },
+    {
+      "id": "rec_0016",
+      "occurred_at": "2026-10-16T14:00:00+08:00",
+      "recorded_at": "2026-10-17T08:30:00+08:00",
+      "deal_id": "deal_055",
+      "stakeholder_id": "p_043",
+      "action_type": "商务洽谈",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "stage",
+          "deal_id": "deal_055",
+          "value": "qualification"
+        }
+      ],
+      "note": "商务洽谈：南阳市大数据局 李副局长"
+    },
+    {
+      "id": "rec_0018",
+      "occurred_at": "2026-10-19T10:00:00+08:00",
+      "recorded_at": "2026-10-19T14:00:00+08:00",
+      "deal_id": "deal_048",
+      "stakeholder_id": "p_020",
+      "action_type": "初次拜访",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_048",
+          "key": "DC",
+          "value": "half"
+        },
+        {
+          "kind": "person_field",
+          "stakeholder_id": "p_020",
+          "key": "priorities",
+          "value": "怕出安全事故"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_020",
+          "deal_id": "deal_048",
+          "value": "高层拜访：郭主任",
+          "due": "2026-10-27"
+        }
+      ],
+      "note": "初次拜访：周口职业技术学院 郭主任；决策标准 知道一半；怕出安全事故；下一步 高层拜访：郭主任 2026-10-27"
+    },
+    {
+      "id": "rec_0020",
+      "occurred_at": "2026-10-19T13:00:00+08:00",
+      "recorded_at": "2026-10-19T14:00:00+08:00",
+      "deal_id": "deal_053",
+      "stakeholder_id": "p_038",
+      "action_type": "商务洽谈",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_053",
+          "key": "CO",
+          "value": "half"
+        },
+        {
+          "kind": "task_done",
+          "deal_id": "deal_053",
+          "task": "rec_0015"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_038",
+          "deal_id": "deal_053",
+          "value": "初次拜访：唐科长",
+          "due": "2026-10-23"
+        }
+      ],
+      "note": "商务洽谈：安阳市卫健委 唐科长；竞争态势 知道一半；下一步 初次拜访：唐科长 2026-10-23"
+    },
+    {
+      "id": "rec_0017",
+      "occurred_at": "2026-10-19T13:00:00+08:00",
+      "recorded_at": "2026-10-19T16:00:00+08:00",
+      "deal_id": "deal_046",
+      "stakeholder_id": "p_016",
+      "action_type": "方案讲解",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_046",
+          "key": "IP",
+          "value": "half"
+        },
+        {
+          "kind": "task_done",
+          "deal_id": "deal_046",
+          "task": "rec_0008"
+        }
+      ],
+      "note": "方案讲解：焦作市第二人民医院 张副院长；痛点确认 知道一半"
+    },
+    {
+      "id": "rec_0019",
+      "occurred_at": "2026-10-19T12:00:00+08:00",
+      "recorded_at": "2026-10-19T16:00:00+08:00",
+      "deal_id": "deal_052",
+      "stakeholder_id": "p_035",
+      "action_type": "方案讲解",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_052",
+          "key": "M",
+          "value": "half"
+        }
+      ],
+      "note": "方案讲解：信阳市教育局 胡科长；量化收益 知道一半"
+    },
+    {
+      "id": "rec_0022",
+      "occurred_at": "2026-10-20T12:00:00+08:00",
+      "recorded_at": "2026-10-20T13:00:00+08:00",
+      "deal_id": "deal_049",
+      "stakeholder_id": "p_026",
+      "action_type": "方案讲解",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "task_rescheduled",
+          "deal_id": "deal_049",
+          "due": "2026-10-23",
+          "task": "rec_0010"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_026",
+          "deal_id": "deal_049",
+          "value": "高层拜访：冯主任",
+          "due": "2026-10-26"
+        }
+      ],
+      "note": "方案讲解：新乡市大数据局 冯主任；改期到2026-10-23；下一步 高层拜访：冯主任 2026-10-26"
+    },
+    {
+      "id": "rec_0023",
+      "occurred_at": "2026-10-20T09:00:00+08:00",
+      "recorded_at": "2026-10-20T13:00:00+08:00",
+      "deal_id": "deal_050",
+      "stakeholder_id": "p_025",
+      "action_type": "初次拜访",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_050",
+          "key": "DC",
+          "value": "half"
+        },
+        {
+          "kind": "stage",
+          "deal_id": "deal_050",
+          "value": "qualification"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_025",
+          "deal_id": "deal_050",
+          "value": "初次拜访：梁局长",
+          "due": "2026-10-28"
+        }
+      ],
+      "note": "初次拜访：新乡市大数据局 梁局长；决策标准 知道一半；下一步 初次拜访：梁局长 2026-10-28"
+    },
+    {
+      "id": "rec_0021",
+      "occurred_at": "2026-10-20T11:00:00+08:00",
+      "recorded_at": "2026-10-20T15:00:00+08:00",
+      "deal_id": "deal_048",
+      "stakeholder_id": "p_023",
+      "action_type": "试点支持",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_048",
+          "key": "PP",
+          "value": "half"
+        },
+        {
+          "kind": "task_done",
+          "deal_id": "deal_048",
+          "task": "rec_0018"
+        }
+      ],
+      "note": "试点支持：周口职业技术学院 冯主任；合同流程 知道一半"
+    },
+    {
+      "id": "rec_0025",
+      "occurred_at": "2026-10-20T13:00:00+08:00",
+      "recorded_at": "2026-10-20T15:00:00+08:00",
+      "deal_id": "deal_053",
+      "stakeholder_id": "p_038",
+      "action_type": "初次拜访",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_053",
+          "key": "CO",
+          "value": "full"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_038",
+          "deal_id": "deal_053",
+          "value": "试点支持：唐科长",
+          "due": "2026-10-27"
+        }
+      ],
+      "note": "初次拜访：安阳市卫健委 唐科长；竞争态势 清楚了；下一步 试点支持：唐科长 2026-10-27"
+    },
+    {
+      "id": "rec_0024",
+      "occurred_at": "2026-10-20T15:00:00+08:00",
+      "recorded_at": "2026-10-20T18:00:00+08:00",
+      "deal_id": "deal_052",
+      "stakeholder_id": "p_035",
+      "action_type": "高层拜访",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_035",
+          "deal_id": "deal_052",
+          "value": "需求调研：胡科长",
+          "due": "2026-10-25"
+        }
+      ],
+      "note": "高层拜访：信阳市教育局 胡科长；下一步 需求调研：胡科长 2026-10-25"
+    },
+    {
+      "id": "rec_0027",
+      "occurred_at": "2026-10-21T11:00:00+08:00",
+      "recorded_at": "2026-10-21T13:00:00+08:00",
+      "deal_id": "deal_046",
+      "stakeholder_id": "p_017",
+      "action_type": "商务洽谈",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_046",
+          "key": "PP",
+          "value": "half"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_017",
+          "deal_id": "deal_046",
+          "value": "初次拜访：韩主任",
+          "due": "2026-10-28"
+        }
+      ],
+      "note": "商务洽谈：焦作市第二人民医院 韩主任；合同流程 知道一半；下一步 初次拜访：韩主任 2026-10-28"
+    },
+    {
+      "id": "rec_0031",
+      "occurred_at": "2026-10-21T15:00:00+08:00",
+      "recorded_at": "2026-10-21T16:00:00+08:00",
+      "deal_id": "deal_053",
+      "stakeholder_id": "p_038",
+      "action_type": "方案讲解",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "task_done",
+          "deal_id": "deal_053",
+          "task": "rec_0020"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_038",
+          "deal_id": "deal_053",
+          "value": "初次拜访：唐科长",
+          "due": "2026-10-27"
+        }
+      ],
+      "note": "方案讲解：安阳市卫健委 唐科长；下一步 初次拜访：唐科长 2026-10-27"
+    },
+    {
+      "id": "rec_0026",
+      "occurred_at": "2026-10-21T14:00:00+08:00",
+      "recorded_at": "2026-10-21T18:00:00+08:00",
+      "deal_id": "deal_045",
+      "stakeholder_id": "p_010",
+      "action_type": "高层拜访",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_045",
+          "key": "M",
+          "value": "half"
+        }
+      ],
+      "note": "高层拜访：焦作市第一人民医院 刘科长；量化收益 知道一半"
+    },
+    {
+      "id": "rec_0028",
+      "occurred_at": "2026-10-21T13:00:00+08:00",
+      "recorded_at": "2026-10-22T08:30:00+08:00",
+      "deal_id": "deal_047",
+      "stakeholder_id": "p_023",
+      "action_type": "初次拜访",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_047",
+          "key": "IP",
+          "value": "half"
+        },
+        {
+          "kind": "stage",
+          "deal_id": "deal_047",
+          "value": "qualification"
+        }
+      ],
+      "note": "初次拜访：周口职业技术学院 冯主任；痛点确认 知道一半"
+    },
+    {
+      "id": "rec_0029",
+      "occurred_at": "2026-10-21T16:00:00+08:00",
+      "recorded_at": "2026-10-22T08:30:00+08:00",
+      "deal_id": "deal_051",
+      "stakeholder_id": "p_028",
+      "action_type": "方案讲解",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_051",
+          "key": "PP",
+          "value": "half"
+        }
+      ],
+      "note": "方案讲解：驻马店市政务服务中心 周科长；合同流程 知道一半"
+    },
+    {
+      "id": "rec_0030",
+      "occurred_at": "2026-10-21T14:00:00+08:00",
+      "recorded_at": "2026-10-22T08:30:00+08:00",
+      "deal_id": "deal_052",
+      "stakeholder_id": "p_035",
+      "action_type": "产品演示",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_052",
+          "key": "CO",
+          "value": "half"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_035",
+          "deal_id": "deal_052",
+          "value": "初次拜访：胡科长",
+          "due": "2026-10-27"
+        }
+      ],
+      "note": "产品演示：信阳市教育局 胡科长；竞争态势 知道一半；下一步 初次拜访：胡科长 2026-10-27"
+    },
+    {
+      "id": "rec_0034",
+      "occurred_at": "2026-10-22T09:00:00+08:00",
+      "recorded_at": "2026-10-22T13:00:00+08:00",
+      "deal_id": "deal_051",
+      "stakeholder_id": "p_029",
+      "action_type": "高层拜访",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "task_done",
+          "deal_id": "deal_051",
+          "task": "rec_0004"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_029",
+          "deal_id": "deal_051",
+          "value": "试点支持：张科长",
+          "due": "2026-10-27"
+        }
+      ],
+      "note": "高层拜访：驻马店市政务服务中心 张科长；下一步 试点支持：张科长 2026-10-27"
+    },
+    {
+      "id": "rec_0032",
+      "occurred_at": "2026-10-22T12:00:00+08:00",
+      "recorded_at": "2026-10-22T14:00:00+08:00",
+      "deal_id": "deal_044",
+      "stakeholder_id": "p_009",
+      "action_type": "商务洽谈",
+      "intent": "LogAction",
+      "note": "商务洽谈：焦作市第一人民医院 宋副院长"
+    },
+    {
+      "id": "rec_0033",
+      "occurred_at": "2026-10-22T16:00:00+08:00",
+      "recorded_at": "2026-10-22T18:00:00+08:00",
+      "deal_id": "deal_049",
+      "stakeholder_id": "p_025",
+      "action_type": "方案讲解",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "task_done",
+          "deal_id": "deal_049",
+          "task": "rec_0010"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_025",
+          "deal_id": "deal_049",
+          "value": "初次拜访：梁局长",
+          "due": "2026-10-29"
+        }
+      ],
+      "note": "方案讲解：新乡市大数据局 梁局长；下一步 初次拜访：梁局长 2026-10-29"
+    },
+    {
+      "id": "rec_0035",
+      "occurred_at": "2026-10-23T10:00:00+08:00",
+      "recorded_at": "2026-10-23T13:00:00+08:00",
+      "deal_id": "deal_048",
+      "stakeholder_id": "p_020",
+      "action_type": "需求调研",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_048",
+          "key": "IP",
+          "value": "half"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_020",
+          "deal_id": "deal_048",
+          "value": "商务洽谈：郭主任",
+          "due": "2026-10-30"
+        }
+      ],
+      "note": "需求调研：周口职业技术学院 郭主任；痛点确认 知道一半；下一步 商务洽谈：郭主任 2026-10-30"
+    },
+    {
+      "id": "rec_0036",
+      "occurred_at": "2026-10-23T16:00:00+08:00",
+      "recorded_at": "2026-10-23T17:00:00+08:00",
+      "deal_id": "deal_055",
+      "stakeholder_id": "p_041",
+      "action_type": "试点支持",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_055",
+          "key": "CO",
+          "value": "half"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_041",
+          "deal_id": "deal_055",
+          "value": "初次拜访：朱科长",
+          "due": "2026-10-26"
+        }
+      ],
+      "note": "试点支持：南阳市大数据局 朱科长；竞争态势 知道一半；下一步 初次拜访：朱科长 2026-10-26"
+    },
+    {
+      "id": "rec_0037",
+      "occurred_at": "2026-10-26T12:00:00+08:00",
+      "recorded_at": "2026-10-26T16:00:00+08:00",
+      "deal_id": "deal_045",
+      "stakeholder_id": "p_009",
+      "action_type": "商务洽谈",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_045",
+          "key": "CO",
+          "value": "half"
+        }
+      ],
+      "note": "商务洽谈：焦作市第一人民医院 宋副院长；竞争态势 知道一半"
+    },
+    {
+      "id": "rec_0039",
+      "occurred_at": "2026-10-26T13:00:00+08:00",
+      "recorded_at": "2026-10-26T16:00:00+08:00",
+      "deal_id": "deal_055",
+      "stakeholder_id": "p_043",
+      "action_type": "方案讲解",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "person_field",
+          "stakeholder_id": "p_043",
+          "key": "background",
+          "value": "以前做过技术"
+        },
+        {
+          "kind": "task_rescheduled",
+          "deal_id": "deal_055",
+          "due": "2026-11-03",
+          "task": "rec_0036"
+        }
+      ],
+      "note": "方案讲解：南阳市大数据局 李副局长；以前做过技术；改期到2026-11-03"
+    },
+    {
+      "id": "rec_0038",
+      "occurred_at": "2026-10-26T09:00:00+08:00",
+      "recorded_at": "2026-10-27T08:30:00+08:00",
+      "deal_id": "deal_046",
+      "stakeholder_id": "p_017",
+      "action_type": "初次拜访",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_046",
+          "key": "DC",
+          "value": "half"
+        },
+        {
+          "kind": "person_field",
+          "stakeholder_id": "p_017",
+          "key": "background",
+          "value": "以前做过技术"
+        },
+        {
+          "kind": "task_done",
+          "deal_id": "deal_046",
+          "task": "rec_0027"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_017",
+          "deal_id": "deal_046",
+          "value": "试点支持：韩主任",
+          "due": "2026-10-29"
+        }
+      ],
+      "note": "初次拜访：焦作市第二人民医院 韩主任；决策标准 知道一半；以前做过技术；下一步 试点支持：韩主任 2026-10-29"
+    },
+    {
+      "id": "rec_0040",
+      "occurred_at": "2026-10-27T15:00:00+08:00",
+      "recorded_at": "2026-10-27T18:00:00+08:00",
+      "deal_id": "deal_048",
+      "stakeholder_id": "p_023",
+      "action_type": "高层拜访",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_048",
+          "key": "E",
+          "value": "half"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_023",
+          "deal_id": "deal_048",
+          "value": "商务洽谈：冯主任",
+          "due": "2026-10-31"
+        }
+      ],
+      "note": "高层拜访：周口职业技术学院 冯主任；经济决策人 知道一半；下一步 商务洽谈：冯主任 2026-10-31"
+    },
+    {
+      "id": "rec_0043",
+      "occurred_at": "2026-10-28T09:00:00+08:00",
+      "recorded_at": "2026-10-28T10:00:00+08:00",
+      "deal_id": "deal_050",
+      "stakeholder_id": "p_027",
+      "action_type": "方案讲解",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "stage",
+          "deal_id": "deal_050",
+          "value": "poc"
+        }
+      ],
+      "note": "方案讲解：新乡市大数据局 张科长"
+    },
+    {
+      "id": "rec_0041",
+      "occurred_at": "2026-10-28T09:00:00+08:00",
+      "recorded_at": "2026-10-28T12:00:00+08:00",
+      "deal_id": "deal_049",
+      "stakeholder_id": "p_026",
+      "action_type": "方案讲解",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_049",
+          "key": "M",
+          "value": "half"
+        },
+        {
+          "kind": "task_done",
+          "deal_id": "deal_049",
+          "task": "rec_0022"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_026",
+          "deal_id": "deal_049",
+          "value": "试点支持：冯主任",
+          "due": "2026-11-06"
+        }
+      ],
+      "note": "方案讲解：新乡市大数据局 冯主任；量化收益 知道一半；下一步 试点支持：冯主任 2026-11-06"
+    },
+    {
+      "id": "rec_0042",
+      "occurred_at": "2026-10-28T14:00:00+08:00",
+      "recorded_at": "2026-10-28T14:00:00+08:00",
+      "deal_id": "deal_049",
+      "stakeholder_id": "p_024",
+      "intent": "Correct",
+      "facts": [
+        {
+          "kind": "alias",
+          "stakeholder_id": "p_024",
+          "value": "老马"
+        }
+      ],
+      "note": "更正：不是冯主任，是马副局长",
+      "corrects": "rec_0041"
+    },
+    {
+      "id": "rec_0045",
+      "occurred_at": "2026-10-29T09:00:00+08:00",
+      "recorded_at": "2026-10-29T12:00:00+08:00",
+      "deal_id": "deal_050",
+      "stakeholder_id": "p_027",
+      "action_type": "需求调研",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_050",
+          "key": "E",
+          "value": "half"
+        }
+      ],
+      "note": "需求调研：新乡市大数据局 张科长；经济决策人 知道一半"
+    },
+    {
+      "id": "rec_0048",
+      "occurred_at": "2026-10-29T13:00:00+08:00",
+      "recorded_at": "2026-10-29T14:00:00+08:00",
+      "deal_id": "deal_055",
+      "stakeholder_id": "p_043",
+      "action_type": "方案讲解",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_055",
+          "key": "M",
+          "value": "half"
+        }
+      ],
+      "note": "方案讲解：南阳市大数据局 李副局长；量化收益 知道一半"
+    },
+    {
+      "id": "rec_0046",
+      "occurred_at": "2026-10-29T13:00:00+08:00",
+      "recorded_at": "2026-10-29T17:00:00+08:00",
+      "deal_id": "deal_053",
+      "stakeholder_id": "p_038",
+      "action_type": "高层拜访",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_053",
+          "key": "IP",
+          "value": "half"
+        },
+        {
+          "kind": "task_rescheduled",
+          "deal_id": "deal_053",
+          "due": "2026-11-03",
+          "task": "rec_0025"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_038",
+          "deal_id": "deal_053",
+          "value": "产品演示：唐科长",
+          "due": "2026-10-31"
+        }
+      ],
+      "note": "高层拜访：安阳市卫健委 唐科长；痛点确认 知道一半；改期到2026-11-03；下一步 产品演示：唐科长 2026-10-31"
+    },
+    {
+      "id": "rec_0044",
+      "occurred_at": "2026-10-29T15:00:00+08:00",
+      "recorded_at": "2026-10-29T19:00:00+08:00",
+      "deal_id": "deal_044",
+      "stakeholder_id": "p_011",
+      "action_type": "高层拜访",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "task_rescheduled",
+          "deal_id": "deal_044",
+          "due": "2026-11-01",
+          "task": "rec_0013"
+        }
+      ],
+      "note": "高层拜访：焦作市第一人民医院 郭主任；改期到2026-11-01"
+    },
+    {
+      "id": "rec_0047",
+      "occurred_at": "2026-10-29T09:00:00+08:00",
+      "recorded_at": "2026-10-30T08:30:00+08:00",
+      "deal_id": "deal_054",
+      "stakeholder_id": "p_042",
+      "action_type": "试点支持",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_054",
+          "key": "E",
+          "value": "half"
+        },
+        {
+          "kind": "person_field",
+          "stakeholder_id": "p_042",
+          "key": "style",
+          "value": "下午一般在开会"
+        },
+        {
+          "kind": "stage",
+          "deal_id": "deal_054",
+          "value": "qualification"
+        }
+      ],
+      "note": "试点支持：南阳市大数据局 郭主任；经济决策人 知道一半；下午一般在开会"
+    },
+    {
+      "id": "rec_0049",
+      "occurred_at": "2026-10-30T10:00:00+08:00",
+      "recorded_at": "2026-10-30T13:00:00+08:00",
+      "deal_id": "deal_044",
+      "stakeholder_id": "p_009",
+      "action_type": "方案讲解",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "person_field",
+          "stakeholder_id": "p_009",
+          "key": "style",
+          "value": "喜欢先看材料再见面"
+        },
+        {
+          "kind": "task_done",
+          "deal_id": "deal_044",
+          "task": "rec_0013"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_009",
+          "deal_id": "deal_044",
+          "value": "需求调研：宋副院长",
+          "due": "2026-11-08"
+        }
+      ],
+      "note": "方案讲解：焦作市第一人民医院 宋副院长；喜欢先看材料再见面；下一步 需求调研：宋副院长 2026-11-08"
+    },
+    {
+      "id": "rec_0051",
+      "occurred_at": "2026-10-30T11:00:00+08:00",
+      "recorded_at": "2026-10-30T14:00:00+08:00",
+      "deal_id": "deal_053",
+      "stakeholder_id": "p_038",
+      "action_type": "方案讲解",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "task_done",
+          "deal_id": "deal_053",
+          "task": "rec_0025"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_038",
+          "deal_id": "deal_053",
+          "value": "初次拜访：唐科长",
+          "due": "2026-11-06"
+        }
+      ],
+      "note": "方案讲解：安阳市卫健委 唐科长；下一步 初次拜访：唐科长 2026-11-06"
+    },
+    {
+      "id": "rec_0050",
+      "occurred_at": "2026-10-30T14:00:00+08:00",
+      "recorded_at": "2026-10-31T08:30:00+08:00",
+      "deal_id": "deal_050",
+      "stakeholder_id": "p_025",
+      "action_type": "初次拜访",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "task_done",
+          "deal_id": "deal_050",
+          "task": "rec_0023"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_025",
+          "deal_id": "deal_050",
+          "value": "初次拜访：梁局长",
+          "due": "2026-11-02"
+        }
+      ],
+      "note": "初次拜访：新乡市大数据局 梁局长；下一步 初次拜访：梁局长 2026-11-02"
+    },
+    {
+      "id": "rec_0054",
+      "occurred_at": "2026-11-02T09:00:00+08:00",
+      "recorded_at": "2026-11-02T10:00:00+08:00",
+      "deal_id": "deal_047",
+      "stakeholder_id": "p_022",
+      "action_type": "试点支持",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_022",
+          "deal_id": "deal_047",
+          "value": "初次拜访：郑处长",
+          "due": "2026-11-08"
+        }
+      ],
+      "note": "试点支持：周口职业技术学院 郑处长；下一步 初次拜访：郑处长 2026-11-08"
+    },
+    {
+      "id": "rec_0052",
+      "occurred_at": "2026-11-02T09:30:00+08:00",
+      "recorded_at": "2026-11-02T11:00:00+08:00",
+      "deal_id": "deal_052",
+      "stakeholder_id": "p_036",
+      "intent": "UpsertStakeholder",
+      "facts": [
+        {
+          "kind": "person_added",
+          "stakeholder_id": "p_036"
+        },
+        {
+          "kind": "role",
+          "stakeholder_id": "p_036",
+          "deal_id": "deal_052",
+          "value": "EB"
+        }
+      ],
+      "note": "新增关键人：电教馆黄主任 黄海涛"
+    },
+    {
+      "id": "rec_0055",
+      "occurred_at": "2026-11-02T11:00:00+08:00",
+      "recorded_at": "2026-11-02T12:00:00+08:00",
+      "deal_id": "deal_048",
+      "stakeholder_id": "p_023",
+      "action_type": "高层拜访",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_048",
+          "key": "E",
+          "value": "full"
+        },
+        {
+          "kind": "task_rescheduled",
+          "deal_id": "deal_048",
+          "due": "2026-11-06",
+          "task": "rec_0035"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_023",
+          "deal_id": "deal_048",
+          "value": "试点支持：冯主任",
+          "due": "2026-11-05"
+        }
+      ],
+      "note": "高层拜访：周口职业技术学院 冯主任；经济决策人 清楚了；改期到2026-11-06；下一步 试点支持：冯主任 2026-11-05"
+    },
+    {
+      "id": "rec_0053",
+      "occurred_at": "2026-11-02T11:00:00+08:00",
+      "recorded_at": "2026-11-02T15:00:00+08:00",
+      "deal_id": "deal_046",
+      "stakeholder_id": "p_017",
+      "action_type": "试点支持",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "task_done",
+          "deal_id": "deal_046",
+          "task": "rec_0038"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_017",
+          "deal_id": "deal_046",
+          "value": "需求调研：韩主任",
+          "due": "2026-11-08"
+        }
+      ],
+      "note": "试点支持：焦作市第二人民医院 韩主任；下一步 需求调研：韩主任 2026-11-08"
+    },
+    {
+      "id": "rec_0056",
+      "occurred_at": "2026-11-02T14:00:00+08:00",
+      "recorded_at": "2026-11-02T15:00:00+08:00",
+      "deal_id": "deal_049",
+      "stakeholder_id": "p_024",
+      "action_type": "方案讲解",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_049",
+          "key": "IP",
+          "value": "half"
+        },
+        {
+          "kind": "person_field",
+          "stakeholder_id": "p_024",
+          "key": "background",
+          "value": "刚从区里调上来"
+        },
+        {
+          "kind": "task_done",
+          "deal_id": "deal_049",
+          "task": "rec_0033"
+        }
+      ],
+      "note": "方案讲解：新乡市大数据局 马副局长；痛点确认 知道一半；刚从区里调上来"
+    },
+    {
+      "id": "rec_0057",
+      "occurred_at": "2026-11-02T17:00:00+08:00",
+      "recorded_at": "2026-11-02T17:00:00+08:00",
+      "deal_id": "deal_049",
+      "stakeholder_id": "p_025",
+      "intent": "Correct",
+      "facts": [
+        {
+          "kind": "alias",
+          "stakeholder_id": "p_025",
+          "value": "老梁"
+        }
+      ],
+      "note": "更正：不是马副局长，是梁局长",
+      "corrects": "rec_0056"
+    },
+    {
+      "id": "rec_0058",
+      "occurred_at": "2026-11-02T14:00:00+08:00",
+      "recorded_at": "2026-11-02T17:00:00+08:00",
+      "deal_id": "deal_055",
+      "stakeholder_id": "p_041",
+      "action_type": "高层拜访",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_055",
+          "key": "E",
+          "value": "half"
+        },
+        {
+          "kind": "task_done",
+          "deal_id": "deal_055",
+          "task": "rec_0036"
+        }
+      ],
+      "note": "高层拜访：南阳市大数据局 朱科长；经济决策人 知道一半"
+    },
+    {
+      "id": "rec_0063",
+      "occurred_at": "2026-11-03T11:00:00+08:00",
+      "recorded_at": "2026-11-03T13:00:00+08:00",
+      "deal_id": "deal_052",
+      "stakeholder_id": "p_035",
+      "action_type": "初次拜访",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_052",
+          "key": "CO",
+          "value": "full"
+        },
+        {
+          "kind": "stage",
+          "deal_id": "deal_052",
+          "value": "qualification"
+        },
+        {
+          "kind": "task_rescheduled",
+          "deal_id": "deal_052",
+          "due": "2026-11-12",
+          "task": "rec_0024"
+        }
+      ],
+      "note": "初次拜访：信阳市教育局 胡科长；竞争态势 清楚了；改期到2026-11-12"
+    },
+    {
+      "id": "rec_0060",
+      "occurred_at": "2026-11-03T13:00:00+08:00",
+      "recorded_at": "2026-11-03T15:00:00+08:00",
+      "deal_id": "deal_047",
+      "stakeholder_id": "p_022",
+      "action_type": "高层拜访",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_047",
+          "key": "M",
+          "value": "half"
+        }
+      ],
+      "note": "高层拜访：周口职业技术学院 郑处长；量化收益 知道一半"
+    },
+    {
+      "id": "rec_0059",
+      "occurred_at": "2026-11-03T12:00:00+08:00",
+      "recorded_at": "2026-11-03T16:00:00+08:00",
+      "deal_id": "deal_046",
+      "stakeholder_id": "p_017",
+      "action_type": "产品演示",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_046",
+          "key": "M",
+          "value": "half"
+        },
+        {
+          "kind": "task_rescheduled",
+          "deal_id": "deal_046",
+          "due": "2026-11-07",
+          "task": "rec_0053"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_017",
+          "deal_id": "deal_046",
+          "value": "方案讲解：韩主任",
+          "due": "2026-11-11"
+        }
+      ],
+      "note": "产品演示：焦作市第二人民医院 韩主任；量化收益 知道一半；改期到2026-11-07；下一步 方案讲解：韩主任 2026-11-11"
+    },
+    {
+      "id": "rec_0061",
+      "occurred_at": "2026-11-03T16:00:00+08:00",
+      "recorded_at": "2026-11-03T18:00:00+08:00",
+      "deal_id": "deal_048",
+      "stakeholder_id": "p_019",
+      "action_type": "高层拜访",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "task_rescheduled",
+          "deal_id": "deal_048",
+          "due": "2026-11-06",
+          "task": "rec_0035"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_019",
+          "deal_id": "deal_048",
+          "value": "初次拜访：马院长",
+          "due": "2026-11-12"
+        }
+      ],
+      "note": "高层拜访：周口职业技术学院 马院长；改期到2026-11-06；下一步 初次拜访：马院长 2026-11-12"
+    },
+    {
+      "id": "rec_0062",
+      "occurred_at": "2026-11-03T10:00:00+08:00",
+      "recorded_at": "2026-11-04T08:30:00+08:00",
+      "deal_id": "deal_051",
+      "stakeholder_id": "p_030",
+      "action_type": "试点支持",
+      "intent": "LogAction",
+      "note": "试点支持：驻马店市政务服务中心 郭主任"
+    },
+    {
+      "id": "rec_0066",
+      "occurred_at": "2026-11-04T11:00:00+08:00",
+      "recorded_at": "2026-11-04T12:00:00+08:00",
+      "deal_id": "deal_053",
+      "stakeholder_id": "p_038",
+      "action_type": "需求调研",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_053",
+          "key": "IP",
+          "value": "full"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_038",
+          "deal_id": "deal_053",
+          "value": "产品演示：唐科长",
+          "due": "2026-11-06"
+        }
+      ],
+      "note": "需求调研：安阳市卫健委 唐科长；痛点确认 清楚了；下一步 产品演示：唐科长 2026-11-06"
+    },
+    {
+      "id": "rec_0064",
+      "occurred_at": "2026-11-04T13:00:00+08:00",
+      "recorded_at": "2026-11-04T14:00:00+08:00",
+      "deal_id": "deal_049",
+      "stakeholder_id": "p_024",
+      "action_type": "需求调研",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_049",
+          "key": "DP",
+          "value": "half"
+        },
+        {
+          "kind": "stage",
+          "deal_id": "deal_049",
+          "value": "qualification"
+        },
+        {
+          "kind": "task_done",
+          "deal_id": "deal_049",
+          "task": "rec_0041"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_024",
+          "deal_id": "deal_049",
+          "value": "试点支持：马副局长",
+          "due": "2026-11-11"
+        }
+      ],
+      "note": "需求调研：新乡市大数据局 马副局长；决策流程 知道一半；下一步 试点支持：马副局长 2026-11-11"
+    },
+    {
+      "id": "rec_0067",
+      "occurred_at": "2026-11-04T13:00:00+08:00",
+      "recorded_at": "2026-11-04T14:00:00+08:00",
+      "deal_id": "deal_055",
+      "stakeholder_id": "p_041",
+      "action_type": "商务洽谈",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_055",
+          "key": "DC",
+          "value": "half"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_041",
+          "deal_id": "deal_055",
+          "value": "初次拜访：朱科长",
+          "due": "2026-11-10"
+        }
+      ],
+      "note": "商务洽谈：南阳市大数据局 朱科长；决策标准 知道一半；下一步 初次拜访：朱科长 2026-11-10"
+    },
+    {
+      "id": "rec_0065",
+      "occurred_at": "2026-11-04T16:00:00+08:00",
+      "recorded_at": "2026-11-04T16:00:00+08:00",
+      "deal_id": "deal_049",
+      "stakeholder_id": "p_025",
+      "intent": "Correct",
+      "facts": [
+        {
+          "kind": "alias",
+          "stakeholder_id": "p_025",
+          "value": "老梁"
+        }
+      ],
+      "note": "更正：不是马副局长，是梁局长",
+      "corrects": "rec_0064"
+    },
+    {
+      "id": "rec_0068",
+      "occurred_at": "2026-11-05T16:00:00+08:00",
+      "recorded_at": "2026-11-05T18:00:00+08:00",
+      "deal_id": "deal_050",
+      "stakeholder_id": "p_024",
+      "action_type": "需求调研",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_050",
+          "key": "E",
+          "value": "full"
+        },
+        {
+          "kind": "task_done",
+          "deal_id": "deal_050",
+          "task": "rec_0050"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_024",
+          "deal_id": "deal_050",
+          "value": "方案讲解：马副局长",
+          "due": "2026-11-12"
+        }
+      ],
+      "note": "需求调研：新乡市大数据局 马副局长；经济决策人 清楚了；下一步 方案讲解：马副局长 2026-11-12"
+    },
+    {
+      "id": "rec_0069",
+      "occurred_at": "2026-11-05T15:00:00+08:00",
+      "recorded_at": "2026-11-05T19:00:00+08:00",
+      "deal_id": "deal_052",
+      "stakeholder_id": "p_035",
+      "action_type": "产品演示",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_052",
+          "key": "PP",
+          "value": "half"
+        },
+        {
+          "kind": "task_rescheduled",
+          "deal_id": "deal_052",
+          "due": "2026-11-14",
+          "task": "rec_0024"
+        }
+      ],
+      "note": "产品演示：信阳市教育局 胡科长；合同流程 知道一半；改期到2026-11-14"
+    },
+    {
+      "id": "rec_0070",
+      "occurred_at": "2026-11-05T21:00:00+08:00",
+      "recorded_at": "2026-11-05T21:00:00+08:00",
+      "deal_id": "deal_052",
+      "stakeholder_id": "p_036",
+      "intent": "Correct",
+      "facts": [
+        {
+          "kind": "alias",
+          "stakeholder_id": "p_036",
+          "value": "老黄"
+        }
+      ],
+      "note": "更正：不是胡科长，是黄主任",
+      "corrects": "rec_0069"
+    },
+    {
+      "id": "rec_0071",
+      "occurred_at": "2026-11-06T09:30:00+08:00",
+      "recorded_at": "2026-11-06T11:00:00+08:00",
+      "deal_id": "deal_051",
+      "stakeholder_id": "p_033",
+      "intent": "UpsertStakeholder",
+      "facts": [
+        {
+          "kind": "person_added",
+          "stakeholder_id": "p_033"
+        },
+        {
+          "kind": "role",
+          "stakeholder_id": "p_033",
+          "deal_id": "deal_051",
+          "value": "EB"
+        }
+      ],
+      "note": "新增关键人：技术科黄科长 黄军"
+    },
+    {
+      "id": "rec_0072",
+      "occurred_at": "2026-11-06T16:00:00+08:00",
+      "recorded_at": "2026-11-06T20:00:00+08:00",
+      "deal_id": "deal_046",
+      "stakeholder_id": "p_016",
+      "action_type": "方案讲解",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_046",
+          "key": "DC",
+          "value": "full"
+        }
+      ],
+      "note": "方案讲解：焦作市第二人民医院 张副院长；决策标准 清楚了"
+    },
+    {
+      "id": "rec_0073",
+      "occurred_at": "2026-11-06T13:00:00+08:00",
+      "recorded_at": "2026-11-07T08:30:00+08:00",
+      "deal_id": "deal_053",
+      "stakeholder_id": "p_038",
+      "action_type": "高层拜访",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_053",
+          "key": "PP",
+          "value": "half"
+        },
+        {
+          "kind": "task_done",
+          "deal_id": "deal_053",
+          "task": "rec_0031"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_038",
+          "deal_id": "deal_053",
+          "value": "方案讲解：唐科长",
+          "due": "2026-11-09"
+        }
+      ],
+      "note": "高层拜访：安阳市卫健委 唐科长；合同流程 知道一半；下一步 方案讲解：唐科长 2026-11-09"
+    },
+    {
+      "id": "rec_0074",
+      "occurred_at": "2026-11-09T09:00:00+08:00",
+      "recorded_at": "2026-11-09T10:00:00+08:00",
+      "deal_id": "deal_046",
+      "stakeholder_id": "p_017",
+      "action_type": "初次拜访",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "person_field",
+          "stakeholder_id": "p_017",
+          "key": "priorities",
+          "value": "最在意年底审计"
+        },
+        {
+          "kind": "task_done",
+          "deal_id": "deal_046",
+          "task": "rec_0053"
+        }
+      ],
+      "note": "初次拜访：焦作市第二人民医院 韩主任；最在意年底审计"
+    },
+    {
+      "id": "rec_0075",
+      "occurred_at": "2026-11-09T13:00:00+08:00",
+      "recorded_at": "2026-11-09T16:00:00+08:00",
+      "deal_id": "deal_049",
+      "stakeholder_id": "p_024",
+      "action_type": "产品演示",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_049",
+          "key": "DP",
+          "value": "full"
+        },
+        {
+          "kind": "task_done",
+          "deal_id": "deal_049",
+          "task": "rec_0064"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_024",
+          "deal_id": "deal_049",
+          "value": "方案讲解：马副局长",
+          "due": "2026-11-15"
+        }
+      ],
+      "note": "产品演示：新乡市大数据局 马副局长；决策流程 清楚了；下一步 方案讲解：马副局长 2026-11-15"
+    },
+    {
+      "id": "rec_0076",
+      "occurred_at": "2026-11-09T12:00:00+08:00",
+      "recorded_at": "2026-11-10T08:30:00+08:00",
+      "deal_id": "deal_052",
+      "stakeholder_id": "p_035",
+      "action_type": "需求调研",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "person_field",
+          "stakeholder_id": "p_035",
+          "key": "background",
+          "value": "在这个位置干了八年"
+        }
+      ],
+      "note": "需求调研：信阳市教育局 胡科长；在这个位置干了八年"
+    },
+    {
+      "id": "rec_0080",
+      "occurred_at": "2026-11-10T12:00:00+08:00",
+      "recorded_at": "2026-11-10T13:00:00+08:00",
+      "deal_id": "deal_052",
+      "stakeholder_id": "p_035",
+      "action_type": "产品演示",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "person_field",
+          "stakeholder_id": "p_035",
+          "key": "priorities",
+          "value": "怕出安全事故"
+        },
+        {
+          "kind": "task_rescheduled",
+          "deal_id": "deal_052",
+          "due": "2026-11-17",
+          "task": "rec_0024"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_035",
+          "deal_id": "deal_052",
+          "value": "商务洽谈：胡科长",
+          "due": "2026-11-15"
+        }
+      ],
+      "note": "产品演示：信阳市教育局 胡科长；怕出安全事故；改期到2026-11-17；下一步 商务洽谈：胡科长 2026-11-15"
+    },
+    {
+      "id": "rec_0077",
+      "occurred_at": "2026-11-10T13:00:00+08:00",
+      "recorded_at": "2026-11-10T16:00:00+08:00",
+      "deal_id": "deal_049",
+      "stakeholder_id": "p_025",
+      "action_type": "高层拜访",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_049",
+          "key": "DP",
+          "value": "full"
+        },
+        {
+          "kind": "person_field",
+          "stakeholder_id": "p_025",
+          "key": "style",
+          "value": "喜欢先看材料再见面"
+        }
+      ],
+      "note": "高层拜访：新乡市大数据局 梁局长；决策流程 清楚了；喜欢先看材料再见面"
+    },
+    {
+      "id": "rec_0078",
+      "occurred_at": "2026-11-10T18:00:00+08:00",
+      "recorded_at": "2026-11-10T18:00:00+08:00",
+      "deal_id": "deal_049",
+      "stakeholder_id": "p_026",
+      "intent": "Correct",
+      "facts": [
+        {
+          "kind": "alias",
+          "stakeholder_id": "p_026",
+          "value": "老冯"
+        }
+      ],
+      "note": "更正：不是梁局长，是冯主任",
+      "corrects": "rec_0077"
+    },
+    {
+      "id": "rec_0079",
+      "occurred_at": "2026-11-10T14:00:00+08:00",
+      "recorded_at": "2026-11-11T08:30:00+08:00",
+      "deal_id": "deal_050",
+      "stakeholder_id": "p_026",
+      "action_type": "试点支持",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "task_done",
+          "deal_id": "deal_050",
+          "task": "rec_0068"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_026",
+          "deal_id": "deal_050",
+          "value": "初次拜访：冯主任",
+          "due": "2026-11-12"
+        }
+      ],
+      "note": "试点支持：新乡市大数据局 冯主任；下一步 初次拜访：冯主任 2026-11-12"
+    },
+    {
+      "id": "rec_0082",
+      "occurred_at": "2026-11-11T10:00:00+08:00",
+      "recorded_at": "2026-11-11T12:00:00+08:00",
+      "deal_id": "deal_051",
+      "stakeholder_id": "p_033",
+      "action_type": "方案讲解",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_051",
+          "key": "DP",
+          "value": "half"
+        },
+        {
+          "kind": "task_done",
+          "deal_id": "deal_051",
+          "task": "rec_0034"
+        }
+      ],
+      "note": "方案讲解：驻马店市政务服务中心 黄科长；决策流程 知道一半"
+    },
+    {
+      "id": "rec_0081",
+      "occurred_at": "2026-11-11T12:00:00+08:00",
+      "recorded_at": "2026-11-11T14:00:00+08:00",
+      "deal_id": "deal_049",
+      "stakeholder_id": "p_024",
+      "action_type": "方案讲解",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "task_done",
+          "deal_id": "deal_049",
+          "task": "rec_0075"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_024",
+          "deal_id": "deal_049",
+          "value": "试点支持：马副局长",
+          "due": "2026-11-13"
+        }
+      ],
+      "note": "方案讲解：新乡市大数据局 马副局长；下一步 试点支持：马副局长 2026-11-13"
+    },
+    {
+      "id": "rec_0083",
+      "occurred_at": "2026-11-11T15:00:00+08:00",
+      "recorded_at": "2026-11-11T16:00:00+08:00",
+      "deal_id": "deal_052",
+      "stakeholder_id": "p_035",
+      "action_type": "高层拜访",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_035",
+          "deal_id": "deal_052",
+          "value": "需求调研：胡科长",
+          "due": "2026-11-19"
+        }
+      ],
+      "note": "高层拜访：信阳市教育局 胡科长；下一步 需求调研：胡科长 2026-11-19"
+    },
+    {
+      "id": "rec_0085",
+      "occurred_at": "2026-11-12T13:00:00+08:00",
+      "recorded_at": "2026-11-12T16:00:00+08:00",
+      "deal_id": "deal_046",
+      "stakeholder_id": "p_016",
+      "action_type": "商务洽谈",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "task_rescheduled",
+          "deal_id": "deal_046",
+          "due": "2026-11-15",
+          "task": "rec_0059"
+        }
+      ],
+      "note": "商务洽谈：焦作市第二人民医院 张副院长；改期到2026-11-15"
+    },
+    {
+      "id": "rec_0086",
+      "occurred_at": "2026-11-12T15:00:00+08:00",
+      "recorded_at": "2026-11-12T19:00:00+08:00",
+      "deal_id": "deal_050",
+      "stakeholder_id": "p_026",
+      "action_type": "产品演示",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_050",
+          "key": "DP",
+          "value": "half"
+        },
+        {
+          "kind": "person_field",
+          "stakeholder_id": "p_026",
+          "key": "style",
+          "value": "喜欢先看材料再见面"
+        },
+        {
+          "kind": "task_done",
+          "deal_id": "deal_050",
+          "task": "rec_0079"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_026",
+          "deal_id": "deal_050",
+          "value": "方案讲解：冯主任",
+          "due": "2026-11-14"
+        }
+      ],
+      "note": "产品演示：新乡市大数据局 冯主任；决策流程 知道一半；喜欢先看材料再见面；下一步 方案讲解：冯主任 2026-11-14"
+    },
+    {
+      "id": "rec_0084",
+      "occurred_at": "2026-11-12T16:00:00+08:00",
+      "recorded_at": "2026-11-12T20:00:00+08:00",
+      "deal_id": "deal_045",
+      "stakeholder_id": "p_011",
+      "action_type": "商务洽谈",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_011",
+          "deal_id": "deal_045",
+          "value": "需求调研：郭主任",
+          "due": "2026-11-17"
+        }
+      ],
+      "note": "商务洽谈：焦作市第一人民医院 郭主任；下一步 需求调研：郭主任 2026-11-17"
+    },
+    {
+      "id": "rec_0087",
+      "occurred_at": "2026-11-12T10:00:00+08:00",
+      "recorded_at": "2026-11-13T08:30:00+08:00",
+      "deal_id": "deal_052",
+      "stakeholder_id": "p_036",
+      "action_type": "需求调研",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_052",
+          "key": "IP",
+          "value": "half"
+        },
+        {
+          "kind": "task_done",
+          "deal_id": "deal_052",
+          "task": "rec_0024"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_036",
+          "deal_id": "deal_052",
+          "value": "产品演示：黄主任",
+          "due": "2026-11-18"
+        }
+      ],
+      "note": "需求调研：信阳市教育局 黄主任；痛点确认 知道一半；下一步 产品演示：黄主任 2026-11-18"
+    },
+    {
+      "id": "rec_0088",
+      "occurred_at": "2026-11-12T09:00:00+08:00",
+      "recorded_at": "2026-11-13T08:30:00+08:00",
+      "deal_id": "deal_053",
+      "stakeholder_id": "p_038",
+      "action_type": "初次拜访",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_053",
+          "key": "DP",
+          "value": "half"
+        },
+        {
+          "kind": "person_field",
+          "stakeholder_id": "p_038",
+          "key": "style",
+          "value": "说话直接"
+        },
+        {
+          "kind": "task_done",
+          "deal_id": "deal_053",
+          "task": "rec_0046"
+        }
+      ],
+      "note": "初次拜访：安阳市卫健委 唐科长；决策流程 知道一半；说话直接"
+    },
+    {
+      "id": "rec_0092",
+      "occurred_at": "2026-11-13T10:00:00+08:00",
+      "recorded_at": "2026-11-13T13:00:00+08:00",
+      "deal_id": "deal_051",
+      "stakeholder_id": "p_032",
+      "action_type": "试点支持",
+      "intent": "LogAction",
+      "note": "试点支持：驻马店市政务服务中心 黄副主任"
+    },
+    {
+      "id": "rec_0091",
+      "occurred_at": "2026-11-13T13:00:00+08:00",
+      "recorded_at": "2026-11-13T16:00:00+08:00",
+      "deal_id": "deal_048",
+      "stakeholder_id": "p_019",
+      "action_type": "需求调研",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_048",
+          "key": "CO",
+          "value": "full"
+        },
+        {
+          "kind": "person_field",
+          "stakeholder_id": "p_019",
+          "key": "priorities",
+          "value": "最在意年底审计"
+        },
+        {
+          "kind": "task_rescheduled",
+          "deal_id": "deal_048",
+          "due": "2026-11-16",
+          "task": "rec_0035"
+        }
+      ],
+      "note": "需求调研：周口职业技术学院 马院长；竞争态势 清楚了；最在意年底审计；改期到2026-11-16"
+    },
+    {
+      "id": "rec_0093",
+      "occurred_at": "2026-11-13T14:00:00+08:00",
+      "recorded_at": "2026-11-13T16:00:00+08:00",
+      "deal_id": "deal_052",
+      "stakeholder_id": "p_036",
+      "action_type": "商务洽谈",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_052",
+          "key": "M",
+          "value": "full"
+        },
+        {
+          "kind": "task_done",
+          "deal_id": "deal_052",
+          "task": "rec_0030"
+        }
+      ],
+      "note": "商务洽谈：信阳市教育局 黄主任；量化收益 清楚了"
+    },
+    {
+      "id": "rec_0089",
+      "occurred_at": "2026-11-13T16:00:00+08:00",
+      "recorded_at": "2026-11-13T17:00:00+08:00",
+      "deal_id": "deal_044",
+      "stakeholder_id": "p_013",
+      "action_type": "产品演示",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_044",
+          "key": "M",
+          "value": "full"
+        },
+        {
+          "kind": "task_done",
+          "deal_id": "deal_044",
+          "task": "rec_0049"
+        }
+      ],
+      "note": "产品演示：焦作市第一人民医院 徐院长；量化收益 清楚了"
+    },
+    {
+      "id": "rec_0094",
+      "occurred_at": "2026-11-13T16:00:00+08:00",
+      "recorded_at": "2026-11-13T17:00:00+08:00",
+      "deal_id": "deal_053",
+      "stakeholder_id": "p_038",
+      "action_type": "需求调研",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "task_rescheduled",
+          "deal_id": "deal_053",
+          "due": "2026-11-17",
+          "task": "rec_0051"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_038",
+          "deal_id": "deal_053",
+          "value": "高层拜访：唐科长",
+          "due": "2026-11-15"
+        }
+      ],
+      "note": "需求调研：安阳市卫健委 唐科长；改期到2026-11-17；下一步 高层拜访：唐科长 2026-11-15"
+    },
+    {
+      "id": "rec_0090",
+      "occurred_at": "2026-11-13T16:00:00+08:00",
+      "recorded_at": "2026-11-14T08:30:00+08:00",
+      "deal_id": "deal_046",
+      "stakeholder_id": "p_016",
+      "action_type": "方案讲解",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "task_done",
+          "deal_id": "deal_046",
+          "task": "rec_0059"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_016",
+          "deal_id": "deal_046",
+          "value": "试点支持：张副院长",
+          "due": "2026-11-16"
+        }
+      ],
+      "note": "方案讲解：焦作市第二人民医院 张副院长；下一步 试点支持：张副院长 2026-11-16"
+    },
+    {
+      "id": "rec_0096",
+      "occurred_at": "2026-11-16T11:00:00+08:00",
+      "recorded_at": "2026-11-16T12:00:00+08:00",
+      "deal_id": "deal_049",
+      "stakeholder_id": "p_025",
+      "action_type": "产品演示",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_049",
+          "key": "PP",
+          "value": "half"
+        }
+      ],
+      "note": "产品演示：新乡市大数据局 梁局长；合同流程 知道一半"
+    },
+    {
+      "id": "rec_0097",
+      "occurred_at": "2026-11-16T14:00:00+08:00",
+      "recorded_at": "2026-11-16T17:00:00+08:00",
+      "deal_id": "deal_051",
+      "stakeholder_id": "p_028",
+      "action_type": "需求调研",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_051",
+          "key": "PP",
+          "value": "full"
+        }
+      ],
+      "note": "需求调研：驻马店市政务服务中心 周科长；合同流程 清楚了"
+    },
+    {
+      "id": "rec_0095",
+      "occurred_at": "2026-11-16T11:00:00+08:00",
+      "recorded_at": "2026-11-17T08:30:00+08:00",
+      "deal_id": "deal_045",
+      "stakeholder_id": "p_010",
+      "action_type": "高层拜访",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "task_done",
+          "deal_id": "deal_045",
+          "task": "rec_0084"
+        }
+      ],
+      "note": "高层拜访：焦作市第一人民医院 刘科长"
+    },
+    {
+      "id": "rec_0098",
+      "occurred_at": "2026-11-16T11:00:00+08:00",
+      "recorded_at": "2026-11-17T08:30:00+08:00",
+      "deal_id": "deal_052",
+      "stakeholder_id": "p_036",
+      "action_type": "需求调研",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "task_done",
+          "deal_id": "deal_052",
+          "task": "rec_0080"
+        }
+      ],
+      "note": "需求调研：信阳市教育局 黄主任"
+    },
+    {
+      "id": "rec_0100",
+      "occurred_at": "2026-11-17T11:00:00+08:00",
+      "recorded_at": "2026-11-17T12:00:00+08:00",
+      "deal_id": "deal_049",
+      "stakeholder_id": "p_024",
+      "action_type": "试点支持",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_049",
+          "key": "CO",
+          "value": "half"
+        }
+      ],
+      "note": "试点支持：新乡市大数据局 马副局长；竞争态势 知道一半"
+    },
+    {
+      "id": "rec_0101",
+      "occurred_at": "2026-11-17T10:00:00+08:00",
+      "recorded_at": "2026-11-17T13:00:00+08:00",
+      "deal_id": "deal_053",
+      "stakeholder_id": "p_039",
+      "action_type": "产品演示",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "task_done",
+          "deal_id": "deal_053",
+          "task": "rec_0051"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_039",
+          "deal_id": "deal_053",
+          "value": "产品演示：谢副主任",
+          "due": "2026-11-26"
+        }
+      ],
+      "note": "产品演示：安阳市卫健委 谢副主任；下一步 产品演示：谢副主任 2026-11-26"
+    },
+    {
+      "id": "rec_0099",
+      "occurred_at": "2026-11-17T10:00:00+08:00",
+      "recorded_at": "2026-11-18T08:30:00+08:00",
+      "deal_id": "deal_045",
+      "stakeholder_id": "p_013",
+      "action_type": "需求调研",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_013",
+          "deal_id": "deal_045",
+          "value": "商务洽谈：徐院长",
+          "due": "2026-11-25"
+        }
+      ],
+      "note": "需求调研：焦作市第一人民医院 徐院长；下一步 商务洽谈：徐院长 2026-11-25"
+    },
+    {
+      "id": "rec_0102",
+      "occurred_at": "2026-11-17T14:00:00+08:00",
+      "recorded_at": "2026-11-18T08:30:00+08:00",
+      "deal_id": "deal_054",
+      "stakeholder_id": "p_042",
+      "action_type": "需求调研",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_054",
+          "key": "PP",
+          "value": "half"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_042",
+          "deal_id": "deal_054",
+          "value": "商务洽谈：郭主任",
+          "due": "2026-11-20"
+        }
+      ],
+      "note": "需求调研：南阳市大数据局 郭主任；合同流程 知道一半；下一步 商务洽谈：郭主任 2026-11-20"
+    },
+    {
+      "id": "rec_0105",
+      "occurred_at": "2026-11-18T10:00:00+08:00",
+      "recorded_at": "2026-11-18T12:00:00+08:00",
+      "deal_id": "deal_048",
+      "stakeholder_id": "p_020",
+      "action_type": "产品演示",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "task_rescheduled",
+          "deal_id": "deal_048",
+          "due": "2026-11-26",
+          "task": "rec_0035"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_020",
+          "deal_id": "deal_048",
+          "value": "试点支持：郭主任",
+          "due": "2026-11-20"
+        }
+      ],
+      "note": "产品演示：周口职业技术学院 郭主任；改期到2026-11-26；下一步 试点支持：郭主任 2026-11-20"
+    },
+    {
+      "id": "rec_0107",
+      "occurred_at": "2026-11-18T10:00:00+08:00",
+      "recorded_at": "2026-11-18T13:00:00+08:00",
+      "deal_id": "deal_052",
+      "stakeholder_id": "p_036",
+      "action_type": "方案讲解",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_052",
+          "key": "IP",
+          "value": "full"
+        },
+        {
+          "kind": "task_done",
+          "deal_id": "deal_052",
+          "task": "rec_0083"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_036",
+          "deal_id": "deal_052",
+          "value": "商务洽谈：黄主任",
+          "due": "2026-11-20"
+        }
+      ],
+      "note": "方案讲解：信阳市教育局 黄主任；痛点确认 清楚了；下一步 商务洽谈：黄主任 2026-11-20"
+    },
+    {
+      "id": "rec_0108",
+      "occurred_at": "2026-11-18T13:00:00+08:00",
+      "recorded_at": "2026-11-18T17:00:00+08:00",
+      "deal_id": "deal_054",
+      "stakeholder_id": "p_041",
+      "action_type": "方案讲解",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_054",
+          "key": "IP",
+          "value": "half"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_041",
+          "deal_id": "deal_054",
+          "value": "方案讲解：朱科长",
+          "due": "2026-11-24"
+        }
+      ],
+      "note": "方案讲解：南阳市大数据局 朱科长；痛点确认 知道一半；下一步 方案讲解：朱科长 2026-11-24"
+    },
+    {
+      "id": "rec_0103",
+      "occurred_at": "2026-11-18T16:00:00+08:00",
+      "recorded_at": "2026-11-18T20:00:00+08:00",
+      "deal_id": "deal_046",
+      "stakeholder_id": "p_017",
+      "action_type": "需求调研",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_046",
+          "key": "DC",
+          "value": "full"
+        },
+        {
+          "kind": "person_field",
+          "stakeholder_id": "p_017",
+          "key": "priorities",
+          "value": "不喜欢太多技术名词"
+        },
+        {
+          "kind": "task_done",
+          "deal_id": "deal_046",
+          "task": "rec_0090"
+        }
+      ],
+      "note": "需求调研：焦作市第二人民医院 韩主任；决策标准 清楚了；不喜欢太多技术名词"
+    },
+    {
+      "id": "rec_0104",
+      "occurred_at": "2026-11-18T10:00:00+08:00",
+      "recorded_at": "2026-11-19T08:30:00+08:00",
+      "deal_id": "deal_047",
+      "stakeholder_id": "p_022",
+      "action_type": "产品演示",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_022",
+          "deal_id": "deal_047",
+          "value": "商务洽谈：郑处长",
+          "due": "2026-11-20"
+        }
+      ],
+      "note": "产品演示：周口职业技术学院 郑处长；下一步 商务洽谈：郑处长 2026-11-20"
+    },
+    {
+      "id": "rec_0106",
+      "occurred_at": "2026-11-18T12:00:00+08:00",
+      "recorded_at": "2026-11-19T08:30:00+08:00",
+      "deal_id": "deal_050",
+      "stakeholder_id": "p_027",
+      "action_type": "高层拜访",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "task_done",
+          "deal_id": "deal_050",
+          "task": "rec_0086"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_027",
+          "deal_id": "deal_050",
+          "value": "试点支持：张科长",
+          "due": "2026-11-23"
+        }
+      ],
+      "note": "高层拜访：新乡市大数据局 张科长；下一步 试点支持：张科长 2026-11-23"
+    },
+    {
+      "id": "rec_0112",
+      "occurred_at": "2026-11-19T09:00:00+08:00",
+      "recorded_at": "2026-11-19T10:00:00+08:00",
+      "deal_id": "deal_055",
+      "stakeholder_id": "p_041",
+      "action_type": "试点支持",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_055",
+          "key": "DC",
+          "value": "full"
+        },
+        {
+          "kind": "task_rescheduled",
+          "deal_id": "deal_055",
+          "due": "2026-11-28",
+          "task": "rec_0067"
+        }
+      ],
+      "note": "试点支持：南阳市大数据局 朱科长；决策标准 清楚了；改期到2026-11-28"
+    },
+    {
+      "id": "rec_0111",
+      "occurred_at": "2026-11-19T10:00:00+08:00",
+      "recorded_at": "2026-11-19T13:00:00+08:00",
+      "deal_id": "deal_054",
+      "stakeholder_id": "p_041",
+      "action_type": "方案讲解",
+      "intent": "LogAction",
+      "note": "方案讲解：南阳市大数据局 朱科长"
+    },
+    {
+      "id": "rec_0110",
+      "occurred_at": "2026-11-19T11:00:00+08:00",
+      "recorded_at": "2026-11-19T15:00:00+08:00",
+      "deal_id": "deal_052",
+      "stakeholder_id": "p_035",
+      "action_type": "需求调研",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "stage",
+          "deal_id": "deal_052",
+          "value": "poc"
+        },
+        {
+          "kind": "task_rescheduled",
+          "deal_id": "deal_052",
+          "due": "2026-11-26",
+          "task": "rec_0087"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_035",
+          "deal_id": "deal_052",
+          "value": "初次拜访：胡科长",
+          "due": "2026-11-25"
+        }
+      ],
+      "note": "需求调研：信阳市教育局 胡科长；改期到2026-11-26；下一步 初次拜访：胡科长 2026-11-25"
+    },
+    {
+      "id": "rec_0109",
+      "occurred_at": "2026-11-19T14:00:00+08:00",
+      "recorded_at": "2026-11-19T16:00:00+08:00",
+      "deal_id": "deal_047",
+      "stakeholder_id": "p_023",
+      "action_type": "初次拜访",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_047",
+          "key": "IP",
+          "value": "full"
+        },
+        {
+          "kind": "task_done",
+          "deal_id": "deal_047",
+          "task": "rec_0054"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_023",
+          "deal_id": "deal_047",
+          "value": "商务洽谈：冯主任",
+          "due": "2026-11-25"
+        }
+      ],
+      "note": "初次拜访：周口职业技术学院 冯主任；痛点确认 清楚了；下一步 商务洽谈：冯主任 2026-11-25"
+    },
+    {
+      "id": "rec_0113",
+      "occurred_at": "2026-11-20T13:00:00+08:00",
+      "recorded_at": "2026-11-20T14:00:00+08:00",
+      "deal_id": "deal_050",
+      "stakeholder_id": "p_024",
+      "action_type": "初次拜访",
+      "intent": "LogAction",
+      "note": "初次拜访：新乡市大数据局 马副局长"
+    },
+    {
+      "id": "rec_0115",
+      "occurred_at": "2026-11-20T15:00:00+08:00",
+      "recorded_at": "2026-11-20T16:00:00+08:00",
+      "deal_id": "deal_054",
+      "stakeholder_id": "p_043",
+      "action_type": "产品演示",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_054",
+          "key": "IP",
+          "value": "full"
+        },
+        {
+          "kind": "task_done",
+          "deal_id": "deal_054",
+          "task": "rec_0102"
+        }
+      ],
+      "note": "产品演示：南阳市大数据局 李副局长；痛点确认 清楚了"
+    },
+    {
+      "id": "rec_0114",
+      "occurred_at": "2026-11-20T09:00:00+08:00",
+      "recorded_at": "2026-11-21T08:30:00+08:00",
+      "deal_id": "deal_053",
+      "stakeholder_id": "p_039",
+      "action_type": "方案讲解",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_053",
+          "key": "IP",
+          "value": "full"
+        },
+        {
+          "kind": "task_done",
+          "deal_id": "deal_053",
+          "task": "rec_0066"
+        }
+      ],
+      "note": "方案讲解：安阳市卫健委 谢副主任；痛点确认 清楚了"
+    },
+    {
+      "id": "rec_0117",
+      "occurred_at": "2026-11-23T10:00:00+08:00",
+      "recorded_at": "2026-11-23T12:00:00+08:00",
+      "deal_id": "deal_049",
+      "stakeholder_id": "p_024",
+      "action_type": "产品演示",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_049",
+          "key": "E",
+          "value": "half"
+        },
+        {
+          "kind": "task_done",
+          "deal_id": "deal_049",
+          "task": "rec_0081"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_024",
+          "deal_id": "deal_049",
+          "value": "需求调研：马副局长",
+          "due": "2026-11-25"
+        }
+      ],
+      "note": "产品演示：新乡市大数据局 马副局长；经济决策人 知道一半；下一步 需求调研：马副局长 2026-11-25"
+    },
+    {
+      "id": "rec_0116",
+      "occurred_at": "2026-11-23T13:00:00+08:00",
+      "recorded_at": "2026-11-23T15:00:00+08:00",
+      "deal_id": "deal_044",
+      "stakeholder_id": "p_011",
+      "action_type": "需求调研",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_011",
+          "deal_id": "deal_044",
+          "value": "方案讲解：郭主任",
+          "due": "2026-11-27"
+        }
+      ],
+      "note": "需求调研：焦作市第一人民医院 郭主任；下一步 方案讲解：郭主任 2026-11-27"
+    },
+    {
+      "id": "rec_0121",
+      "occurred_at": "2026-11-24T12:00:00+08:00",
+      "recorded_at": "2026-11-24T13:00:00+08:00",
+      "deal_id": "deal_051",
+      "stakeholder_id": "p_030",
+      "action_type": "商务洽谈",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_051",
+          "key": "E",
+          "value": "half"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_030",
+          "deal_id": "deal_051",
+          "value": "需求调研：郭主任",
+          "due": "2026-11-26"
+        }
+      ],
+      "note": "商务洽谈：驻马店市政务服务中心 郭主任；经济决策人 知道一半；下一步 需求调研：郭主任 2026-11-26"
+    },
+    {
+      "id": "rec_0122",
+      "occurred_at": "2026-11-24T12:00:00+08:00",
+      "recorded_at": "2026-11-24T14:00:00+08:00",
+      "deal_id": "deal_053",
+      "stakeholder_id": "p_039",
+      "action_type": "方案讲解",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_053",
+          "key": "DP",
+          "value": "full"
+        },
+        {
+          "kind": "task_done",
+          "deal_id": "deal_053",
+          "task": "rec_0073"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_039",
+          "deal_id": "deal_053",
+          "value": "产品演示：谢副主任",
+          "due": "2026-11-26"
+        }
+      ],
+      "note": "方案讲解：安阳市卫健委 谢副主任；决策流程 清楚了；下一步 产品演示：谢副主任 2026-11-26"
+    },
+    {
+      "id": "rec_0118",
+      "occurred_at": "2026-11-24T15:00:00+08:00",
+      "recorded_at": "2026-11-24T16:00:00+08:00",
+      "deal_id": "deal_048",
+      "stakeholder_id": "p_020",
+      "action_type": "试点支持",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_048",
+          "key": "PP",
+          "value": "full"
+        }
+      ],
+      "note": "试点支持：周口职业技术学院 郭主任；合同流程 清楚了"
+    },
+    {
+      "id": "rec_0119",
+      "occurred_at": "2026-11-24T18:00:00+08:00",
+      "recorded_at": "2026-11-24T18:00:00+08:00",
+      "deal_id": "deal_048",
+      "stakeholder_id": "p_022",
+      "intent": "Correct",
+      "facts": [
+        {
+          "kind": "alias",
+          "stakeholder_id": "p_022",
+          "value": "老郑"
+        }
+      ],
+      "note": "更正：不是郭主任，是郑处长",
+      "corrects": "rec_0118"
+    },
+    {
+      "id": "rec_0120",
+      "occurred_at": "2026-11-24T10:00:00+08:00",
+      "recorded_at": "2026-11-25T08:30:00+08:00",
+      "deal_id": "deal_050",
+      "stakeholder_id": "p_026",
+      "action_type": "产品演示",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "task_done",
+          "deal_id": "deal_050",
+          "task": "rec_0106"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_026",
+          "deal_id": "deal_050",
+          "value": "产品演示：冯主任",
+          "due": "2026-11-26"
+        }
+      ],
+      "note": "产品演示：新乡市大数据局 冯主任；下一步 产品演示：冯主任 2026-11-26"
+    },
+    {
+      "id": "rec_0126",
+      "occurred_at": "2026-11-25T11:00:00+08:00",
+      "recorded_at": "2026-11-25T13:00:00+08:00",
+      "deal_id": "deal_049",
+      "stakeholder_id": "p_024",
+      "action_type": "商务洽谈",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_049",
+          "key": "DP",
+          "value": "full"
+        },
+        {
+          "kind": "person_field",
+          "stakeholder_id": "p_024",
+          "key": "style",
+          "value": "说话直接"
+        },
+        {
+          "kind": "task_rescheduled",
+          "deal_id": "deal_049",
+          "due": "2026-11-28",
+          "task": "rec_0117"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_024",
+          "deal_id": "deal_049",
+          "value": "商务洽谈：马副局长",
+          "due": "2026-12-04"
+        }
+      ],
+      "note": "商务洽谈：新乡市大数据局 马副局长；决策流程 清楚了；说话直接；改期到2026-11-28；下一步 商务洽谈：马副局长 2026-12-04"
+    },
+    {
+      "id": "rec_0124",
+      "occurred_at": "2026-11-25T11:00:00+08:00",
+      "recorded_at": "2026-11-25T14:00:00+08:00",
+      "deal_id": "deal_045",
+      "stakeholder_id": "p_009",
+      "action_type": "方案讲解",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_045",
+          "key": "IP",
+          "value": "half"
+        }
+      ],
+      "note": "方案讲解：焦作市第一人民医院 宋副院长；痛点确认 知道一半"
+    },
+    {
+      "id": "rec_0125",
+      "occurred_at": "2026-11-25T12:00:00+08:00",
+      "recorded_at": "2026-11-25T15:00:00+08:00",
+      "deal_id": "deal_046",
+      "stakeholder_id": "p_016",
+      "action_type": "商务洽谈",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_046",
+          "key": "CO",
+          "value": "half"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_016",
+          "deal_id": "deal_046",
+          "value": "初次拜访：张副院长",
+          "due": "2026-11-27"
+        }
+      ],
+      "note": "商务洽谈：焦作市第二人民医院 张副院长；竞争态势 知道一半；下一步 初次拜访：张副院长 2026-11-27"
+    },
+    {
+      "id": "rec_0127",
+      "occurred_at": "2026-11-25T12:00:00+08:00",
+      "recorded_at": "2026-11-25T16:00:00+08:00",
+      "deal_id": "deal_052",
+      "stakeholder_id": "p_036",
+      "action_type": "高层拜访",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_052",
+          "key": "PP",
+          "value": "full"
+        },
+        {
+          "kind": "person_field",
+          "stakeholder_id": "p_036",
+          "key": "background",
+          "value": "在这个位置干了八年"
+        },
+        {
+          "kind": "task_done",
+          "deal_id": "deal_052",
+          "task": "rec_0087"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_036",
+          "deal_id": "deal_052",
+          "value": "产品演示：黄主任",
+          "due": "2026-12-03"
+        }
+      ],
+      "note": "高层拜访：信阳市教育局 黄主任；合同流程 清楚了；在这个位置干了八年；下一步 产品演示：黄主任 2026-12-03"
+    },
+    {
+      "id": "rec_0123",
+      "occurred_at": "2026-11-25T16:00:00+08:00",
+      "recorded_at": "2026-11-25T18:00:00+08:00",
+      "deal_id": "deal_044",
+      "stakeholder_id": "p_009",
+      "action_type": "需求调研",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_044",
+          "key": "M",
+          "value": "full"
+        }
+      ],
+      "note": "需求调研：焦作市第一人民医院 宋副院长；量化收益 清楚了"
+    },
+    {
+      "id": "rec_0128",
+      "occurred_at": "2026-11-25T18:00:00+08:00",
+      "recorded_at": "2026-11-25T18:00:00+08:00",
+      "deal_id": "deal_052",
+      "stakeholder_id": "p_035",
+      "intent": "Correct",
+      "facts": [
+        {
+          "kind": "alias",
+          "stakeholder_id": "p_035",
+          "value": "老胡"
+        }
+      ],
+      "note": "更正：不是黄主任，是胡科长",
+      "corrects": "rec_0127"
+    },
+    {
+      "id": "rec_0129",
+      "occurred_at": "2026-11-26T11:00:00+08:00",
+      "recorded_at": "2026-11-26T15:00:00+08:00",
+      "deal_id": "deal_050",
+      "stakeholder_id": "p_025",
+      "action_type": "方案讲解",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "task_rescheduled",
+          "deal_id": "deal_050",
+          "due": "2026-12-01",
+          "task": "rec_0120"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_025",
+          "deal_id": "deal_050",
+          "value": "产品演示：梁局长",
+          "due": "2026-12-04"
+        }
+      ],
+      "note": "方案讲解：新乡市大数据局 梁局长；改期到2026-12-01；下一步 产品演示：梁局长 2026-12-04"
+    },
+    {
+      "id": "rec_0130",
+      "occurred_at": "2026-11-26T12:00:00+08:00",
+      "recorded_at": "2026-11-26T16:00:00+08:00",
+      "deal_id": "deal_054",
+      "stakeholder_id": "p_042",
+      "action_type": "需求调研",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_054",
+          "key": "CO",
+          "value": "half"
+        }
+      ],
+      "note": "需求调研：南阳市大数据局 郭主任；竞争态势 知道一半"
+    },
+    {
+      "id": "rec_0131",
+      "occurred_at": "2026-11-27T09:00:00+08:00",
+      "recorded_at": "2026-11-28T08:30:00+08:00",
+      "deal_id": "deal_044",
+      "stakeholder_id": "p_013",
+      "action_type": "需求调研",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_044",
+          "key": "PP",
+          "value": "half"
+        },
+        {
+          "kind": "person_field",
+          "stakeholder_id": "p_013",
+          "key": "background",
+          "value": "在这个位置干了八年"
+        },
+        {
+          "kind": "task_rescheduled",
+          "deal_id": "deal_044",
+          "due": "2026-12-04",
+          "task": "rec_0116"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_013",
+          "deal_id": "deal_044",
+          "value": "试点支持：徐院长",
+          "due": "2026-12-02"
+        }
+      ],
+      "note": "需求调研：焦作市第一人民医院 徐院长；合同流程 知道一半；在这个位置干了八年；改期到2026-12-04；下一步 试点支持：徐院长 2026-12-02"
+    },
+    {
+      "id": "rec_0132",
+      "occurred_at": "2026-11-28T10:30:00+08:00",
+      "recorded_at": "2026-11-28T10:30:00+08:00",
+      "deal_id": "deal_044",
+      "stakeholder_id": "p_009",
+      "intent": "Correct",
+      "facts": [
+        {
+          "kind": "alias",
+          "stakeholder_id": "p_009",
+          "value": "老宋"
+        }
+      ],
+      "note": "更正：不是徐院长，是宋副院长",
+      "corrects": "rec_0131"
+    },
+    {
+      "id": "rec_0136",
+      "occurred_at": "2026-11-30T11:00:00+08:00",
+      "recorded_at": "2026-11-30T12:00:00+08:00",
+      "deal_id": "deal_049",
+      "stakeholder_id": "p_025",
+      "action_type": "产品演示",
+      "intent": "LogAction",
+      "note": "产品演示：新乡市大数据局 梁局长"
+    },
+    {
+      "id": "rec_0134",
+      "occurred_at": "2026-11-30T10:00:00+08:00",
+      "recorded_at": "2026-11-30T13:00:00+08:00",
+      "deal_id": "deal_046",
+      "stakeholder_id": "p_017",
+      "action_type": "需求调研",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_046",
+          "key": "CO",
+          "value": "full"
+        },
+        {
+          "kind": "task_done",
+          "deal_id": "deal_046",
+          "task": "rec_0125"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_017",
+          "deal_id": "deal_046",
+          "value": "试点支持：韩主任",
+          "due": "2026-12-07"
+        }
+      ],
+      "note": "需求调研：焦作市第二人民医院 韩主任；竞争态势 清楚了；下一步 试点支持：韩主任 2026-12-07"
+    },
+    {
+      "id": "rec_0133",
+      "occurred_at": "2026-11-30T13:00:00+08:00",
+      "recorded_at": "2026-11-30T14:00:00+08:00",
+      "deal_id": "deal_044",
+      "stakeholder_id": "p_009",
+      "action_type": "高层拜访",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_044",
+          "key": "DC",
+          "value": "half"
+        },
+        {
+          "kind": "person_field",
+          "stakeholder_id": "p_009",
+          "key": "priorities",
+          "value": "最在意年底审计"
+        },
+        {
+          "kind": "task_done",
+          "deal_id": "deal_044",
+          "task": "rec_0116"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_009",
+          "deal_id": "deal_044",
+          "value": "方案讲解：宋副院长",
+          "due": "2026-12-09"
+        }
+      ],
+      "note": "高层拜访：焦作市第一人民医院 宋副院长；决策标准 知道一半；最在意年底审计；下一步 方案讲解：宋副院长 2026-12-09"
+    },
+    {
+      "id": "rec_0135",
+      "occurred_at": "2026-11-30T15:00:00+08:00",
+      "recorded_at": "2026-11-30T15:00:00+08:00",
+      "deal_id": "deal_046",
+      "stakeholder_id": "p_016",
+      "intent": "Correct",
+      "facts": [
+        {
+          "kind": "alias",
+          "stakeholder_id": "p_016",
+          "value": "老张"
+        }
+      ],
+      "note": "更正：不是韩主任，是张副院长",
+      "corrects": "rec_0134"
+    },
+    {
+      "id": "rec_0137",
+      "occurred_at": "2026-11-30T10:00:00+08:00",
+      "recorded_at": "2026-12-01T08:30:00+08:00",
+      "deal_id": "deal_050",
+      "stakeholder_id": "p_027",
+      "action_type": "方案讲解",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_050",
+          "key": "DC",
+          "value": "full"
+        },
+        {
+          "kind": "person_field",
+          "stakeholder_id": "p_027",
+          "key": "style",
+          "value": "说话直接"
+        },
+        {
+          "kind": "task_done",
+          "deal_id": "deal_050",
+          "task": "rec_0120"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_027",
+          "deal_id": "deal_050",
+          "value": "方案讲解：张科长",
+          "due": "2026-12-07"
+        }
+      ],
+      "note": "方案讲解：新乡市大数据局 张科长；决策标准 清楚了；说话直接；下一步 方案讲解：张科长 2026-12-07"
+    },
+    {
+      "id": "rec_0141",
+      "occurred_at": "2026-12-01T09:00:00+08:00",
+      "recorded_at": "2026-12-01T10:00:00+08:00",
+      "deal_id": "deal_052",
+      "stakeholder_id": "p_035",
+      "action_type": "商务洽谈",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "task_rescheduled",
+          "deal_id": "deal_052",
+          "due": "2026-12-10",
+          "task": "rec_0107"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_035",
+          "deal_id": "deal_052",
+          "value": "方案讲解：胡科长",
+          "due": "2026-12-09"
+        }
+      ],
+      "note": "商务洽谈：信阳市教育局 胡科长；改期到2026-12-10；下一步 方案讲解：胡科长 2026-12-09"
+    },
+    {
+      "id": "rec_0138",
+      "occurred_at": "2026-12-01T11:00:00+08:00",
+      "recorded_at": "2026-12-01T13:00:00+08:00",
+      "deal_id": "deal_045",
+      "stakeholder_id": "p_009",
+      "action_type": "产品演示",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_045",
+          "key": "E",
+          "value": "half"
+        },
+        {
+          "kind": "task_rescheduled",
+          "deal_id": "deal_045",
+          "due": "2026-12-09",
+          "task": "rec_0099"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_009",
+          "deal_id": "deal_045",
+          "value": "需求调研：宋副院长",
+          "due": "2026-12-04"
+        }
+      ],
+      "note": "产品演示：焦作市第一人民医院 宋副院长；经济决策人 知道一半；改期到2026-12-09；下一步 需求调研：宋副院长 2026-12-04"
+    },
+    {
+      "id": "rec_0139",
+      "occurred_at": "2026-12-01T10:00:00+08:00",
+      "recorded_at": "2026-12-01T14:00:00+08:00",
+      "deal_id": "deal_049",
+      "stakeholder_id": "p_026",
+      "action_type": "产品演示",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_049",
+          "key": "E",
+          "value": "full"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_026",
+          "deal_id": "deal_049",
+          "value": "初次拜访：冯主任",
+          "due": "2026-12-09"
+        }
+      ],
+      "note": "产品演示：新乡市大数据局 冯主任；经济决策人 清楚了；下一步 初次拜访：冯主任 2026-12-09"
+    },
+    {
+      "id": "rec_0140",
+      "occurred_at": "2026-12-01T11:00:00+08:00",
+      "recorded_at": "2026-12-01T14:00:00+08:00",
+      "deal_id": "deal_051",
+      "stakeholder_id": "p_028",
+      "action_type": "产品演示",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_051",
+          "key": "M",
+          "value": "half"
+        },
+        {
+          "kind": "task_done",
+          "deal_id": "deal_051",
+          "task": "rec_0121"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_028",
+          "deal_id": "deal_051",
+          "value": "试点支持：周科长",
+          "due": "2026-12-05"
+        }
+      ],
+      "note": "产品演示：驻马店市政务服务中心 周科长；量化收益 知道一半；下一步 试点支持：周科长 2026-12-05"
+    },
+    {
+      "id": "rec_0149",
+      "occurred_at": "2026-12-02T09:00:00+08:00",
+      "recorded_at": "2026-12-02T10:00:00+08:00",
+      "deal_id": "deal_055",
+      "stakeholder_id": "p_041",
+      "action_type": "产品演示",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_055",
+          "key": "IP",
+          "value": "half"
+        },
+        {
+          "kind": "task_done",
+          "deal_id": "deal_055",
+          "task": "rec_0067"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_041",
+          "deal_id": "deal_055",
+          "value": "初次拜访：朱科长",
+          "due": "2026-12-09"
+        }
+      ],
+      "note": "产品演示：南阳市大数据局 朱科长；痛点确认 知道一半；下一步 初次拜访：朱科长 2026-12-09"
+    },
+    {
+      "id": "rec_0142",
+      "occurred_at": "2026-12-02T10:00:00+08:00",
+      "recorded_at": "2026-12-02T14:00:00+08:00",
+      "deal_id": "deal_044",
+      "stakeholder_id": "p_011",
+      "action_type": "试点支持",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_044",
+          "key": "IP",
+          "value": "half"
+        },
+        {
+          "kind": "stage",
+          "deal_id": "deal_044",
+          "value": "qualification"
+        },
+        {
+          "kind": "task_rescheduled",
+          "deal_id": "deal_044",
+          "due": "2026-12-11",
+          "task": "rec_0131"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_011",
+          "deal_id": "deal_044",
+          "value": "初次拜访：郭主任",
+          "due": "2026-12-05"
+        }
+      ],
+      "note": "试点支持：焦作市第一人民医院 郭主任；痛点确认 知道一半；改期到2026-12-11；下一步 初次拜访：郭主任 2026-12-05"
+    },
+    {
+      "id": "rec_0145",
+      "occurred_at": "2026-12-02T10:00:00+08:00",
+      "recorded_at": "2026-12-02T14:00:00+08:00",
+      "deal_id": "deal_049",
+      "stakeholder_id": "p_026",
+      "action_type": "商务洽谈",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_049",
+          "key": "DC",
+          "value": "half"
+        },
+        {
+          "kind": "task_done",
+          "deal_id": "deal_049",
+          "task": "rec_0117"
+        }
+      ],
+      "note": "商务洽谈：新乡市大数据局 冯主任；决策标准 知道一半"
+    },
+    {
+      "id": "rec_0146",
+      "occurred_at": "2026-12-02T16:00:00+08:00",
+      "recorded_at": "2026-12-02T16:00:00+08:00",
+      "deal_id": "deal_049",
+      "stakeholder_id": "p_024",
+      "intent": "Correct",
+      "facts": [
+        {
+          "kind": "alias",
+          "stakeholder_id": "p_024",
+          "value": "老马"
+        }
+      ],
+      "note": "更正：不是冯主任，是马副局长",
+      "corrects": "rec_0145"
+    },
+    {
+      "id": "rec_0147",
+      "occurred_at": "2026-12-02T12:00:00+08:00",
+      "recorded_at": "2026-12-02T16:00:00+08:00",
+      "deal_id": "deal_051",
+      "stakeholder_id": "p_033",
+      "action_type": "高层拜访",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_051",
+          "key": "IP",
+          "value": "full"
+        }
+      ],
+      "note": "高层拜访：驻马店市政务服务中心 黄科长；痛点确认 清楚了"
+    },
+    {
+      "id": "rec_0148",
+      "occurred_at": "2026-12-02T15:00:00+08:00",
+      "recorded_at": "2026-12-02T17:00:00+08:00",
+      "deal_id": "deal_052",
+      "stakeholder_id": "p_036",
+      "action_type": "需求调研",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_052",
+          "key": "E",
+          "value": "half"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_036",
+          "deal_id": "deal_052",
+          "value": "高层拜访：黄主任",
+          "due": "2026-12-07"
+        }
+      ],
+      "note": "需求调研：信阳市教育局 黄主任；经济决策人 知道一半；下一步 高层拜访：黄主任 2026-12-07"
+    },
+    {
+      "id": "rec_0144",
+      "occurred_at": "2026-12-02T16:00:00+08:00",
+      "recorded_at": "2026-12-02T18:00:00+08:00",
+      "deal_id": "deal_046",
+      "stakeholder_id": "p_016",
+      "action_type": "产品演示",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_046",
+          "key": "CO",
+          "value": "full"
+        },
+        {
+          "kind": "task_done",
+          "deal_id": "deal_046",
+          "task": "rec_0134"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_016",
+          "deal_id": "deal_046",
+          "value": "高层拜访：张副院长",
+          "due": "2026-12-10"
+        }
+      ],
+      "note": "产品演示：焦作市第二人民医院 张副院长；竞争态势 清楚了；下一步 高层拜访：张副院长 2026-12-10"
+    },
+    {
+      "id": "rec_0143",
+      "occurred_at": "2026-12-02T11:00:00+08:00",
+      "recorded_at": "2026-12-03T08:30:00+08:00",
+      "deal_id": "deal_045",
+      "stakeholder_id": "p_013",
+      "action_type": "需求调研",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_045",
+          "key": "PP",
+          "value": "half"
+        },
+        {
+          "kind": "person_field",
+          "stakeholder_id": "p_013",
+          "key": "style",
+          "value": "下午一般在开会"
+        },
+        {
+          "kind": "task_done",
+          "deal_id": "deal_045",
+          "task": "rec_0099"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_013",
+          "deal_id": "deal_045",
+          "value": "试点支持：徐院长",
+          "due": "2026-12-06"
+        }
+      ],
+      "note": "需求调研：焦作市第一人民医院 徐院长；合同流程 知道一半；下午一般在开会；下一步 试点支持：徐院长 2026-12-06"
+    },
+    {
+      "id": "rec_0150",
+      "occurred_at": "2026-12-03T13:00:00+08:00",
+      "recorded_at": "2026-12-03T17:00:00+08:00",
+      "deal_id": "deal_049",
+      "stakeholder_id": "p_025",
+      "action_type": "试点支持",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_049",
+          "key": "PP",
+          "value": "full"
+        },
+        {
+          "kind": "person_field",
+          "stakeholder_id": "p_025",
+          "key": "priorities",
+          "value": "想做出亮点工程"
+        },
+        {
+          "kind": "task_done",
+          "deal_id": "deal_049",
+          "task": "rec_0126"
+        }
+      ],
+      "note": "试点支持：新乡市大数据局 梁局长；合同流程 清楚了；想做出亮点工程"
+    },
+    {
+      "id": "rec_0152",
+      "occurred_at": "2026-12-03T16:00:00+08:00",
+      "recorded_at": "2026-12-03T20:00:00+08:00",
+      "deal_id": "deal_054",
+      "stakeholder_id": "p_041",
+      "action_type": "高层拜访",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_054",
+          "key": "E",
+          "value": "full"
+        },
+        {
+          "kind": "person_field",
+          "stakeholder_id": "p_041",
+          "key": "priorities",
+          "value": "最在意年底审计"
+        }
+      ],
+      "note": "高层拜访：南阳市大数据局 朱科长；经济决策人 清楚了；最在意年底审计"
+    },
+    {
+      "id": "rec_0151",
+      "occurred_at": "2026-12-03T12:00:00+08:00",
+      "recorded_at": "2026-12-04T08:30:00+08:00",
+      "deal_id": "deal_053",
+      "stakeholder_id": "p_039",
+      "action_type": "产品演示",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_053",
+          "key": "DC",
+          "value": "half"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_039",
+          "deal_id": "deal_053",
+          "value": "试点支持：谢副主任",
+          "due": "2026-12-10"
+        }
+      ],
+      "note": "产品演示：安阳市卫健委 谢副主任；决策标准 知道一半；下一步 试点支持：谢副主任 2026-12-10"
+    },
+    {
+      "id": "rec_0153",
+      "occurred_at": "2026-12-04T09:00:00+08:00",
+      "recorded_at": "2026-12-04T10:00:00+08:00",
+      "deal_id": "deal_047",
+      "stakeholder_id": "p_022",
+      "action_type": "方案讲解",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "stage",
+          "deal_id": "deal_047",
+          "value": "poc"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_022",
+          "deal_id": "deal_047",
+          "value": "初次拜访：郑处长",
+          "due": "2026-12-12"
+        }
+      ],
+      "note": "方案讲解：周口职业技术学院 郑处长；下一步 初次拜访：郑处长 2026-12-12"
+    },
+    {
+      "id": "rec_0156",
+      "occurred_at": "2026-12-04T10:00:00+08:00",
+      "recorded_at": "2026-12-04T12:00:00+08:00",
+      "deal_id": "deal_054",
+      "stakeholder_id": "p_041",
+      "action_type": "试点支持",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_054",
+          "key": "CO",
+          "value": "full"
+        },
+        {
+          "kind": "person_field",
+          "stakeholder_id": "p_041",
+          "key": "style",
+          "value": "下午一般在开会"
+        },
+        {
+          "kind": "task_rescheduled",
+          "deal_id": "deal_054",
+          "due": "2026-12-08",
+          "task": "rec_0108"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_041",
+          "deal_id": "deal_054",
+          "value": "试点支持：朱科长",
+          "due": "2026-12-10"
+        }
+      ],
+      "note": "试点支持：南阳市大数据局 朱科长；竞争态势 清楚了；下午一般在开会；改期到2026-12-08；下一步 试点支持：朱科长 2026-12-10"
+    },
+    {
+      "id": "rec_0155",
+      "occurred_at": "2026-12-04T16:00:00+08:00",
+      "recorded_at": "2026-12-04T17:00:00+08:00",
+      "deal_id": "deal_052",
+      "stakeholder_id": "p_035",
+      "action_type": "初次拜访",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "task_done",
+          "deal_id": "deal_052",
+          "task": "rec_0107"
+        }
+      ],
+      "note": "初次拜访：信阳市教育局 胡科长"
+    },
+    {
+      "id": "rec_0154",
+      "occurred_at": "2026-12-04T10:00:00+08:00",
+      "recorded_at": "2026-12-05T08:30:00+08:00",
+      "deal_id": "deal_048",
+      "stakeholder_id": "p_019",
+      "action_type": "初次拜访",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_048",
+          "key": "PP",
+          "value": "full"
+        },
+        {
+          "kind": "person_field",
+          "stakeholder_id": "p_019",
+          "key": "style",
+          "value": "喜欢先看材料再见面"
+        },
+        {
+          "kind": "task_rescheduled",
+          "deal_id": "deal_048",
+          "due": "2026-12-12",
+          "task": "rec_0035"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_019",
+          "deal_id": "deal_048",
+          "value": "高层拜访：马院长",
+          "due": "2026-12-10"
+        }
+      ],
+      "note": "初次拜访：周口职业技术学院 马院长；合同流程 清楚了；喜欢先看材料再见面；改期到2026-12-12；下一步 高层拜访：马院长 2026-12-10"
+    }
+  ],
+  "collisions": [
+    {
+      "kind": "similar_account",
+      "name": "焦作市第一人民医院 / 焦作市第二人民医院",
+      "ids": [
+        "acc_001",
+        "acc_002"
+      ],
+      "detail": "account names reps confuse"
+    },
+    {
+      "kind": "same_call_name",
+      "name": "冯主任",
+      "ids": [
+        "p_023",
+        "p_026"
+      ],
+      "detail": "冯伟（周口职业技术学院）、冯军（新乡市大数据局）"
+    },
+    {
+      "kind": "same_call_name",
+      "name": "张科长",
+      "ids": [
+        "p_027",
+        "p_029"
+      ],
+      "detail": "张建华（新乡市大数据局）、张华（驻马店市政务服务中心）"
+    },
+    {
+      "kind": "same_call_name",
+      "name": "朱科长",
+      "ids": [
+        "p_018",
+        "p_041"
+      ],
+      "detail": "朱文博（焦作市第二人民医院）、朱丽（南阳市大数据局）"
+    },
+    {
+      "kind": "same_call_name",
+      "name": "郭主任",
+      "ids": [
+        "p_011",
+        "p_020",
+        "p_030",
+        "p_042"
+      ],
+      "detail": "郭伟（焦作市第一人民医院）、郭志强（周口职业技术学院）、郭建国（驻马店市政务服务中心）、郭宇（南阳市大数据局）"
+    },
+    {
+      "kind": "same_call_name",
+      "name": "韩主任",
+      "ids": [
+        "p_012",
+        "p_017"
+      ],
+      "detail": "韩婷（焦作市第一人民医院）、韩晓东（焦作市第二人民医院）"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{{template "head" .}}{{with .Data}}{{$m := .Manifest}}
+<div class="page-head"><div><a class="small" href="{{base}}/datasets">← Datasets</a><h1>Dataset <code>{{$m.Version}}</code></h1>
+<p>{{if $.Project}}Project {{$.Project}} · {{end}}built {{$m.CreatedAt.Local.Format "Jan 2, 2006 15:04"}} · train {{index $m.Counts "train"}} · val {{index $m.Counts "val"}} · test {{index $m.Counts "test"}} · seed {{$m.Seed}}</p></div></div>
+<div class="grid-2">
+  <div class="card"><div class="card-head"><b>Coverage</b><span class="sub">records in this version against the project's targets</span></div>
+    <div class="table-wrap"><table><thead><tr><th>Category</th><th>Records</th><th>Target</th></tr></thead><tbody>
+    {{range .Coverage}}<tr><td>{{if .Category}}{{.Category}}{{else}}<span class="muted">(none)</span>{{end}}</td><td>{{.Count}}</td><td>{{if .Target}}{{.Target}}{{if lt .Count .Target}} <span class="tag warn">below</span>{{end}}{{else}}<span class="muted">—</span>{{end}}</td></tr>{{end}}
+    </tbody></table></div></div>
+  <div class="card"><div class="card-head"><b>Approved by</b><span class="sub">reviewers and the guidelines they approved under</span></div>
+    <div class="card-body">{{range .Reviewers}}<span class="tag">{{.Name}} · {{.N}}</span> {{else}}<span class="muted">no approvals found in this project's store</span>{{end}}
+    <div class="small muted" style="margin-top:10px">Guidelines: {{range .Guidelines}}<span class="tag">{{.Name}} · {{.N}}</span> {{end}}</div></div></div>
+</div>
+{{with $m.Excluded}}<div class="card card-pad small">Left out of this version: {{range $k, $v := .}}<span class="tag">{{$k}} {{$v}}</span> {{end}}</div>{{end}}
+<div class="card"><div class="card-head"><b>Records</b><span class="sub">{{len .Records}}</span></div>
+<div class="table-wrap"><table><thead><tr><th>Record</th><th>Split</th><th>Category</th><th>Origin</th><th>Approved by</th><th>Guidelines</th></tr></thead><tbody>
+{{range .Records}}<tr><td><a href="{{base}}/records/{{.ID}}"><code>{{.ID}}</code></a></td><td>{{.Split}}</td><td>{{.Category}}</td><td class="small">{{.Origin}}</td><td>{{.ApprovedBy}}</td><td class="small">v{{.Guideline}}</td></tr>{{end}}
+</tbody></table></div></div>
+{{end}}{{template "foot"}}

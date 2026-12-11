@@ -1,0 +1,11 @@
+{
+  "tokens": { "in_scope": "person", "out_of_scope": "person@usr_other:", "agent": "agent", "agent_read_only": "agent-read", "agent_apply": "agent-apply" },
+  "visible": "tune:record:sales.r_example1",
+  "search": { "type": "record", "body": { "filter": { "property": "category", "op": "eq", "value": "capture" } }, "limit": 2, "expect": 4 },
+  "forbidden": { "action": "record.approve", "object": "tune:record:support.r_example4", "params": {} },
+  "wrong_state": { "action": "record.approve", "object": "tune:record:sales.r_example2", "params": {} },
+  "apply": { "action": "record.propose_edit", "object": "$first:record", "params": { "answer": "Conformance", "explanation": "conformance suite" } },
+  "idempotent": { "action": "record.create_draft", "object": "$first:project", "params": { "user": "Conformance?", "assistant": "Conformance.", "category": "conformance" } },
+  "undo": { "action": "record.create_draft", "object": "$first:project", "params": { "user": "Undo me?", "assistant": "Undone.", "category": "conformance" },
+    "dependent": { "action": "record.edit", "object": "$newest:record", "params": { "answer": "Changed by a person." } } }
+}

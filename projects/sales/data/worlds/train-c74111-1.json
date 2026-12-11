@@ -1,0 +1,4596 @@
+{
+  "id": "train-c74111-1",
+  "synthetic": true,
+  "split": "train",
+  "pack": "c74111",
+  "pack_version": 3,
+  "seed": 1,
+  "generator_version": 1,
+  "start": "2026-10-12T00:00:00+08:00",
+  "days": 56,
+  "accounts": [
+    {
+      "id": "acc_001",
+      "name": "开封市大数据局",
+      "city": "开封",
+      "kind": "bureau"
+    },
+    {
+      "id": "acc_002",
+      "name": "开封市大数据中心",
+      "city": "开封",
+      "kind": "bureau"
+    },
+    {
+      "id": "acc_003",
+      "name": "平顶山市教育局",
+      "city": "平顶山",
+      "kind": "bureau"
+    },
+    {
+      "id": "acc_004",
+      "name": "濮阳市政务服务中心",
+      "city": "濮阳",
+      "kind": "bureau"
+    },
+    {
+      "id": "acc_005",
+      "name": "鹤壁市教育局",
+      "city": "鹤壁",
+      "kind": "bureau"
+    },
+    {
+      "id": "acc_006",
+      "name": "河南焦作理工学院",
+      "city": "焦作",
+      "kind": "school"
+    },
+    {
+      "id": "acc_007",
+      "name": "安阳市人民医院",
+      "city": "安阳",
+      "kind": "hospital"
+    },
+    {
+      "id": "acc_008",
+      "name": "三门峡市卫健委",
+      "city": "三门峡",
+      "kind": "bureau"
+    }
+  ],
+  "deals": [
+    {
+      "id": "deal_041",
+      "account_id": "acc_001",
+      "name": "开封市大数据局 · 数据分类分级平台 · 620万",
+      "product": "数据分类分级平台",
+      "amount_wan": 620,
+      "roles": {
+        "p_009": "A",
+        "p_013": "D"
+      }
+    },
+    {
+      "id": "deal_042",
+      "account_id": "acc_002",
+      "name": "开封市大数据中心 · 政务数据共享平台 · 200万",
+      "product": "政务数据共享平台",
+      "amount_wan": 200,
+      "roles": {
+        "p_014": "U",
+        "p_015": "A",
+        "p_016": "D"
+      }
+    },
+    {
+      "id": "deal_043",
+      "account_id": "acc_003",
+      "name": "平顶山市教育局 · 等保测评服务 · 360万",
+      "product": "等保测评服务",
+      "amount_wan": 360,
+      "roles": {
+        "p_018": "A",
+        "p_019": "D"
+      }
+    },
+    {
+      "id": "deal_044",
+      "account_id": "acc_003",
+      "name": "平顶山市教育局 · 医疗数据治理平台 · 240万",
+      "product": "医疗数据治理平台",
+      "amount_wan": 240,
+      "roles": {
+        "p_017": "A",
+        "p_019": "D"
+      }
+    },
+    {
+      "id": "deal_045",
+      "account_id": "acc_004",
+      "name": "濮阳市政务服务中心 · 数据安全运营平台 · 450万",
+      "product": "数据安全运营平台",
+      "amount_wan": 450,
+      "roles": {
+        "p_022": "A",
+        "p_024": "D"
+      }
+    },
+    {
+      "id": "deal_046",
+      "account_id": "acc_005",
+      "name": "鹤壁市教育局 · 数据分类分级平台 · 620万",
+      "product": "数据分类分级平台",
+      "amount_wan": 620,
+      "roles": {
+        "p_025": "A",
+        "p_029": "D"
+      }
+    },
+    {
+      "id": "deal_047",
+      "account_id": "acc_005",
+      "name": "鹤壁市教育局 · 医疗数据治理平台 · 740万",
+      "product": "医疗数据治理平台",
+      "amount_wan": 740,
+      "roles": {
+        "p_025": "U",
+        "p_026": "D",
+        "p_027": "R",
+        "p_028": "A"
+      }
+    },
+    {
+      "id": "deal_048",
+      "account_id": "acc_006",
+      "name": "河南焦作理工学院 · 数据安全运营平台 · 550万",
+      "product": "数据安全运营平台",
+      "amount_wan": 550,
+      "roles": {
+        "p_030": "D",
+        "p_031": "A",
+        "p_033": "U"
+      }
+    },
+    {
+      "id": "deal_049",
+      "account_id": "acc_006",
+      "name": "河南焦作理工学院 · 等保测评服务 · 490万",
+      "product": "等保测评服务",
+      "amount_wan": 490,
+      "roles": {
+        "p_030": "A",
+        "p_033": "D"
+      }
+    },
+    {
+      "id": "deal_050",
+      "account_id": "acc_007",
+      "name": "安阳市人民医院 · 等保测评服务 · 260万",
+      "product": "等保测评服务",
+      "amount_wan": 260,
+      "roles": {
+        "p_035": "A",
+        "p_036": "D",
+        "p_037": "D"
+      }
+    },
+    {
+      "id": "deal_051",
+      "account_id": "acc_007",
+      "name": "安阳市人民医院 · 政务数据共享平台 · 750万",
+      "product": "政务数据共享平台",
+      "amount_wan": 750,
+      "roles": {
+        "p_035": "D",
+        "p_036": "U"
+      }
+    },
+    {
+      "id": "deal_052",
+      "account_id": "acc_008",
+      "name": "三门峡市卫健委 · 医疗数据治理平台 · 730万",
+      "product": "医疗数据治理平台",
+      "amount_wan": 730,
+      "roles": {
+        "p_038": "D",
+        "p_039": "U",
+        "p_040": "A"
+      }
+    }
+  ],
+  "people": [
+    {
+      "id": "p_009",
+      "account_id": "acc_001",
+      "surname": "赵",
+      "given": "文博",
+      "title": "主任",
+      "dept": "信息中心"
+    },
+    {
+      "id": "p_010",
+      "account_id": "acc_001",
+      "surname": "曹",
+      "given": "晓东",
+      "title": "副局长",
+      "dept": "数据科"
+    },
+    {
+      "id": "p_011",
+      "account_id": "acc_001",
+      "surname": "朱",
+      "given": "鹏",
+      "title": "科长",
+      "dept": "办公室"
+    },
+    {
+      "id": "p_013",
+      "account_id": "acc_001",
+      "surname": "郭",
+      "given": "文博",
+      "title": "主任",
+      "dept": "信息中心"
+    },
+    {
+      "id": "p_014",
+      "account_id": "acc_002",
+      "surname": "许",
+      "given": "军",
+      "title": "主任",
+      "dept": "数据科"
+    },
+    {
+      "id": "p_015",
+      "account_id": "acc_002",
+      "surname": "曹",
+      "given": "明",
+      "title": "局长",
+      "dept": "信息中心"
+    },
+    {
+      "id": "p_016",
+      "account_id": "acc_002",
+      "surname": "曹",
+      "given": "静",
+      "title": "副局长",
+      "dept": "办公室"
+    },
+    {
+      "id": "p_017",
+      "account_id": "acc_003",
+      "surname": "朱",
+      "given": "涛",
+      "title": "局长",
+      "dept": "计财科"
+    },
+    {
+      "id": "p_018",
+      "account_id": "acc_003",
+      "surname": "周",
+      "given": "春生",
+      "title": "局长",
+      "dept": "电教馆"
+    },
+    {
+      "id": "p_019",
+      "account_id": "acc_003",
+      "surname": "宋",
+      "given": "晓东",
+      "title": "主任",
+      "dept": "办公室"
+    },
+    {
+      "id": "p_020",
+      "account_id": "acc_004",
+      "surname": "冯",
+      "given": "建华",
+      "title": "主任",
+      "dept": "技术科"
+    },
+    {
+      "id": "p_021",
+      "account_id": "acc_004",
+      "surname": "杨",
+      "given": "峰",
+      "title": "主任",
+      "dept": "综合科"
+    },
+    {
+      "id": "p_022",
+      "account_id": "acc_004",
+      "surname": "罗",
+      "given": "丽",
+      "title": "科长",
+      "dept": "综合科"
+    },
+    {
+      "id": "p_023",
+      "account_id": "acc_004",
+      "surname": "王",
+      "given": "晓东",
+      "title": "科长",
+      "dept": "综合科"
+    },
+    {
+      "id": "p_024",
+      "account_id": "acc_004",
+      "surname": "郭",
+      "given": "涛",
+      "title": "副主任",
+      "dept": "综合科"
+    },
+    {
+      "id": "p_025",
+      "account_id": "acc_005",
+      "surname": "高",
+      "given": "海涛",
+      "title": "科长",
+      "dept": "电教馆"
+    },
+    {
+      "id": "p_026",
+      "account_id": "acc_005",
+      "surname": "马",
+      "given": "涛",
+      "title": "副局长",
+      "dept": "计财科"
+    },
+    {
+      "id": "p_027",
+      "account_id": "acc_005",
+      "surname": "唐",
+      "given": "芳",
+      "title": "局长",
+      "dept": "电教馆"
+    },
+    {
+      "id": "p_028",
+      "account_id": "acc_005",
+      "surname": "郭",
+      "given": "伟",
+      "title": "科长",
+      "dept": "计财科"
+    },
+    {
+      "id": "p_029",
+      "account_id": "acc_005",
+      "surname": "王",
+      "given": "春生",
+      "title": "副局长",
+      "dept": "计财科"
+    },
+    {
+      "id": "p_030",
+      "account_id": "acc_006",
+      "surname": "周",
+      "given": "建华",
+      "title": "处长",
+      "dept": "网络中心"
+    },
+    {
+      "id": "p_031",
+      "account_id": "acc_006",
+      "surname": "郭",
+      "given": "敏",
+      "title": "主任",
+      "dept": "网络中心"
+    },
+    {
+      "id": "p_032",
+      "account_id": "acc_006",
+      "surname": "何",
+      "given": "建华",
+      "title": "处长",
+      "dept": "网络中心"
+    },
+    {
+      "id": "p_033",
+      "account_id": "acc_006",
+      "surname": "何",
+      "given": "玲",
+      "title": "主任",
+      "dept": "网络中心"
+    },
+    {
+      "id": "p_034",
+      "account_id": "acc_007",
+      "surname": "许",
+      "given": "国庆",
+      "title": "主任",
+      "dept": "信息科"
+    },
+    {
+      "id": "p_035",
+      "account_id": "acc_007",
+      "surname": "郭",
+      "given": "涛",
+      "title": "主任",
+      "dept": "医务处"
+    },
+    {
+      "id": "p_036",
+      "account_id": "acc_007",
+      "surname": "郑",
+      "given": "芳",
+      "title": "主任",
+      "dept": "设备科"
+    },
+    {
+      "id": "p_037",
+      "account_id": "acc_007",
+      "surname": "高",
+      "given": "艳",
+      "title": "科长",
+      "dept": "信息科"
+    },
+    {
+      "id": "p_038",
+      "account_id": "acc_008",
+      "surname": "赵",
+      "given": "红梅",
+      "title": "科长",
+      "dept": "规划科"
+    },
+    {
+      "id": "p_039",
+      "account_id": "acc_008",
+      "surname": "何",
+      "given": "霞",
+      "title": "处长",
+      "dept": "规划科"
+    },
+    {
+      "id": "p_040",
+      "account_id": "acc_008",
+      "surname": "何",
+      "given": "超",
+      "title": "科长",
+      "dept": "财务科"
+    }
+  ],
+  "ledger": [
+    {
+      "id": "rec_0001",
+      "occurred_at": "2026-10-12T00:00:00+08:00",
+      "recorded_at": "2026-10-12T08:00:00+08:00",
+      "intent": "Import",
+      "facts": [
+        {
+          "kind": "person_added",
+          "stakeholder_id": "p_009"
+        },
+        {
+          "kind": "alias",
+          "stakeholder_id": "p_009",
+          "value": "老赵"
+        },
+        {
+          "kind": "person_added",
+          "stakeholder_id": "p_010"
+        },
+        {
+          "kind": "alias",
+          "stakeholder_id": "p_010",
+          "value": "老曹"
+        },
+        {
+          "kind": "person_added",
+          "stakeholder_id": "p_011"
+        },
+        {
+          "kind": "alias",
+          "stakeholder_id": "p_011",
+          "value": "老朱"
+        },
+        {
+          "kind": "person_added",
+          "stakeholder_id": "p_013"
+        },
+        {
+          "kind": "person_added",
+          "stakeholder_id": "p_014"
+        },
+        {
+          "kind": "person_added",
+          "stakeholder_id": "p_015"
+        },
+        {
+          "kind": "person_added",
+          "stakeholder_id": "p_016"
+        },
+        {
+          "kind": "alias",
+          "stakeholder_id": "p_016",
+          "value": "曹局"
+        },
+        {
+          "kind": "person_added",
+          "stakeholder_id": "p_017"
+        },
+        {
+          "kind": "person_added",
+          "stakeholder_id": "p_018"
+        },
+        {
+          "kind": "person_added",
+          "stakeholder_id": "p_020"
+        },
+        {
+          "kind": "person_added",
+          "stakeholder_id": "p_021"
+        },
+        {
+          "kind": "alias",
+          "stakeholder_id": "p_021",
+          "value": "老杨"
+        },
+        {
+          "kind": "person_added",
+          "stakeholder_id": "p_022"
+        },
+        {
+          "kind": "person_added",
+          "stakeholder_id": "p_023"
+        },
+        {
+          "kind": "person_added",
+          "stakeholder_id": "p_024"
+        },
+        {
+          "kind": "person_added",
+          "stakeholder_id": "p_025"
+        },
+        {
+          "kind": "alias",
+          "stakeholder_id": "p_025",
+          "value": "老高"
+        },
+        {
+          "kind": "person_added",
+          "stakeholder_id": "p_026"
+        },
+        {
+          "kind": "person_added",
+          "stakeholder_id": "p_027"
+        },
+        {
+          "kind": "person_added",
+          "stakeholder_id": "p_028"
+        },
+        {
+          "kind": "person_added",
+          "stakeholder_id": "p_030"
+        },
+        {
+          "kind": "person_added",
+          "stakeholder_id": "p_031"
+        },
+        {
+          "kind": "alias",
+          "stakeholder_id": "p_031",
+          "value": "老郭"
+        },
+        {
+          "kind": "person_added",
+          "stakeholder_id": "p_032"
+        },
+        {
+          "kind": "person_added",
+          "stakeholder_id": "p_033"
+        },
+        {
+          "kind": "person_added",
+          "stakeholder_id": "p_034"
+        },
+        {
+          "kind": "alias",
+          "stakeholder_id": "p_034",
+          "value": "老许"
+        },
+        {
+          "kind": "person_added",
+          "stakeholder_id": "p_035"
+        },
+        {
+          "kind": "alias",
+          "stakeholder_id": "p_035",
+          "value": "老郭"
+        },
+        {
+          "kind": "person_added",
+          "stakeholder_id": "p_036"
+        },
+        {
+          "kind": "person_added",
+          "stakeholder_id": "p_037"
+        },
+        {
+          "kind": "person_added",
+          "stakeholder_id": "p_038"
+        },
+        {
+          "kind": "alias",
+          "stakeholder_id": "p_038",
+          "value": "赵科"
+        },
+        {
+          "kind": "person_added",
+          "stakeholder_id": "p_039"
+        },
+        {
+          "kind": "role",
+          "stakeholder_id": "p_009",
+          "deal_id": "deal_041",
+          "value": "A"
+        },
+        {
+          "kind": "role",
+          "stakeholder_id": "p_013",
+          "deal_id": "deal_041",
+          "value": "D"
+        },
+        {
+          "kind": "stage",
+          "deal_id": "deal_041",
+          "value": "lead"
+        },
+        {
+          "kind": "role",
+          "stakeholder_id": "p_014",
+          "deal_id": "deal_042",
+          "value": "U"
+        },
+        {
+          "kind": "role",
+          "stakeholder_id": "p_015",
+          "deal_id": "deal_042",
+          "value": "A"
+        },
+        {
+          "kind": "role",
+          "stakeholder_id": "p_016",
+          "deal_id": "deal_042",
+          "value": "D"
+        },
+        {
+          "kind": "stage",
+          "deal_id": "deal_042",
+          "value": "opportunity"
+        },
+        {
+          "kind": "role",
+          "stakeholder_id": "p_018",
+          "deal_id": "deal_043",
+          "value": "A"
+        },
+        {
+          "kind": "stage",
+          "deal_id": "deal_043",
+          "value": "lead"
+        },
+        {
+          "kind": "role",
+          "stakeholder_id": "p_017",
+          "deal_id": "deal_044",
+          "value": "A"
+        },
+        {
+          "kind": "stage",
+          "deal_id": "deal_044",
+          "value": "in_progress"
+        },
+        {
+          "kind": "role",
+          "stakeholder_id": "p_022",
+          "deal_id": "deal_045",
+          "value": "A"
+        },
+        {
+          "kind": "role",
+          "stakeholder_id": "p_024",
+          "deal_id": "deal_045",
+          "value": "D"
+        },
+        {
+          "kind": "stage",
+          "deal_id": "deal_045",
+          "value": "in_progress"
+        },
+        {
+          "kind": "role",
+          "stakeholder_id": "p_025",
+          "deal_id": "deal_046",
+          "value": "A"
+        },
+        {
+          "kind": "stage",
+          "deal_id": "deal_046",
+          "value": "opportunity"
+        },
+        {
+          "kind": "role",
+          "stakeholder_id": "p_025",
+          "deal_id": "deal_047",
+          "value": "U"
+        },
+        {
+          "kind": "role",
+          "stakeholder_id": "p_026",
+          "deal_id": "deal_047",
+          "value": "D"
+        },
+        {
+          "kind": "role",
+          "stakeholder_id": "p_027",
+          "deal_id": "deal_047",
+          "value": "R"
+        },
+        {
+          "kind": "role",
+          "stakeholder_id": "p_028",
+          "deal_id": "deal_047",
+          "value": "A"
+        },
+        {
+          "kind": "stage",
+          "deal_id": "deal_047",
+          "value": "lead"
+        },
+        {
+          "kind": "role",
+          "stakeholder_id": "p_030",
+          "deal_id": "deal_048",
+          "value": "D"
+        },
+        {
+          "kind": "role",
+          "stakeholder_id": "p_031",
+          "deal_id": "deal_048",
+          "value": "A"
+        },
+        {
+          "kind": "role",
+          "stakeholder_id": "p_033",
+          "deal_id": "deal_048",
+          "value": "U"
+        },
+        {
+          "kind": "stage",
+          "deal_id": "deal_048",
+          "value": "lead"
+        },
+        {
+          "kind": "role",
+          "stakeholder_id": "p_030",
+          "deal_id": "deal_049",
+          "value": "A"
+        },
+        {
+          "kind": "role",
+          "stakeholder_id": "p_033",
+          "deal_id": "deal_049",
+          "value": "D"
+        },
+        {
+          "kind": "stage",
+          "deal_id": "deal_049",
+          "value": "lead"
+        },
+        {
+          "kind": "role",
+          "stakeholder_id": "p_035",
+          "deal_id": "deal_050",
+          "value": "A"
+        },
+        {
+          "kind": "role",
+          "stakeholder_id": "p_036",
+          "deal_id": "deal_050",
+          "value": "D"
+        },
+        {
+          "kind": "role",
+          "stakeholder_id": "p_037",
+          "deal_id": "deal_050",
+          "value": "D"
+        },
+        {
+          "kind": "stage",
+          "deal_id": "deal_050",
+          "value": "in_progress"
+        },
+        {
+          "kind": "role",
+          "stakeholder_id": "p_035",
+          "deal_id": "deal_051",
+          "value": "D"
+        },
+        {
+          "kind": "role",
+          "stakeholder_id": "p_036",
+          "deal_id": "deal_051",
+          "value": "U"
+        },
+        {
+          "kind": "stage",
+          "deal_id": "deal_051",
+          "value": "in_progress"
+        },
+        {
+          "kind": "role",
+          "stakeholder_id": "p_038",
+          "deal_id": "deal_052",
+          "value": "D"
+        },
+        {
+          "kind": "role",
+          "stakeholder_id": "p_039",
+          "deal_id": "deal_052",
+          "value": "U"
+        },
+        {
+          "kind": "stage",
+          "deal_id": "deal_052",
+          "value": "in_progress"
+        }
+      ],
+      "note": "初始导入：客户、商机、关键人"
+    },
+    {
+      "id": "rec_0005",
+      "occurred_at": "2026-10-13T09:00:00+08:00",
+      "recorded_at": "2026-10-13T11:00:00+08:00",
+      "deal_id": "deal_046",
+      "stakeholder_id": "p_025",
+      "action_type": "需求挖掘",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_046",
+          "key": "P1",
+          "value": "half"
+        }
+      ],
+      "note": "需求挖掘：鹤壁市教育局 高科长；多数人支持 知道一半"
+    },
+    {
+      "id": "rec_0003",
+      "occurred_at": "2026-10-13T10:00:00+08:00",
+      "recorded_at": "2026-10-13T14:00:00+08:00",
+      "deal_id": "deal_043",
+      "stakeholder_id": "p_018",
+      "action_type": "投标签约",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_043",
+          "key": "P1",
+          "value": "half"
+        }
+      ],
+      "note": "投标签约：平顶山市教育局 周局长；多数人支持 知道一半"
+    },
+    {
+      "id": "rec_0006",
+      "occurred_at": "2026-10-13T13:00:00+08:00",
+      "recorded_at": "2026-10-13T17:00:00+08:00",
+      "deal_id": "deal_048",
+      "stakeholder_id": "p_030",
+      "action_type": "交付回款",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_048",
+          "key": "C1",
+          "value": "half"
+        },
+        {
+          "kind": "stage",
+          "deal_id": "deal_048",
+          "value": "opportunity"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_030",
+          "deal_id": "deal_048",
+          "value": "商机建立：周处长",
+          "due": "2026-10-19"
+        }
+      ],
+      "note": "交付回款：河南焦作理工学院 周处长；客户组织结构图 知道一半；下一步 商机建立：周处长 2026-10-19"
+    },
+    {
+      "id": "rec_0004",
+      "occurred_at": "2026-10-13T15:00:00+08:00",
+      "recorded_at": "2026-10-13T19:00:00+08:00",
+      "deal_id": "deal_045",
+      "stakeholder_id": "p_022",
+      "action_type": "情报收集",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_022",
+          "deal_id": "deal_045",
+          "value": "交付回款：罗科长",
+          "due": "2026-10-20"
+        }
+      ],
+      "note": "情报收集：濮阳市政务服务中心 罗科长；下一步 交付回款：罗科长 2026-10-20"
+    },
+    {
+      "id": "rec_0002",
+      "occurred_at": "2026-10-13T15:00:00+08:00",
+      "recorded_at": "2026-10-14T08:30:00+08:00",
+      "deal_id": "deal_041",
+      "stakeholder_id": "p_013",
+      "action_type": "市场活动",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_041",
+          "key": "C2",
+          "value": "half"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_013",
+          "deal_id": "deal_041",
+          "value": "投标签约：郭主任",
+          "due": "2026-10-21"
+        }
+      ],
+      "note": "市场活动：开封市大数据局 郭主任；拍板人的燃眉之急 知道一半；下一步 投标签约：郭主任 2026-10-21"
+    },
+    {
+      "id": "rec_0008",
+      "occurred_at": "2026-10-14T15:00:00+08:00",
+      "recorded_at": "2026-10-14T16:00:00+08:00",
+      "deal_id": "deal_047",
+      "stakeholder_id": "p_027",
+      "action_type": "市场活动",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_027",
+          "deal_id": "deal_047",
+          "value": "商机建立：唐局长",
+          "due": "2026-10-19"
+        }
+      ],
+      "note": "市场活动：鹤壁市教育局 唐局长；下一步 商机建立：唐局长 2026-10-19"
+    },
+    {
+      "id": "rec_0007",
+      "occurred_at": "2026-10-14T09:00:00+08:00",
+      "recorded_at": "2026-10-15T08:30:00+08:00",
+      "deal_id": "deal_044",
+      "stakeholder_id": "p_017",
+      "action_type": "项目推进",
+      "intent": "LogAction",
+      "note": "项目推进：平顶山市教育局 朱局长"
+    },
+    {
+      "id": "rec_0011",
+      "occurred_at": "2026-10-15T11:00:00+08:00",
+      "recorded_at": "2026-10-15T15:00:00+08:00",
+      "deal_id": "deal_051",
+      "stakeholder_id": "p_036",
+      "action_type": "项目推进",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_051",
+          "key": "C1",
+          "value": "half"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_036",
+          "deal_id": "deal_051",
+          "value": "情报收集：郑主任",
+          "due": "2026-10-20"
+        }
+      ],
+      "note": "项目推进：安阳市人民医院 郑主任；客户组织结构图 知道一半；下一步 情报收集：郑主任 2026-10-20"
+    },
+    {
+      "id": "rec_0010",
+      "occurred_at": "2026-10-15T14:00:00+08:00",
+      "recorded_at": "2026-10-15T16:00:00+08:00",
+      "deal_id": "deal_049",
+      "stakeholder_id": "p_033",
+      "action_type": "交付回款",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_033",
+          "deal_id": "deal_049",
+          "value": "关系加强：何主任",
+          "due": "2026-10-22"
+        }
+      ],
+      "note": "交付回款：河南焦作理工学院 何主任；下一步 关系加强：何主任 2026-10-22"
+    },
+    {
+      "id": "rec_0012",
+      "occurred_at": "2026-10-15T14:00:00+08:00",
+      "recorded_at": "2026-10-15T16:00:00+08:00",
+      "deal_id": "deal_052",
+      "stakeholder_id": "p_038",
+      "action_type": "市场活动",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_052",
+          "key": "C1",
+          "value": "half"
+        }
+      ],
+      "note": "市场活动：三门峡市卫健委 赵科长；客户组织结构图 知道一半"
+    },
+    {
+      "id": "rec_0009",
+      "occurred_at": "2026-10-15T14:00:00+08:00",
+      "recorded_at": "2026-10-15T17:00:00+08:00",
+      "deal_id": "deal_047",
+      "stakeholder_id": "p_025",
+      "action_type": "商机建立",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "task_done",
+          "deal_id": "deal_047",
+          "task": "rec_0008"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_025",
+          "deal_id": "deal_047",
+          "value": "投标签约：高科长",
+          "due": "2026-10-17"
+        }
+      ],
+      "note": "商机建立：鹤壁市教育局 高科长；下一步 投标签约：高科长 2026-10-17"
+    },
+    {
+      "id": "rec_0013",
+      "occurred_at": "2026-10-16T11:00:00+08:00",
+      "recorded_at": "2026-10-16T14:00:00+08:00",
+      "deal_id": "deal_047",
+      "stakeholder_id": "p_027",
+      "action_type": "情报收集",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_047",
+          "key": "C3",
+          "value": "half"
+        },
+        {
+          "kind": "task_rescheduled",
+          "deal_id": "deal_047",
+          "due": "2026-10-22",
+          "task": "rec_0009"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_027",
+          "deal_id": "deal_047",
+          "value": "商机建立：唐局长",
+          "due": "2026-10-24"
+        }
+      ],
+      "note": "情报收集：鹤壁市教育局 唐局长；立项六要素 知道一半；改期到2026-10-22；下一步 商机建立：唐局长 2026-10-24"
+    },
+    {
+      "id": "rec_0015",
+      "occurred_at": "2026-10-19T09:00:00+08:00",
+      "recorded_at": "2026-10-19T11:00:00+08:00",
+      "deal_id": "deal_049",
+      "stakeholder_id": "p_030",
+      "action_type": "需求挖掘",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_049",
+          "key": "C2",
+          "value": "half"
+        },
+        {
+          "kind": "task_done",
+          "deal_id": "deal_049",
+          "task": "rec_0010"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_030",
+          "deal_id": "deal_049",
+          "value": "需求挖掘：周处长",
+          "due": "2026-10-23"
+        }
+      ],
+      "note": "需求挖掘：河南焦作理工学院 周处长；拍板人的燃眉之急 知道一半；下一步 需求挖掘：周处长 2026-10-23"
+    },
+    {
+      "id": "rec_0014",
+      "occurred_at": "2026-10-19T13:00:00+08:00",
+      "recorded_at": "2026-10-19T15:00:00+08:00",
+      "deal_id": "deal_044",
+      "stakeholder_id": "p_017",
+      "action_type": "投标签约",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_017",
+          "deal_id": "deal_044",
+          "value": "商机建立：朱局长",
+          "due": "2026-10-23"
+        }
+      ],
+      "note": "投标签约：平顶山市教育局 朱局长；下一步 商机建立：朱局长 2026-10-23"
+    },
+    {
+      "id": "rec_0016",
+      "occurred_at": "2026-10-19T09:00:00+08:00",
+      "recorded_at": "2026-10-20T08:30:00+08:00",
+      "deal_id": "deal_050",
+      "stakeholder_id": "p_036",
+      "action_type": "关系加强",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_050",
+          "key": "C4",
+          "value": "half"
+        },
+        {
+          "kind": "person_field",
+          "stakeholder_id": "p_036",
+          "key": "O",
+          "value": "明年可能提拔"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_036",
+          "deal_id": "deal_050",
+          "value": "交付回款：郑主任",
+          "due": "2026-10-24"
+        }
+      ],
+      "note": "关系加强：安阳市人民医院 郑主任；采购周期 知道一半；明年可能提拔；下一步 交付回款：郑主任 2026-10-24"
+    },
+    {
+      "id": "rec_0017",
+      "occurred_at": "2026-10-20T10:00:00+08:00",
+      "recorded_at": "2026-10-20T12:00:00+08:00",
+      "deal_id": "deal_041",
+      "stakeholder_id": "p_013",
+      "action_type": "需求挖掘",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "task_done",
+          "deal_id": "deal_041",
+          "task": "rec_0002"
+        }
+      ],
+      "note": "需求挖掘：开封市大数据局 郭主任"
+    },
+    {
+      "id": "rec_0018",
+      "occurred_at": "2026-10-20T11:00:00+08:00",
+      "recorded_at": "2026-10-20T13:00:00+08:00",
+      "deal_id": "deal_050",
+      "stakeholder_id": "p_037",
+      "action_type": "市场活动",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_050",
+          "key": "C2",
+          "value": "half"
+        },
+        {
+          "kind": "task_rescheduled",
+          "deal_id": "deal_050",
+          "due": "2026-10-29",
+          "task": "rec_0016"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_037",
+          "deal_id": "deal_050",
+          "value": "市场活动：高科长",
+          "due": "2026-10-24"
+        }
+      ],
+      "note": "市场活动：安阳市人民医院 高科长；拍板人的燃眉之急 知道一半；改期到2026-10-29；下一步 市场活动：高科长 2026-10-24"
+    },
+    {
+      "id": "rec_0019",
+      "occurred_at": "2026-10-21T09:00:00+08:00",
+      "recorded_at": "2026-10-22T08:30:00+08:00",
+      "deal_id": "deal_042",
+      "stakeholder_id": "p_016",
+      "action_type": "关系加强",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_042",
+          "key": "C3",
+          "value": "half"
+        }
+      ],
+      "note": "关系加强：开封市大数据中心 曹副局长；立项六要素 知道一半"
+    },
+    {
+      "id": "rec_0020",
+      "occurred_at": "2026-10-22T13:00:00+08:00",
+      "recorded_at": "2026-10-22T14:00:00+08:00",
+      "deal_id": "deal_044",
+      "stakeholder_id": "p_017",
+      "action_type": "商机建立",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_044",
+          "key": "P2",
+          "value": "half"
+        }
+      ],
+      "note": "商机建立：平顶山市教育局 朱局长；合作伙伴支持 知道一半"
+    },
+    {
+      "id": "rec_0021",
+      "occurred_at": "2026-10-22T16:00:00+08:00",
+      "recorded_at": "2026-10-22T19:00:00+08:00",
+      "deal_id": "deal_047",
+      "stakeholder_id": "p_025",
+      "action_type": "需求挖掘",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "task_rescheduled",
+          "deal_id": "deal_047",
+          "due": "2026-10-25",
+          "task": "rec_0009"
+        }
+      ],
+      "note": "需求挖掘：鹤壁市教育局 高科长；改期到2026-10-25"
+    },
+    {
+      "id": "rec_0025",
+      "occurred_at": "2026-10-23T11:00:00+08:00",
+      "recorded_at": "2026-10-23T13:00:00+08:00",
+      "deal_id": "deal_051",
+      "stakeholder_id": "p_036",
+      "action_type": "需求挖掘",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_051",
+          "key": "C5",
+          "value": "half"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_036",
+          "deal_id": "deal_051",
+          "value": "投标签约：郑主任",
+          "due": "2026-11-01"
+        }
+      ],
+      "note": "需求挖掘：安阳市人民医院 郑主任；合作方三问 知道一半；下一步 投标签约：郑主任 2026-11-01"
+    },
+    {
+      "id": "rec_0023",
+      "occurred_at": "2026-10-23T14:00:00+08:00",
+      "recorded_at": "2026-10-23T15:00:00+08:00",
+      "deal_id": "deal_044",
+      "stakeholder_id": "p_017",
+      "action_type": "投标签约",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_044",
+          "key": "C6",
+          "value": "half"
+        },
+        {
+          "kind": "person_field",
+          "stakeholder_id": "p_017",
+          "key": "M",
+          "value": "想做出亮点工程"
+        },
+        {
+          "kind": "task_done",
+          "deal_id": "deal_044",
+          "task": "rec_0014"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_017",
+          "deal_id": "deal_044",
+          "value": "市场活动：朱局长",
+          "due": "2026-10-27"
+        }
+      ],
+      "note": "投标签约：平顶山市教育局 朱局长；竞争方三问 知道一半；想做出亮点工程；下一步 市场活动：朱局长 2026-10-27"
+    },
+    {
+      "id": "rec_0024",
+      "occurred_at": "2026-10-23T14:00:00+08:00",
+      "recorded_at": "2026-10-23T15:00:00+08:00",
+      "deal_id": "deal_050",
+      "stakeholder_id": "p_035",
+      "action_type": "项目推进",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_050",
+          "key": "C7",
+          "value": "half"
+        },
+        {
+          "kind": "person_field",
+          "stakeholder_id": "p_035",
+          "key": "F",
+          "value": "爱人在医院工作"
+        },
+        {
+          "kind": "task_rescheduled",
+          "deal_id": "deal_050",
+          "due": "2026-10-29",
+          "task": "rec_0016"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_035",
+          "deal_id": "deal_050",
+          "value": "需求挖掘：郭主任",
+          "due": "2026-11-01"
+        }
+      ],
+      "note": "项目推进：安阳市人民医院 郭主任；独特客户价值 知道一半；爱人在医院工作；改期到2026-10-29；下一步 需求挖掘：郭主任 2026-11-01"
+    },
+    {
+      "id": "rec_0026",
+      "occurred_at": "2026-10-23T15:00:00+08:00",
+      "recorded_at": "2026-10-23T15:00:00+08:00",
+      "deal_id": "deal_051",
+      "stakeholder_id": "p_035",
+      "intent": "Correct",
+      "facts": [
+        {
+          "kind": "alias",
+          "stakeholder_id": "p_035",
+          "value": "老郭"
+        }
+      ],
+      "note": "更正：不是郑主任，是郭主任",
+      "corrects": "rec_0025"
+    },
+    {
+      "id": "rec_0027",
+      "occurred_at": "2026-10-23T14:00:00+08:00",
+      "recorded_at": "2026-10-23T17:00:00+08:00",
+      "deal_id": "deal_052",
+      "stakeholder_id": "p_038",
+      "action_type": "关系加强",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_052",
+          "key": "P3",
+          "value": "half"
+        }
+      ],
+      "note": "关系加强：三门峡市卫健委 赵科长；拍板人密谋 知道一半"
+    },
+    {
+      "id": "rec_0022",
+      "occurred_at": "2026-10-23T16:00:00+08:00",
+      "recorded_at": "2026-10-23T18:00:00+08:00",
+      "deal_id": "deal_043",
+      "stakeholder_id": "p_018",
+      "action_type": "交付回款",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_043",
+          "key": "C7",
+          "value": "half"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_018",
+          "deal_id": "deal_043",
+          "value": "需求挖掘：周局长",
+          "due": "2026-10-31"
+        }
+      ],
+      "note": "交付回款：平顶山市教育局 周局长；独特客户价值 知道一半；下一步 需求挖掘：周局长 2026-10-31"
+    },
+    {
+      "id": "rec_0032",
+      "occurred_at": "2026-10-26T09:00:00+08:00",
+      "recorded_at": "2026-10-26T10:00:00+08:00",
+      "deal_id": "deal_050",
+      "stakeholder_id": "p_037",
+      "action_type": "项目推进",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_050",
+          "key": "P1",
+          "value": "half"
+        },
+        {
+          "kind": "task_done",
+          "deal_id": "deal_050",
+          "task": "rec_0016"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_037",
+          "deal_id": "deal_050",
+          "value": "投标签约：高科长",
+          "due": "2026-10-28"
+        }
+      ],
+      "note": "项目推进：安阳市人民医院 高科长；多数人支持 知道一半；下一步 投标签约：高科长 2026-10-28"
+    },
+    {
+      "id": "rec_0033",
+      "occurred_at": "2026-10-26T12:00:00+08:00",
+      "recorded_at": "2026-10-26T14:00:00+08:00",
+      "deal_id": "deal_051",
+      "stakeholder_id": "p_035",
+      "action_type": "情报收集",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_051",
+          "key": "1K",
+          "value": "half"
+        },
+        {
+          "kind": "person_field",
+          "stakeholder_id": "p_035",
+          "key": "F",
+          "value": "爱人在医院工作"
+        },
+        {
+          "kind": "task_done",
+          "deal_id": "deal_051",
+          "task": "rec_0011"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_035",
+          "deal_id": "deal_051",
+          "value": "市场活动：郭主任",
+          "due": "2026-10-31"
+        }
+      ],
+      "note": "情报收集：安阳市人民医院 郭主任；最高决策人支持 知道一半；爱人在医院工作；下一步 市场活动：郭主任 2026-10-31"
+    },
+    {
+      "id": "rec_0028",
+      "occurred_at": "2026-10-26T12:00:00+08:00",
+      "recorded_at": "2026-10-26T15:00:00+08:00",
+      "deal_id": "deal_041",
+      "stakeholder_id": "p_009",
+      "action_type": "需求挖掘",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "stage",
+          "deal_id": "deal_041",
+          "value": "opportunity"
+        }
+      ],
+      "note": "需求挖掘：开封市大数据局 赵主任"
+    },
+    {
+      "id": "rec_0031",
+      "occurred_at": "2026-10-26T12:00:00+08:00",
+      "recorded_at": "2026-10-26T16:00:00+08:00",
+      "deal_id": "deal_049",
+      "stakeholder_id": "p_030",
+      "action_type": "市场活动",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_049",
+          "key": "C6",
+          "value": "half"
+        },
+        {
+          "kind": "stage",
+          "deal_id": "deal_049",
+          "value": "opportunity"
+        },
+        {
+          "kind": "task_done",
+          "deal_id": "deal_049",
+          "task": "rec_0015"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_030",
+          "deal_id": "deal_049",
+          "value": "需求挖掘：周处长",
+          "due": "2026-11-02"
+        }
+      ],
+      "note": "市场活动：河南焦作理工学院 周处长；竞争方三问 知道一半；下一步 需求挖掘：周处长 2026-11-02"
+    },
+    {
+      "id": "rec_0030",
+      "occurred_at": "2026-10-26T14:00:00+08:00",
+      "recorded_at": "2026-10-26T18:00:00+08:00",
+      "deal_id": "deal_048",
+      "stakeholder_id": "p_030",
+      "action_type": "关系加强",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_048",
+          "key": "C7",
+          "value": "half"
+        },
+        {
+          "kind": "person_field",
+          "stakeholder_id": "p_030",
+          "key": "O",
+          "value": "刚从区里调上来"
+        },
+        {
+          "kind": "task_rescheduled",
+          "deal_id": "deal_048",
+          "due": "2026-11-02",
+          "task": "rec_0006"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_030",
+          "deal_id": "deal_048",
+          "value": "需求挖掘：周处长",
+          "due": "2026-10-29"
+        }
+      ],
+      "note": "关系加强：河南焦作理工学院 周处长；独特客户价值 知道一半；刚从区里调上来；改期到2026-11-02；下一步 需求挖掘：周处长 2026-10-29"
+    },
+    {
+      "id": "rec_0029",
+      "occurred_at": "2026-10-26T15:00:00+08:00",
+      "recorded_at": "2026-10-26T19:00:00+08:00",
+      "deal_id": "deal_044",
+      "stakeholder_id": "p_017",
+      "action_type": "商机建立",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_044",
+          "key": "P4",
+          "value": "half"
+        },
+        {
+          "kind": "task_rescheduled",
+          "deal_id": "deal_044",
+          "due": "2026-11-02",
+          "task": "rec_0023"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_017",
+          "deal_id": "deal_044",
+          "value": "项目推进：朱局长",
+          "due": "2026-11-02"
+        }
+      ],
+      "note": "商机建立：平顶山市教育局 朱局长；关键人密谋 知道一半；改期到2026-11-02；下一步 项目推进：朱局长 2026-11-02"
+    },
+    {
+      "id": "rec_0034",
+      "occurred_at": "2026-10-27T09:00:00+08:00",
+      "recorded_at": "2026-10-27T12:00:00+08:00",
+      "deal_id": "deal_049",
+      "stakeholder_id": "p_033",
+      "action_type": "市场活动",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_049",
+          "key": "C6",
+          "value": "full"
+        },
+        {
+          "kind": "task_done",
+          "deal_id": "deal_049",
+          "task": "rec_0031"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_033",
+          "deal_id": "deal_049",
+          "value": "需求挖掘：何主任",
+          "due": "2026-11-03"
+        }
+      ],
+      "note": "市场活动：河南焦作理工学院 何主任；竞争方三问 清楚了；下一步 需求挖掘：何主任 2026-11-03"
+    },
+    {
+      "id": "rec_0035",
+      "occurred_at": "2026-10-27T11:00:00+08:00",
+      "recorded_at": "2026-10-27T12:00:00+08:00",
+      "deal_id": "deal_051",
+      "stakeholder_id": "p_035",
+      "action_type": "需求挖掘",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "task_done",
+          "deal_id": "deal_051",
+          "task": "rec_0025"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_035",
+          "deal_id": "deal_051",
+          "value": "投标签约：郭主任",
+          "due": "2026-11-03"
+        }
+      ],
+      "note": "需求挖掘：安阳市人民医院 郭主任；下一步 投标签约：郭主任 2026-11-03"
+    },
+    {
+      "id": "rec_0036",
+      "occurred_at": "2026-10-27T12:00:00+08:00",
+      "recorded_at": "2026-10-27T13:00:00+08:00",
+      "deal_id": "deal_052",
+      "stakeholder_id": "p_038",
+      "action_type": "交付回款",
+      "intent": "LogAction",
+      "note": "交付回款：三门峡市卫健委 赵科长"
+    },
+    {
+      "id": "rec_0039",
+      "occurred_at": "2026-10-28T09:00:00+08:00",
+      "recorded_at": "2026-10-28T12:00:00+08:00",
+      "deal_id": "deal_045",
+      "stakeholder_id": "p_022",
+      "action_type": "项目推进",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "person_field",
+          "stakeholder_id": "p_022",
+          "key": "R",
+          "value": "喜欢喝茶"
+        }
+      ],
+      "note": "项目推进：濮阳市政务服务中心 罗科长；喜欢喝茶"
+    },
+    {
+      "id": "rec_0040",
+      "occurred_at": "2026-10-28T14:00:00+08:00",
+      "recorded_at": "2026-10-28T14:00:00+08:00",
+      "deal_id": "deal_045",
+      "stakeholder_id": "p_024",
+      "intent": "Correct",
+      "facts": [
+        {
+          "kind": "alias",
+          "stakeholder_id": "p_024",
+          "value": "老郭"
+        }
+      ],
+      "note": "更正：不是罗科长，是郭副主任",
+      "corrects": "rec_0039"
+    },
+    {
+      "id": "rec_0038",
+      "occurred_at": "2026-10-28T13:00:00+08:00",
+      "recorded_at": "2026-10-28T16:00:00+08:00",
+      "deal_id": "deal_044",
+      "stakeholder_id": "p_017",
+      "action_type": "投标签约",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_044",
+          "key": "C1",
+          "value": "half"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_017",
+          "deal_id": "deal_044",
+          "value": "商机建立：朱局长",
+          "due": "2026-11-04"
+        }
+      ],
+      "note": "投标签约：平顶山市教育局 朱局长；客户组织结构图 知道一半；下一步 商机建立：朱局长 2026-11-04"
+    },
+    {
+      "id": "rec_0041",
+      "occurred_at": "2026-10-28T15:00:00+08:00",
+      "recorded_at": "2026-10-28T19:00:00+08:00",
+      "deal_id": "deal_050",
+      "stakeholder_id": "p_037",
+      "action_type": "关系加强",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "task_done",
+          "deal_id": "deal_050",
+          "task": "rec_0018"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_037",
+          "deal_id": "deal_050",
+          "value": "商机建立：高科长",
+          "due": "2026-11-05"
+        }
+      ],
+      "note": "关系加强：安阳市人民医院 高科长；下一步 商机建立：高科长 2026-11-05"
+    },
+    {
+      "id": "rec_0037",
+      "occurred_at": "2026-10-28T12:00:00+08:00",
+      "recorded_at": "2026-10-29T08:30:00+08:00",
+      "deal_id": "deal_043",
+      "stakeholder_id": "p_018",
+      "action_type": "需求挖掘",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_043",
+          "key": "C7",
+          "value": "full"
+        },
+        {
+          "kind": "task_done",
+          "deal_id": "deal_043",
+          "task": "rec_0022"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_018",
+          "deal_id": "deal_043",
+          "value": "市场活动：周局长",
+          "due": "2026-11-05"
+        }
+      ],
+      "note": "需求挖掘：平顶山市教育局 周局长；独特客户价值 清楚了；下一步 市场活动：周局长 2026-11-05"
+    },
+    {
+      "id": "rec_0044",
+      "occurred_at": "2026-10-29T16:00:00+08:00",
+      "recorded_at": "2026-10-29T20:00:00+08:00",
+      "deal_id": "deal_050",
+      "stakeholder_id": "p_037",
+      "action_type": "情报收集",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_050",
+          "key": "C6",
+          "value": "half"
+        },
+        {
+          "kind": "person_field",
+          "stakeholder_id": "p_037",
+          "key": "R",
+          "value": "周末钓鱼"
+        },
+        {
+          "kind": "stage",
+          "deal_id": "deal_050",
+          "value": "opportunity"
+        }
+      ],
+      "note": "情报收集：安阳市人民医院 高科长；竞争方三问 知道一半；周末钓鱼"
+    },
+    {
+      "id": "rec_0042",
+      "occurred_at": "2026-10-29T16:00:00+08:00",
+      "recorded_at": "2026-10-30T08:30:00+08:00",
+      "deal_id": "deal_044",
+      "stakeholder_id": "p_017",
+      "action_type": "项目推进",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_044",
+          "key": "P4",
+          "value": "full"
+        },
+        {
+          "kind": "task_done",
+          "deal_id": "deal_044",
+          "task": "rec_0023"
+        }
+      ],
+      "note": "项目推进：平顶山市教育局 朱局长；关键人密谋 清楚了"
+    },
+    {
+      "id": "rec_0043",
+      "occurred_at": "2026-10-29T09:00:00+08:00",
+      "recorded_at": "2026-10-30T08:30:00+08:00",
+      "deal_id": "deal_049",
+      "stakeholder_id": "p_030",
+      "action_type": "项目推进",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "task_rescheduled",
+          "deal_id": "deal_049",
+          "due": "2026-11-01",
+          "task": "rec_0034"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_030",
+          "deal_id": "deal_049",
+          "value": "关系加强：周处长",
+          "due": "2026-11-04"
+        }
+      ],
+      "note": "项目推进：河南焦作理工学院 周处长；改期到2026-11-01；下一步 关系加强：周处长 2026-11-04"
+    },
+    {
+      "id": "rec_0045",
+      "occurred_at": "2026-10-30T11:00:00+08:00",
+      "recorded_at": "2026-10-30T13:00:00+08:00",
+      "deal_id": "deal_041",
+      "stakeholder_id": "p_013",
+      "action_type": "关系加强",
+      "intent": "LogAction",
+      "note": "关系加强：开封市大数据局 郭主任"
+    },
+    {
+      "id": "rec_0048",
+      "occurred_at": "2026-10-30T10:00:00+08:00",
+      "recorded_at": "2026-10-30T14:00:00+08:00",
+      "deal_id": "deal_049",
+      "stakeholder_id": "p_033",
+      "action_type": "关系加强",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "task_done",
+          "deal_id": "deal_049",
+          "task": "rec_0034"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_033",
+          "deal_id": "deal_049",
+          "value": "项目推进：何主任",
+          "due": "2026-11-01"
+        }
+      ],
+      "note": "关系加强：河南焦作理工学院 何主任；下一步 项目推进：何主任 2026-11-01"
+    },
+    {
+      "id": "rec_0046",
+      "occurred_at": "2026-10-30T15:00:00+08:00",
+      "recorded_at": "2026-10-31T08:30:00+08:00",
+      "deal_id": "deal_046",
+      "stakeholder_id": "p_025",
+      "action_type": "商机建立",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_046",
+          "key": "P4",
+          "value": "half"
+        },
+        {
+          "kind": "person_field",
+          "stakeholder_id": "p_025",
+          "key": "F",
+          "value": "女儿今年高考"
+        }
+      ],
+      "note": "商机建立：鹤壁市教育局 高科长；关键人密谋 知道一半；女儿今年高考"
+    },
+    {
+      "id": "rec_0047",
+      "occurred_at": "2026-10-30T13:00:00+08:00",
+      "recorded_at": "2026-10-31T08:30:00+08:00",
+      "deal_id": "deal_047",
+      "stakeholder_id": "p_028",
+      "action_type": "市场活动",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_047",
+          "key": "P4",
+          "value": "half"
+        },
+        {
+          "kind": "person_field",
+          "stakeholder_id": "p_028",
+          "key": "F",
+          "value": "爱人在医院工作"
+        },
+        {
+          "kind": "stage",
+          "deal_id": "deal_047",
+          "value": "opportunity"
+        },
+        {
+          "kind": "task_done",
+          "deal_id": "deal_047",
+          "task": "rec_0009"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_028",
+          "deal_id": "deal_047",
+          "value": "关系加强：郭科长",
+          "due": "2026-11-07"
+        }
+      ],
+      "note": "市场活动：鹤壁市教育局 郭科长；关键人密谋 知道一半；爱人在医院工作；下一步 关系加强：郭科长 2026-11-07"
+    },
+    {
+      "id": "rec_0050",
+      "occurred_at": "2026-11-02T11:00:00+08:00",
+      "recorded_at": "2026-11-02T12:00:00+08:00",
+      "deal_id": "deal_044",
+      "stakeholder_id": "p_017",
+      "action_type": "商机建立",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "person_field",
+          "stakeholder_id": "p_017",
+          "key": "O",
+          "value": "明年可能提拔"
+        },
+        {
+          "kind": "task_rescheduled",
+          "deal_id": "deal_044",
+          "due": "2026-11-07",
+          "task": "rec_0029"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_017",
+          "deal_id": "deal_044",
+          "value": "情报收集：朱局长",
+          "due": "2026-11-06"
+        }
+      ],
+      "note": "商机建立：平顶山市教育局 朱局长；明年可能提拔；改期到2026-11-07；下一步 情报收集：朱局长 2026-11-06"
+    },
+    {
+      "id": "rec_0052",
+      "occurred_at": "2026-11-02T12:00:00+08:00",
+      "recorded_at": "2026-11-02T14:00:00+08:00",
+      "deal_id": "deal_048",
+      "stakeholder_id": "p_030",
+      "action_type": "交付回款",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "task_rescheduled",
+          "deal_id": "deal_048",
+          "due": "2026-11-09",
+          "task": "rec_0006"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_030",
+          "deal_id": "deal_048",
+          "value": "市场活动：周处长",
+          "due": "2026-11-07"
+        }
+      ],
+      "note": "交付回款：河南焦作理工学院 周处长；改期到2026-11-09；下一步 市场活动：周处长 2026-11-07"
+    },
+    {
+      "id": "rec_0053",
+      "occurred_at": "2026-11-02T11:00:00+08:00",
+      "recorded_at": "2026-11-02T14:00:00+08:00",
+      "deal_id": "deal_052",
+      "stakeholder_id": "p_039",
+      "action_type": "关系加强",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "stage",
+          "deal_id": "deal_052",
+          "value": "opportunity"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_039",
+          "deal_id": "deal_052",
+          "value": "交付回款：何处长",
+          "due": "2026-11-07"
+        }
+      ],
+      "note": "关系加强：三门峡市卫健委 何处长；下一步 交付回款：何处长 2026-11-07"
+    },
+    {
+      "id": "rec_0049",
+      "occurred_at": "2026-11-02T13:00:00+08:00",
+      "recorded_at": "2026-11-02T17:00:00+08:00",
+      "deal_id": "deal_042",
+      "stakeholder_id": "p_016",
+      "action_type": "情报收集",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_042",
+          "key": "C7",
+          "value": "half"
+        }
+      ],
+      "note": "情报收集：开封市大数据中心 曹副局长；独特客户价值 知道一半"
+    },
+    {
+      "id": "rec_0051",
+      "occurred_at": "2026-11-02T12:00:00+08:00",
+      "recorded_at": "2026-11-03T08:30:00+08:00",
+      "deal_id": "deal_045",
+      "stakeholder_id": "p_024",
+      "action_type": "商机建立",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_045",
+          "key": "P3",
+          "value": "half"
+        }
+      ],
+      "note": "商机建立：濮阳市政务服务中心 郭副主任；拍板人密谋 知道一半"
+    },
+    {
+      "id": "rec_0055",
+      "occurred_at": "2026-11-03T12:00:00+08:00",
+      "recorded_at": "2026-11-03T13:00:00+08:00",
+      "deal_id": "deal_045",
+      "stakeholder_id": "p_024",
+      "action_type": "市场活动",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_045",
+          "key": "P1",
+          "value": "half"
+        }
+      ],
+      "note": "市场活动：濮阳市政务服务中心 郭副主任；多数人支持 知道一半"
+    },
+    {
+      "id": "rec_0056",
+      "occurred_at": "2026-11-03T11:00:00+08:00",
+      "recorded_at": "2026-11-03T14:00:00+08:00",
+      "deal_id": "deal_046",
+      "stakeholder_id": "p_025",
+      "action_type": "商机建立",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_046",
+          "key": "P4",
+          "value": "full"
+        },
+        {
+          "kind": "stage",
+          "deal_id": "deal_046",
+          "value": "opportunity"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_025",
+          "deal_id": "deal_046",
+          "value": "项目推进：高科长",
+          "due": "2026-11-12"
+        }
+      ],
+      "note": "商机建立：鹤壁市教育局 高科长；关键人密谋 清楚了；下一步 项目推进：高科长 2026-11-12"
+    },
+    {
+      "id": "rec_0054",
+      "occurred_at": "2026-11-03T13:00:00+08:00",
+      "recorded_at": "2026-11-04T08:30:00+08:00",
+      "deal_id": "deal_044",
+      "stakeholder_id": "p_017",
+      "action_type": "商机建立",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "person_field",
+          "stakeholder_id": "p_017",
+          "key": "O",
+          "value": "刚从区里调上来"
+        },
+        {
+          "kind": "task_done",
+          "deal_id": "deal_044",
+          "task": "rec_0029"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_017",
+          "deal_id": "deal_044",
+          "value": "情报收集：朱局长",
+          "due": "2026-11-05"
+        }
+      ],
+      "note": "商机建立：平顶山市教育局 朱局长；刚从区里调上来；下一步 情报收集：朱局长 2026-11-05"
+    },
+    {
+      "id": "rec_0058",
+      "occurred_at": "2026-11-05T09:00:00+08:00",
+      "recorded_at": "2026-11-05T10:00:00+08:00",
+      "deal_id": "deal_045",
+      "stakeholder_id": "p_022",
+      "action_type": "投标签约",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_045",
+          "key": "C7",
+          "value": "half"
+        },
+        {
+          "kind": "task_rescheduled",
+          "deal_id": "deal_045",
+          "due": "2026-11-08",
+          "task": "rec_0004"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_022",
+          "deal_id": "deal_045",
+          "value": "需求挖掘：罗科长",
+          "due": "2026-11-12"
+        }
+      ],
+      "note": "投标签约：濮阳市政务服务中心 罗科长；独特客户价值 知道一半；改期到2026-11-08；下一步 需求挖掘：罗科长 2026-11-12"
+    },
+    {
+      "id": "rec_0057",
+      "occurred_at": "2026-11-05T11:00:00+08:00",
+      "recorded_at": "2026-11-05T14:00:00+08:00",
+      "deal_id": "deal_041",
+      "stakeholder_id": "p_009",
+      "action_type": "商机建立",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_009",
+          "deal_id": "deal_041",
+          "value": "市场活动：赵主任",
+          "due": "2026-11-14"
+        }
+      ],
+      "note": "商机建立：开封市大数据局 赵主任；下一步 市场活动：赵主任 2026-11-14"
+    },
+    {
+      "id": "rec_0059",
+      "occurred_at": "2026-11-05T14:00:00+08:00",
+      "recorded_at": "2026-11-05T18:00:00+08:00",
+      "deal_id": "deal_049",
+      "stakeholder_id": "p_030",
+      "action_type": "商机建立",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_049",
+          "key": "P2",
+          "value": "half"
+        },
+        {
+          "kind": "task_done",
+          "deal_id": "deal_049",
+          "task": "rec_0043"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_030",
+          "deal_id": "deal_049",
+          "value": "需求挖掘：周处长",
+          "due": "2026-11-09"
+        }
+      ],
+      "note": "商机建立：河南焦作理工学院 周处长；合作伙伴支持 知道一半；下一步 需求挖掘：周处长 2026-11-09"
+    },
+    {
+      "id": "rec_0060",
+      "occurred_at": "2026-11-05T16:00:00+08:00",
+      "recorded_at": "2026-11-05T19:00:00+08:00",
+      "deal_id": "deal_050",
+      "stakeholder_id": "p_036",
+      "action_type": "需求挖掘",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "task_done",
+          "deal_id": "deal_050",
+          "task": "rec_0024"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_036",
+          "deal_id": "deal_050",
+          "value": "市场活动：郑主任",
+          "due": "2026-11-12"
+        }
+      ],
+      "note": "需求挖掘：安阳市人民医院 郑主任；下一步 市场活动：郑主任 2026-11-12"
+    },
+    {
+      "id": "rec_0061",
+      "occurred_at": "2026-11-06T11:00:00+08:00",
+      "recorded_at": "2026-11-06T14:00:00+08:00",
+      "deal_id": "deal_041",
+      "stakeholder_id": "p_013",
+      "action_type": "商机建立",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "task_done",
+          "deal_id": "deal_041",
+          "task": "rec_0057"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_013",
+          "deal_id": "deal_041",
+          "value": "交付回款：郭主任",
+          "due": "2026-11-15"
+        }
+      ],
+      "note": "商机建立：开封市大数据局 郭主任；下一步 交付回款：郭主任 2026-11-15"
+    },
+    {
+      "id": "rec_0064",
+      "occurred_at": "2026-11-06T11:00:00+08:00",
+      "recorded_at": "2026-11-06T15:00:00+08:00",
+      "deal_id": "deal_050",
+      "stakeholder_id": "p_037",
+      "action_type": "商机建立",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "task_done",
+          "deal_id": "deal_050",
+          "task": "rec_0032"
+        }
+      ],
+      "note": "商机建立：安阳市人民医院 高科长"
+    },
+    {
+      "id": "rec_0063",
+      "occurred_at": "2026-11-06T13:00:00+08:00",
+      "recorded_at": "2026-11-06T16:00:00+08:00",
+      "deal_id": "deal_046",
+      "stakeholder_id": "p_025",
+      "action_type": "交付回款",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_046",
+          "key": "C3",
+          "value": "half"
+        },
+        {
+          "kind": "person_field",
+          "stakeholder_id": "p_025",
+          "key": "O",
+          "value": "以前做过技术"
+        },
+        {
+          "kind": "task_rescheduled",
+          "deal_id": "deal_046",
+          "due": "2026-11-15",
+          "task": "rec_0056"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_025",
+          "deal_id": "deal_046",
+          "value": "情报收集：高科长",
+          "due": "2026-11-10"
+        }
+      ],
+      "note": "交付回款：鹤壁市教育局 高科长；立项六要素 知道一半；以前做过技术；改期到2026-11-15；下一步 情报收集：高科长 2026-11-10"
+    },
+    {
+      "id": "rec_0062",
+      "occurred_at": "2026-11-06T14:00:00+08:00",
+      "recorded_at": "2026-11-06T17:00:00+08:00",
+      "deal_id": "deal_043",
+      "stakeholder_id": "p_018",
+      "action_type": "项目推进",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "task_rescheduled",
+          "deal_id": "deal_043",
+          "due": "2026-11-15",
+          "task": "rec_0037"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_018",
+          "deal_id": "deal_043",
+          "value": "投标签约：周局长",
+          "due": "2026-11-15"
+        }
+      ],
+      "note": "项目推进：平顶山市教育局 周局长；改期到2026-11-15；下一步 投标签约：周局长 2026-11-15"
+    },
+    {
+      "id": "rec_0071",
+      "occurred_at": "2026-11-09T09:00:00+08:00",
+      "recorded_at": "2026-11-09T10:00:00+08:00",
+      "deal_id": "deal_052",
+      "stakeholder_id": "p_039",
+      "action_type": "关系加强",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_052",
+          "key": "C5",
+          "value": "half"
+        }
+      ],
+      "note": "关系加强：三门峡市卫健委 何处长；合作方三问 知道一半"
+    },
+    {
+      "id": "rec_0069",
+      "occurred_at": "2026-11-09T11:00:00+08:00",
+      "recorded_at": "2026-11-09T12:00:00+08:00",
+      "deal_id": "deal_049",
+      "stakeholder_id": "p_033",
+      "action_type": "情报收集",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_049",
+          "key": "C6",
+          "value": "full"
+        },
+        {
+          "kind": "person_field",
+          "stakeholder_id": "p_033",
+          "key": "F",
+          "value": "家在洛阳，周末回去"
+        }
+      ],
+      "note": "情报收集：河南焦作理工学院 何主任；竞争方三问 清楚了；家在洛阳，周末回去"
+    },
+    {
+      "id": "rec_0066",
+      "occurred_at": "2026-11-09T11:00:00+08:00",
+      "recorded_at": "2026-11-09T13:00:00+08:00",
+      "deal_id": "deal_044",
+      "stakeholder_id": "p_017",
+      "action_type": "投标签约",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_044",
+          "key": "1K",
+          "value": "half"
+        },
+        {
+          "kind": "task_done",
+          "deal_id": "deal_044",
+          "task": "rec_0038"
+        }
+      ],
+      "note": "投标签约：平顶山市教育局 朱局长；最高决策人支持 知道一半"
+    },
+    {
+      "id": "rec_0070",
+      "occurred_at": "2026-11-09T12:00:00+08:00",
+      "recorded_at": "2026-11-09T13:00:00+08:00",
+      "deal_id": "deal_050",
+      "stakeholder_id": "p_035",
+      "action_type": "项目推进",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_050",
+          "key": "P4",
+          "value": "half"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_035",
+          "deal_id": "deal_050",
+          "value": "交付回款：郭主任",
+          "due": "2026-11-12"
+        }
+      ],
+      "note": "项目推进：安阳市人民医院 郭主任；关键人密谋 知道一半；下一步 交付回款：郭主任 2026-11-12"
+    },
+    {
+      "id": "rec_0067",
+      "occurred_at": "2026-11-09T10:00:00+08:00",
+      "recorded_at": "2026-11-09T14:00:00+08:00",
+      "deal_id": "deal_045",
+      "stakeholder_id": "p_024",
+      "action_type": "市场活动",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "task_done",
+          "deal_id": "deal_045",
+          "task": "rec_0004"
+        }
+      ],
+      "note": "市场活动：濮阳市政务服务中心 郭副主任"
+    },
+    {
+      "id": "rec_0068",
+      "occurred_at": "2026-11-09T16:00:00+08:00",
+      "recorded_at": "2026-11-09T18:00:00+08:00",
+      "deal_id": "deal_048",
+      "stakeholder_id": "p_031",
+      "action_type": "投标签约",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_048",
+          "key": "1K",
+          "value": "half"
+        },
+        {
+          "kind": "task_rescheduled",
+          "deal_id": "deal_048",
+          "due": "2026-11-14",
+          "task": "rec_0006"
+        }
+      ],
+      "note": "投标签约：河南焦作理工学院 郭主任；最高决策人支持 知道一半；改期到2026-11-14"
+    },
+    {
+      "id": "rec_0065",
+      "occurred_at": "2026-11-09T16:00:00+08:00",
+      "recorded_at": "2026-11-09T20:00:00+08:00",
+      "deal_id": "deal_042",
+      "stakeholder_id": "p_014",
+      "action_type": "市场活动",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_042",
+          "key": "C2",
+          "value": "half"
+        }
+      ],
+      "note": "市场活动：开封市大数据中心 许主任；拍板人的燃眉之急 知道一半"
+    },
+    {
+      "id": "rec_0072",
+      "occurred_at": "2026-11-10T15:00:00+08:00",
+      "recorded_at": "2026-11-10T18:00:00+08:00",
+      "deal_id": "deal_044",
+      "stakeholder_id": "p_017",
+      "action_type": "情报收集",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "task_done",
+          "deal_id": "deal_044",
+          "task": "rec_0050"
+        }
+      ],
+      "note": "情报收集：平顶山市教育局 朱局长"
+    },
+    {
+      "id": "rec_0073",
+      "occurred_at": "2026-11-10T15:00:00+08:00",
+      "recorded_at": "2026-11-10T18:00:00+08:00",
+      "deal_id": "deal_049",
+      "stakeholder_id": "p_030",
+      "action_type": "市场活动",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_049",
+          "key": "1K",
+          "value": "half"
+        },
+        {
+          "kind": "task_rescheduled",
+          "deal_id": "deal_049",
+          "due": "2026-11-19",
+          "task": "rec_0048"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_030",
+          "deal_id": "deal_049",
+          "value": "投标签约：周处长",
+          "due": "2026-11-16"
+        }
+      ],
+      "note": "市场活动：河南焦作理工学院 周处长；最高决策人支持 知道一半；改期到2026-11-19；下一步 投标签约：周处长 2026-11-16"
+    },
+    {
+      "id": "rec_0074",
+      "occurred_at": "2026-11-10T14:00:00+08:00",
+      "recorded_at": "2026-11-10T18:00:00+08:00",
+      "deal_id": "deal_052",
+      "stakeholder_id": "p_038",
+      "action_type": "关系加强",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_052",
+          "key": "C7",
+          "value": "half"
+        },
+        {
+          "kind": "task_rescheduled",
+          "deal_id": "deal_052",
+          "due": "2026-11-13",
+          "task": "rec_0053"
+        }
+      ],
+      "note": "关系加强：三门峡市卫健委 赵科长；独特客户价值 知道一半；改期到2026-11-13"
+    },
+    {
+      "id": "rec_0075",
+      "occurred_at": "2026-11-10T20:00:00+08:00",
+      "recorded_at": "2026-11-10T20:00:00+08:00",
+      "deal_id": "deal_052",
+      "stakeholder_id": "p_039",
+      "intent": "Correct",
+      "facts": [
+        {
+          "kind": "alias",
+          "stakeholder_id": "p_039",
+          "value": "老何"
+        }
+      ],
+      "note": "更正：不是赵科长，是何处长",
+      "corrects": "rec_0074"
+    },
+    {
+      "id": "rec_0076",
+      "occurred_at": "2026-11-11T15:00:00+08:00",
+      "recorded_at": "2026-11-11T17:00:00+08:00",
+      "deal_id": "deal_048",
+      "stakeholder_id": "p_033",
+      "action_type": "交付回款",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_048",
+          "key": "C6",
+          "value": "half"
+        },
+        {
+          "kind": "task_done",
+          "deal_id": "deal_048",
+          "task": "rec_0006"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_033",
+          "deal_id": "deal_048",
+          "value": "交付回款：何主任",
+          "due": "2026-11-19"
+        }
+      ],
+      "note": "交付回款：河南焦作理工学院 何主任；竞争方三问 知道一半；下一步 交付回款：何主任 2026-11-19"
+    },
+    {
+      "id": "rec_0077",
+      "occurred_at": "2026-11-12T09:30:00+08:00",
+      "recorded_at": "2026-11-12T11:00:00+08:00",
+      "deal_id": "deal_046",
+      "stakeholder_id": "p_029",
+      "intent": "UpsertStakeholder",
+      "facts": [
+        {
+          "kind": "person_added",
+          "stakeholder_id": "p_029"
+        },
+        {
+          "kind": "role",
+          "stakeholder_id": "p_029",
+          "deal_id": "deal_046",
+          "value": "D"
+        }
+      ],
+      "note": "新增关键人：计财科王副局长 王春生"
+    },
+    {
+      "id": "rec_0081",
+      "occurred_at": "2026-11-12T10:00:00+08:00",
+      "recorded_at": "2026-11-12T14:00:00+08:00",
+      "deal_id": "deal_047",
+      "stakeholder_id": "p_026",
+      "action_type": "商机建立",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "task_rescheduled",
+          "deal_id": "deal_047",
+          "due": "2026-11-19",
+          "task": "rec_0013"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_026",
+          "deal_id": "deal_047",
+          "value": "投标签约：马副局长",
+          "due": "2026-11-16"
+        }
+      ],
+      "note": "商机建立：鹤壁市教育局 马副局长；改期到2026-11-19；下一步 投标签约：马副局长 2026-11-16"
+    },
+    {
+      "id": "rec_0082",
+      "occurred_at": "2026-11-12T15:00:00+08:00",
+      "recorded_at": "2026-11-12T16:00:00+08:00",
+      "deal_id": "deal_050",
+      "stakeholder_id": "p_036",
+      "action_type": "项目推进",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_050",
+          "key": "C5",
+          "value": "half"
+        },
+        {
+          "kind": "person_field",
+          "stakeholder_id": "p_036",
+          "key": "F",
+          "value": "家在洛阳，周末回去"
+        },
+        {
+          "kind": "task_rescheduled",
+          "deal_id": "deal_050",
+          "due": "2026-11-18",
+          "task": "rec_0041"
+        }
+      ],
+      "note": "项目推进：安阳市人民医院 郑主任；合作方三问 知道一半；家在洛阳，周末回去；改期到2026-11-18"
+    },
+    {
+      "id": "rec_0078",
+      "occurred_at": "2026-11-12T14:00:00+08:00",
+      "recorded_at": "2026-11-12T18:00:00+08:00",
+      "deal_id": "deal_042",
+      "stakeholder_id": "p_014",
+      "action_type": "情报收集",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_042",
+          "key": "C4",
+          "value": "half"
+        }
+      ],
+      "note": "情报收集：开封市大数据中心 许主任；采购周期 知道一半"
+    },
+    {
+      "id": "rec_0079",
+      "occurred_at": "2026-11-12T20:00:00+08:00",
+      "recorded_at": "2026-11-12T20:00:00+08:00",
+      "deal_id": "deal_042",
+      "stakeholder_id": "p_015",
+      "intent": "Correct",
+      "facts": [
+        {
+          "kind": "alias",
+          "stakeholder_id": "p_015",
+          "value": "老曹"
+        }
+      ],
+      "note": "更正：不是许主任，是曹局长",
+      "corrects": "rec_0078"
+    },
+    {
+      "id": "rec_0080",
+      "occurred_at": "2026-11-12T13:00:00+08:00",
+      "recorded_at": "2026-11-13T08:30:00+08:00",
+      "deal_id": "deal_045",
+      "stakeholder_id": "p_024",
+      "action_type": "情报收集",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "task_done",
+          "deal_id": "deal_045",
+          "task": "rec_0058"
+        }
+      ],
+      "note": "情报收集：濮阳市政务服务中心 郭副主任"
+    },
+    {
+      "id": "rec_0084",
+      "occurred_at": "2026-11-13T14:00:00+08:00",
+      "recorded_at": "2026-11-13T17:00:00+08:00",
+      "deal_id": "deal_044",
+      "stakeholder_id": "p_017",
+      "action_type": "交付回款",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_044",
+          "key": "C3",
+          "value": "half"
+        },
+        {
+          "kind": "task_rescheduled",
+          "deal_id": "deal_044",
+          "due": "2026-11-20",
+          "task": "rec_0054"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_017",
+          "deal_id": "deal_044",
+          "value": "交付回款：朱局长",
+          "due": "2026-11-18"
+        }
+      ],
+      "note": "交付回款：平顶山市教育局 朱局长；立项六要素 知道一半；改期到2026-11-20；下一步 交付回款：朱局长 2026-11-18"
+    },
+    {
+      "id": "rec_0083",
+      "occurred_at": "2026-11-13T15:00:00+08:00",
+      "recorded_at": "2026-11-14T08:30:00+08:00",
+      "deal_id": "deal_043",
+      "stakeholder_id": "p_018",
+      "action_type": "关系加强",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "person_field",
+          "stakeholder_id": "p_018",
+          "key": "F",
+          "value": "爱人在医院工作"
+        },
+        {
+          "kind": "task_done",
+          "deal_id": "deal_043",
+          "task": "rec_0037"
+        }
+      ],
+      "note": "关系加强：平顶山市教育局 周局长；爱人在医院工作"
+    },
+    {
+      "id": "rec_0085",
+      "occurred_at": "2026-11-13T12:00:00+08:00",
+      "recorded_at": "2026-11-14T08:30:00+08:00",
+      "deal_id": "deal_048",
+      "stakeholder_id": "p_031",
+      "action_type": "需求挖掘",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "task_done",
+          "deal_id": "deal_048",
+          "task": "rec_0030"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_031",
+          "deal_id": "deal_048",
+          "value": "情报收集：郭主任",
+          "due": "2026-11-19"
+        }
+      ],
+      "note": "需求挖掘：河南焦作理工学院 郭主任；下一步 情报收集：郭主任 2026-11-19"
+    },
+    {
+      "id": "rec_0086",
+      "occurred_at": "2026-11-13T09:00:00+08:00",
+      "recorded_at": "2026-11-14T08:30:00+08:00",
+      "deal_id": "deal_050",
+      "stakeholder_id": "p_037",
+      "action_type": "项目推进",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_050",
+          "key": "C3",
+          "value": "half"
+        },
+        {
+          "kind": "person_field",
+          "stakeholder_id": "p_037",
+          "key": "M",
+          "value": "最在意年底审计"
+        }
+      ],
+      "note": "项目推进：安阳市人民医院 高科长；立项六要素 知道一半；最在意年底审计"
+    },
+    {
+      "id": "rec_0087",
+      "occurred_at": "2026-11-14T10:30:00+08:00",
+      "recorded_at": "2026-11-14T10:30:00+08:00",
+      "deal_id": "deal_050",
+      "stakeholder_id": "p_035",
+      "intent": "Correct",
+      "facts": [
+        {
+          "kind": "alias",
+          "stakeholder_id": "p_035",
+          "value": "老郭"
+        }
+      ],
+      "note": "更正：不是高科长，是郭主任",
+      "corrects": "rec_0086"
+    },
+    {
+      "id": "rec_0088",
+      "occurred_at": "2026-11-16T09:30:00+08:00",
+      "recorded_at": "2026-11-16T11:00:00+08:00",
+      "deal_id": "deal_044",
+      "stakeholder_id": "p_019",
+      "intent": "UpsertStakeholder",
+      "facts": [
+        {
+          "kind": "person_added",
+          "stakeholder_id": "p_019"
+        },
+        {
+          "kind": "role",
+          "stakeholder_id": "p_019",
+          "deal_id": "deal_043",
+          "value": "D"
+        },
+        {
+          "kind": "role",
+          "stakeholder_id": "p_019",
+          "deal_id": "deal_044",
+          "value": "D"
+        }
+      ],
+      "note": "新增关键人：办公室宋主任 宋晓东"
+    },
+    {
+      "id": "rec_0089",
+      "occurred_at": "2026-11-16T10:00:00+08:00",
+      "recorded_at": "2026-11-16T12:00:00+08:00",
+      "deal_id": "deal_041",
+      "stakeholder_id": "p_013",
+      "action_type": "投标签约",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "person_field",
+          "stakeholder_id": "p_013",
+          "key": "F",
+          "value": "爱人在医院工作"
+        },
+        {
+          "kind": "task_rescheduled",
+          "deal_id": "deal_041",
+          "due": "2026-11-24",
+          "task": "rec_0061"
+        }
+      ],
+      "note": "投标签约：开封市大数据局 郭主任；爱人在医院工作；改期到2026-11-24"
+    },
+    {
+      "id": "rec_0094",
+      "occurred_at": "2026-11-16T11:00:00+08:00",
+      "recorded_at": "2026-11-16T12:00:00+08:00",
+      "deal_id": "deal_048",
+      "stakeholder_id": "p_033",
+      "action_type": "情报收集",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "stage",
+          "deal_id": "deal_048",
+          "value": "in_progress"
+        },
+        {
+          "kind": "task_done",
+          "deal_id": "deal_048",
+          "task": "rec_0052"
+        }
+      ],
+      "note": "情报收集：河南焦作理工学院 何主任"
+    },
+    {
+      "id": "rec_0096",
+      "occurred_at": "2026-11-16T10:00:00+08:00",
+      "recorded_at": "2026-11-16T12:00:00+08:00",
+      "deal_id": "deal_051",
+      "stakeholder_id": "p_036",
+      "action_type": "市场活动",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_051",
+          "key": "C6",
+          "value": "half"
+        },
+        {
+          "kind": "person_field",
+          "stakeholder_id": "p_036",
+          "key": "F",
+          "value": "家在洛阳，周末回去"
+        },
+        {
+          "kind": "task_done",
+          "deal_id": "deal_051",
+          "task": "rec_0033"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_036",
+          "deal_id": "deal_051",
+          "value": "情报收集：郑主任",
+          "due": "2026-11-19"
+        }
+      ],
+      "note": "市场活动：安阳市人民医院 郑主任；竞争方三问 知道一半；家在洛阳，周末回去；下一步 情报收集：郑主任 2026-11-19"
+    },
+    {
+      "id": "rec_0091",
+      "occurred_at": "2026-11-16T09:00:00+08:00",
+      "recorded_at": "2026-11-16T13:00:00+08:00",
+      "deal_id": "deal_044",
+      "stakeholder_id": "p_017",
+      "action_type": "关系加强",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_044",
+          "key": "C3",
+          "value": "full"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_017",
+          "deal_id": "deal_044",
+          "value": "市场活动：朱局长",
+          "due": "2026-11-18"
+        }
+      ],
+      "note": "关系加强：平顶山市教育局 朱局长；立项六要素 清楚了；下一步 市场活动：朱局长 2026-11-18"
+    },
+    {
+      "id": "rec_0090",
+      "occurred_at": "2026-11-16T14:00:00+08:00",
+      "recorded_at": "2026-11-16T14:00:00+08:00",
+      "deal_id": "deal_041",
+      "stakeholder_id": "p_009",
+      "intent": "Correct",
+      "facts": [
+        {
+          "kind": "alias",
+          "stakeholder_id": "p_009",
+          "value": "老赵"
+        }
+      ],
+      "note": "更正：不是郭主任，是赵主任",
+      "corrects": "rec_0089"
+    },
+    {
+      "id": "rec_0095",
+      "occurred_at": "2026-11-16T10:00:00+08:00",
+      "recorded_at": "2026-11-16T14:00:00+08:00",
+      "deal_id": "deal_050",
+      "stakeholder_id": "p_035",
+      "action_type": "项目推进",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_050",
+          "key": "1K",
+          "value": "half"
+        },
+        {
+          "kind": "person_field",
+          "stakeholder_id": "p_035",
+          "key": "O",
+          "value": "以前做过技术"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_035",
+          "deal_id": "deal_050",
+          "value": "情报收集：郭主任",
+          "due": "2026-11-22"
+        }
+      ],
+      "note": "项目推进：安阳市人民医院 郭主任；最高决策人支持 知道一半；以前做过技术；下一步 情报收集：郭主任 2026-11-22"
+    },
+    {
+      "id": "rec_0092",
+      "occurred_at": "2026-11-16T14:00:00+08:00",
+      "recorded_at": "2026-11-16T15:00:00+08:00",
+      "deal_id": "deal_045",
+      "stakeholder_id": "p_022",
+      "action_type": "市场活动",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_045",
+          "key": "C6",
+          "value": "half"
+        }
+      ],
+      "note": "市场活动：濮阳市政务服务中心 罗科长；竞争方三问 知道一半"
+    },
+    {
+      "id": "rec_0093",
+      "occurred_at": "2026-11-16T12:00:00+08:00",
+      "recorded_at": "2026-11-16T16:00:00+08:00",
+      "deal_id": "deal_047",
+      "stakeholder_id": "p_027",
+      "action_type": "投标签约",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_047",
+          "key": "C6",
+          "value": "half"
+        },
+        {
+          "kind": "task_rescheduled",
+          "deal_id": "deal_047",
+          "due": "2026-11-19",
+          "task": "rec_0013"
+        }
+      ],
+      "note": "投标签约：鹤壁市教育局 唐局长；竞争方三问 知道一半；改期到2026-11-19"
+    },
+    {
+      "id": "rec_0099",
+      "occurred_at": "2026-11-17T11:00:00+08:00",
+      "recorded_at": "2026-11-17T15:00:00+08:00",
+      "deal_id": "deal_046",
+      "stakeholder_id": "p_029",
+      "action_type": "关系加强",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "task_done",
+          "deal_id": "deal_046",
+          "task": "rec_0056"
+        }
+      ],
+      "note": "关系加强：鹤壁市教育局 王副局长"
+    },
+    {
+      "id": "rec_0098",
+      "occurred_at": "2026-11-17T15:00:00+08:00",
+      "recorded_at": "2026-11-17T16:00:00+08:00",
+      "deal_id": "deal_043",
+      "stakeholder_id": "p_019",
+      "action_type": "交付回款",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_043",
+          "key": "P3",
+          "value": "half"
+        },
+        {
+          "kind": "task_rescheduled",
+          "deal_id": "deal_043",
+          "due": "2026-11-22",
+          "task": "rec_0062"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_019",
+          "deal_id": "deal_043",
+          "value": "商机建立：宋主任",
+          "due": "2026-11-21"
+        }
+      ],
+      "note": "交付回款：平顶山市教育局 宋主任；拍板人密谋 知道一半；改期到2026-11-22；下一步 商机建立：宋主任 2026-11-21"
+    },
+    {
+      "id": "rec_0097",
+      "occurred_at": "2026-11-17T16:00:00+08:00",
+      "recorded_at": "2026-11-17T18:00:00+08:00",
+      "deal_id": "deal_042",
+      "stakeholder_id": "p_014",
+      "action_type": "需求挖掘",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_014",
+          "deal_id": "deal_042",
+          "value": "需求挖掘：许主任",
+          "due": "2026-11-19"
+        }
+      ],
+      "note": "需求挖掘：开封市大数据中心 许主任；下一步 需求挖掘：许主任 2026-11-19"
+    },
+    {
+      "id": "rec_0100",
+      "occurred_at": "2026-11-17T15:00:00+08:00",
+      "recorded_at": "2026-11-17T19:00:00+08:00",
+      "deal_id": "deal_047",
+      "stakeholder_id": "p_028",
+      "action_type": "情报收集",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "task_done",
+          "deal_id": "deal_047",
+          "task": "rec_0013"
+        }
+      ],
+      "note": "情报收集：鹤壁市教育局 郭科长"
+    },
+    {
+      "id": "rec_0107",
+      "occurred_at": "2026-11-18T09:00:00+08:00",
+      "recorded_at": "2026-11-18T11:00:00+08:00",
+      "deal_id": "deal_051",
+      "stakeholder_id": "p_035",
+      "action_type": "投标签约",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "task_rescheduled",
+          "deal_id": "deal_051",
+          "due": "2026-11-21",
+          "task": "rec_0035"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_035",
+          "deal_id": "deal_051",
+          "value": "关系加强：郭主任",
+          "due": "2026-11-26"
+        }
+      ],
+      "note": "投标签约：安阳市人民医院 郭主任；改期到2026-11-21；下一步 关系加强：郭主任 2026-11-26"
+    },
+    {
+      "id": "rec_0103",
+      "occurred_at": "2026-11-18T09:00:00+08:00",
+      "recorded_at": "2026-11-18T12:00:00+08:00",
+      "deal_id": "deal_047",
+      "stakeholder_id": "p_027",
+      "action_type": "交付回款",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "task_done",
+          "deal_id": "deal_047",
+          "task": "rec_0047"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_027",
+          "deal_id": "deal_047",
+          "value": "市场活动：唐局长",
+          "due": "2026-11-23"
+        }
+      ],
+      "note": "交付回款：鹤壁市教育局 唐局长；下一步 市场活动：唐局长 2026-11-23"
+    },
+    {
+      "id": "rec_0102",
+      "occurred_at": "2026-11-18T13:00:00+08:00",
+      "recorded_at": "2026-11-18T14:00:00+08:00",
+      "deal_id": "deal_046",
+      "stakeholder_id": "p_025",
+      "action_type": "市场活动",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "task_done",
+          "deal_id": "deal_046",
+          "task": "rec_0063"
+        }
+      ],
+      "note": "市场活动：鹤壁市教育局 高科长"
+    },
+    {
+      "id": "rec_0105",
+      "occurred_at": "2026-11-18T10:00:00+08:00",
+      "recorded_at": "2026-11-18T14:00:00+08:00",
+      "deal_id": "deal_049",
+      "stakeholder_id": "p_033",
+      "action_type": "需求挖掘",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_049",
+          "key": "P2",
+          "value": "full"
+        },
+        {
+          "kind": "person_field",
+          "stakeholder_id": "p_033",
+          "key": "F",
+          "value": "女儿今年高考"
+        },
+        {
+          "kind": "task_done",
+          "deal_id": "deal_049",
+          "task": "rec_0048"
+        }
+      ],
+      "note": "需求挖掘：河南焦作理工学院 何主任；合作伙伴支持 清楚了；女儿今年高考"
+    },
+    {
+      "id": "rec_0101",
+      "occurred_at": "2026-11-18T13:00:00+08:00",
+      "recorded_at": "2026-11-18T15:00:00+08:00",
+      "deal_id": "deal_041",
+      "stakeholder_id": "p_013",
+      "action_type": "关系加强",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_041",
+          "key": "P4",
+          "value": "half"
+        },
+        {
+          "kind": "task_done",
+          "deal_id": "deal_041",
+          "task": "rec_0061"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_013",
+          "deal_id": "deal_041",
+          "value": "项目推进：郭主任",
+          "due": "2026-11-21"
+        }
+      ],
+      "note": "关系加强：开封市大数据局 郭主任；关键人密谋 知道一半；下一步 项目推进：郭主任 2026-11-21"
+    },
+    {
+      "id": "rec_0106",
+      "occurred_at": "2026-11-18T16:00:00+08:00",
+      "recorded_at": "2026-11-18T16:00:00+08:00",
+      "deal_id": "deal_049",
+      "stakeholder_id": "p_030",
+      "intent": "Correct",
+      "facts": [
+        {
+          "kind": "alias",
+          "stakeholder_id": "p_030",
+          "value": "老周"
+        }
+      ],
+      "note": "更正：不是何主任，是周处长",
+      "corrects": "rec_0105"
+    },
+    {
+      "id": "rec_0104",
+      "occurred_at": "2026-11-18T16:00:00+08:00",
+      "recorded_at": "2026-11-19T08:30:00+08:00",
+      "deal_id": "deal_048",
+      "stakeholder_id": "p_030",
+      "action_type": "投标签约",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_048",
+          "key": "1K",
+          "value": "full"
+        },
+        {
+          "kind": "task_done",
+          "deal_id": "deal_048",
+          "task": "rec_0076"
+        }
+      ],
+      "note": "投标签约：河南焦作理工学院 周处长；最高决策人支持 清楚了"
+    },
+    {
+      "id": "rec_0108",
+      "occurred_at": "2026-11-19T09:30:00+08:00",
+      "recorded_at": "2026-11-19T11:00:00+08:00",
+      "deal_id": "deal_052",
+      "stakeholder_id": "p_040",
+      "intent": "UpsertStakeholder",
+      "facts": [
+        {
+          "kind": "person_added",
+          "stakeholder_id": "p_040"
+        },
+        {
+          "kind": "role",
+          "stakeholder_id": "p_040",
+          "deal_id": "deal_052",
+          "value": "A"
+        }
+      ],
+      "note": "新增关键人：财务科何科长 何超"
+    },
+    {
+      "id": "rec_0112",
+      "occurred_at": "2026-11-19T09:00:00+08:00",
+      "recorded_at": "2026-11-19T11:00:00+08:00",
+      "deal_id": "deal_050",
+      "stakeholder_id": "p_035",
+      "action_type": "市场活动",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_035",
+          "deal_id": "deal_050",
+          "value": "交付回款：郭主任",
+          "due": "2026-11-21"
+        }
+      ],
+      "note": "市场活动：安阳市人民医院 郭主任；下一步 交付回款：郭主任 2026-11-21"
+    },
+    {
+      "id": "rec_0110",
+      "occurred_at": "2026-11-19T09:00:00+08:00",
+      "recorded_at": "2026-11-19T12:00:00+08:00",
+      "deal_id": "deal_043",
+      "stakeholder_id": "p_018",
+      "action_type": "关系加强",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_043",
+          "key": "P1",
+          "value": "full"
+        },
+        {
+          "kind": "task_done",
+          "deal_id": "deal_043",
+          "task": "rec_0062"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_018",
+          "deal_id": "deal_043",
+          "value": "投标签约：周局长",
+          "due": "2026-11-25"
+        }
+      ],
+      "note": "关系加强：平顶山市教育局 周局长；多数人支持 清楚了；下一步 投标签约：周局长 2026-11-25"
+    },
+    {
+      "id": "rec_0111",
+      "occurred_at": "2026-11-19T12:00:00+08:00",
+      "recorded_at": "2026-11-19T14:00:00+08:00",
+      "deal_id": "deal_047",
+      "stakeholder_id": "p_028",
+      "action_type": "关系加强",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_047",
+          "key": "P3",
+          "value": "half"
+        },
+        {
+          "kind": "stage",
+          "deal_id": "deal_047",
+          "value": "in_progress"
+        },
+        {
+          "kind": "task_done",
+          "deal_id": "deal_047",
+          "task": "rec_0081"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_028",
+          "deal_id": "deal_047",
+          "value": "商机建立：郭科长",
+          "due": "2026-11-28"
+        }
+      ],
+      "note": "关系加强：鹤壁市教育局 郭科长；拍板人密谋 知道一半；下一步 商机建立：郭科长 2026-11-28"
+    },
+    {
+      "id": "rec_0109",
+      "occurred_at": "2026-11-19T12:00:00+08:00",
+      "recorded_at": "2026-11-20T08:30:00+08:00",
+      "deal_id": "deal_042",
+      "stakeholder_id": "p_015",
+      "action_type": "情报收集",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_042",
+          "key": "C7",
+          "value": "full"
+        },
+        {
+          "kind": "task_done",
+          "deal_id": "deal_042",
+          "task": "rec_0097"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_015",
+          "deal_id": "deal_042",
+          "value": "市场活动：曹局长",
+          "due": "2026-11-26"
+        }
+      ],
+      "note": "情报收集：开封市大数据中心 曹局长；独特客户价值 清楚了；下一步 市场活动：曹局长 2026-11-26"
+    },
+    {
+      "id": "rec_0113",
+      "occurred_at": "2026-11-20T11:00:00+08:00",
+      "recorded_at": "2026-11-20T14:00:00+08:00",
+      "deal_id": "deal_043",
+      "stakeholder_id": "p_019",
+      "action_type": "投标签约",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_043",
+          "key": "C6",
+          "value": "half"
+        },
+        {
+          "kind": "person_field",
+          "stakeholder_id": "p_019",
+          "key": "R",
+          "value": "喜欢喝茶"
+        },
+        {
+          "kind": "task_rescheduled",
+          "deal_id": "deal_043",
+          "due": "2026-11-28",
+          "task": "rec_0098"
+        }
+      ],
+      "note": "投标签约：平顶山市教育局 宋主任；竞争方三问 知道一半；喜欢喝茶；改期到2026-11-28"
+    },
+    {
+      "id": "rec_0114",
+      "occurred_at": "2026-11-20T16:00:00+08:00",
+      "recorded_at": "2026-11-20T16:00:00+08:00",
+      "deal_id": "deal_043",
+      "stakeholder_id": "p_018",
+      "intent": "Correct",
+      "facts": [
+        {
+          "kind": "alias",
+          "stakeholder_id": "p_018",
+          "value": "老周"
+        }
+      ],
+      "note": "更正：不是宋主任，是周局长",
+      "corrects": "rec_0113"
+    },
+    {
+      "id": "rec_0115",
+      "occurred_at": "2026-11-20T15:00:00+08:00",
+      "recorded_at": "2026-11-20T18:00:00+08:00",
+      "deal_id": "deal_046",
+      "stakeholder_id": "p_029",
+      "action_type": "项目推进",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_046",
+          "key": "P2",
+          "value": "half"
+        }
+      ],
+      "note": "项目推进：鹤壁市教育局 王副局长；合作伙伴支持 知道一半"
+    },
+    {
+      "id": "rec_0117",
+      "occurred_at": "2026-11-20T16:00:00+08:00",
+      "recorded_at": "2026-11-20T19:00:00+08:00",
+      "deal_id": "deal_051",
+      "stakeholder_id": "p_035",
+      "action_type": "情报收集",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_051",
+          "key": "P1",
+          "value": "half"
+        },
+        {
+          "kind": "stage",
+          "deal_id": "deal_051",
+          "value": "opportunity"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_035",
+          "deal_id": "deal_051",
+          "value": "需求挖掘：郭主任",
+          "due": "2026-11-25"
+        }
+      ],
+      "note": "情报收集：安阳市人民医院 郭主任；多数人支持 知道一半；下一步 需求挖掘：郭主任 2026-11-25"
+    },
+    {
+      "id": "rec_0116",
+      "occurred_at": "2026-11-20T14:00:00+08:00",
+      "recorded_at": "2026-11-21T08:30:00+08:00",
+      "deal_id": "deal_050",
+      "stakeholder_id": "p_037",
+      "action_type": "交付回款",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "task_done",
+          "deal_id": "deal_050",
+          "task": "rec_0041"
+        }
+      ],
+      "note": "交付回款：安阳市人民医院 高科长"
+    },
+    {
+      "id": "rec_0119",
+      "occurred_at": "2026-11-23T10:00:00+08:00",
+      "recorded_at": "2026-11-23T11:00:00+08:00",
+      "deal_id": "deal_047",
+      "stakeholder_id": "p_027",
+      "action_type": "情报收集",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_047",
+          "key": "C4",
+          "value": "half"
+        },
+        {
+          "kind": "task_rescheduled",
+          "deal_id": "deal_047",
+          "due": "2026-12-02",
+          "task": "rec_0103"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_027",
+          "deal_id": "deal_047",
+          "value": "需求挖掘：唐局长",
+          "due": "2026-11-30"
+        }
+      ],
+      "note": "情报收集：鹤壁市教育局 唐局长；采购周期 知道一半；改期到2026-12-02；下一步 需求挖掘：唐局长 2026-11-30"
+    },
+    {
+      "id": "rec_0121",
+      "occurred_at": "2026-11-23T15:00:00+08:00",
+      "recorded_at": "2026-11-23T16:00:00+08:00",
+      "deal_id": "deal_050",
+      "stakeholder_id": "p_035",
+      "action_type": "市场活动",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_050",
+          "key": "P1",
+          "value": "full"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_035",
+          "deal_id": "deal_050",
+          "value": "交付回款：郭主任",
+          "due": "2026-11-28"
+        }
+      ],
+      "note": "市场活动：安阳市人民医院 郭主任；多数人支持 清楚了；下一步 交付回款：郭主任 2026-11-28"
+    },
+    {
+      "id": "rec_0120",
+      "occurred_at": "2026-11-23T13:00:00+08:00",
+      "recorded_at": "2026-11-23T17:00:00+08:00",
+      "deal_id": "deal_049",
+      "stakeholder_id": "p_033",
+      "action_type": "关系加强",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_049",
+          "key": "1K",
+          "value": "full"
+        },
+        {
+          "kind": "task_rescheduled",
+          "deal_id": "deal_049",
+          "due": "2026-12-02",
+          "task": "rec_0059"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_033",
+          "deal_id": "deal_049",
+          "value": "市场活动：何主任",
+          "due": "2026-12-01"
+        }
+      ],
+      "note": "关系加强：河南焦作理工学院 何主任；最高决策人支持 清楚了；改期到2026-12-02；下一步 市场活动：何主任 2026-12-01"
+    },
+    {
+      "id": "rec_0118",
+      "occurred_at": "2026-11-23T15:00:00+08:00",
+      "recorded_at": "2026-11-24T08:30:00+08:00",
+      "deal_id": "deal_042",
+      "stakeholder_id": "p_015",
+      "action_type": "需求挖掘",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_042",
+          "key": "P1",
+          "value": "half"
+        },
+        {
+          "kind": "person_field",
+          "stakeholder_id": "p_015",
+          "key": "F",
+          "value": "家在洛阳，周末回去"
+        },
+        {
+          "kind": "task_done",
+          "deal_id": "deal_042",
+          "task": "rec_0109"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_015",
+          "deal_id": "deal_042",
+          "value": "情报收集：曹局长",
+          "due": "2026-11-28"
+        }
+      ],
+      "note": "需求挖掘：开封市大数据中心 曹局长；多数人支持 知道一半；家在洛阳，周末回去；下一步 情报收集：曹局长 2026-11-28"
+    },
+    {
+      "id": "rec_0125",
+      "occurred_at": "2026-11-24T13:00:00+08:00",
+      "recorded_at": "2026-11-24T16:00:00+08:00",
+      "deal_id": "deal_050",
+      "stakeholder_id": "p_037",
+      "action_type": "交付回款",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_050",
+          "key": "C6",
+          "value": "full"
+        },
+        {
+          "kind": "person_field",
+          "stakeholder_id": "p_037",
+          "key": "R",
+          "value": "喜欢喝茶"
+        },
+        {
+          "kind": "task_done",
+          "deal_id": "deal_050",
+          "task": "rec_0060"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_037",
+          "deal_id": "deal_050",
+          "value": "需求挖掘：高科长",
+          "due": "2026-11-30"
+        }
+      ],
+      "note": "交付回款：安阳市人民医院 高科长；竞争方三问 清楚了；喜欢喝茶；下一步 需求挖掘：高科长 2026-11-30"
+    },
+    {
+      "id": "rec_0126",
+      "occurred_at": "2026-11-24T18:00:00+08:00",
+      "recorded_at": "2026-11-24T18:00:00+08:00",
+      "deal_id": "deal_050",
+      "stakeholder_id": "p_035",
+      "intent": "Correct",
+      "facts": [
+        {
+          "kind": "alias",
+          "stakeholder_id": "p_035",
+          "value": "老郭"
+        }
+      ],
+      "note": "更正：不是高科长，是郭主任",
+      "corrects": "rec_0125"
+    },
+    {
+      "id": "rec_0123",
+      "occurred_at": "2026-11-24T15:00:00+08:00",
+      "recorded_at": "2026-11-24T19:00:00+08:00",
+      "deal_id": "deal_043",
+      "stakeholder_id": "p_019",
+      "action_type": "关系加强",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_043",
+          "key": "C1",
+          "value": "half"
+        },
+        {
+          "kind": "stage",
+          "deal_id": "deal_043",
+          "value": "opportunity"
+        },
+        {
+          "kind": "task_done",
+          "deal_id": "deal_043",
+          "task": "rec_0098"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_019",
+          "deal_id": "deal_043",
+          "value": "关系加强：宋主任",
+          "due": "2026-11-27"
+        }
+      ],
+      "note": "关系加强：平顶山市教育局 宋主任；客户组织结构图 知道一半；下一步 关系加强：宋主任 2026-11-27"
+    },
+    {
+      "id": "rec_0124",
+      "occurred_at": "2026-11-24T16:00:00+08:00",
+      "recorded_at": "2026-11-24T20:00:00+08:00",
+      "deal_id": "deal_044",
+      "stakeholder_id": "p_017",
+      "action_type": "关系加强",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "task_done",
+          "deal_id": "deal_044",
+          "task": "rec_0054"
+        }
+      ],
+      "note": "关系加强：平顶山市教育局 朱局长"
+    },
+    {
+      "id": "rec_0122",
+      "occurred_at": "2026-11-24T12:00:00+08:00",
+      "recorded_at": "2026-11-25T08:30:00+08:00",
+      "deal_id": "deal_042",
+      "stakeholder_id": "p_016",
+      "action_type": "项目推进",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_042",
+          "key": "P1",
+          "value": "full"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_016",
+          "deal_id": "deal_042",
+          "value": "交付回款：曹副局长",
+          "due": "2026-12-02"
+        }
+      ],
+      "note": "项目推进：开封市大数据中心 曹副局长；多数人支持 清楚了；下一步 交付回款：曹副局长 2026-12-02"
+    },
+    {
+      "id": "rec_0128",
+      "occurred_at": "2026-11-25T11:00:00+08:00",
+      "recorded_at": "2026-11-25T12:00:00+08:00",
+      "deal_id": "deal_042",
+      "stakeholder_id": "p_015",
+      "action_type": "需求挖掘",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "person_field",
+          "stakeholder_id": "p_015",
+          "key": "O",
+          "value": "以前做过技术"
+        },
+        {
+          "kind": "task_done",
+          "deal_id": "deal_042",
+          "task": "rec_0118"
+        }
+      ],
+      "note": "需求挖掘：开封市大数据中心 曹局长；以前做过技术"
+    },
+    {
+      "id": "rec_0129",
+      "occurred_at": "2026-11-25T11:00:00+08:00",
+      "recorded_at": "2026-11-25T13:00:00+08:00",
+      "deal_id": "deal_043",
+      "stakeholder_id": "p_019",
+      "action_type": "投标签约",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_043",
+          "key": "C7",
+          "value": "full"
+        },
+        {
+          "kind": "task_done",
+          "deal_id": "deal_043",
+          "task": "rec_0110"
+        }
+      ],
+      "note": "投标签约：平顶山市教育局 宋主任；独特客户价值 清楚了"
+    },
+    {
+      "id": "rec_0130",
+      "occurred_at": "2026-11-25T14:00:00+08:00",
+      "recorded_at": "2026-11-25T15:00:00+08:00",
+      "deal_id": "deal_045",
+      "stakeholder_id": "p_022",
+      "action_type": "情报收集",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_045",
+          "key": "C3",
+          "value": "half"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_022",
+          "deal_id": "deal_045",
+          "value": "投标签约：罗科长",
+          "due": "2026-12-04"
+        }
+      ],
+      "note": "情报收集：濮阳市政务服务中心 罗科长；立项六要素 知道一半；下一步 投标签约：罗科长 2026-12-04"
+    },
+    {
+      "id": "rec_0127",
+      "occurred_at": "2026-11-25T14:00:00+08:00",
+      "recorded_at": "2026-11-25T16:00:00+08:00",
+      "deal_id": "deal_041",
+      "stakeholder_id": "p_009",
+      "action_type": "投标签约",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_009",
+          "deal_id": "deal_041",
+          "value": "投标签约：赵主任",
+          "due": "2026-11-29"
+        }
+      ],
+      "note": "投标签约：开封市大数据局 赵主任；下一步 投标签约：赵主任 2026-11-29"
+    },
+    {
+      "id": "rec_0131",
+      "occurred_at": "2026-11-25T14:00:00+08:00",
+      "recorded_at": "2026-11-25T17:00:00+08:00",
+      "deal_id": "deal_050",
+      "stakeholder_id": "p_036",
+      "action_type": "市场活动",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "task_done",
+          "deal_id": "deal_050",
+          "task": "rec_0070"
+        }
+      ],
+      "note": "市场活动：安阳市人民医院 郑主任"
+    },
+    {
+      "id": "rec_0132",
+      "occurred_at": "2026-11-25T15:00:00+08:00",
+      "recorded_at": "2026-11-25T17:00:00+08:00",
+      "deal_id": "deal_052",
+      "stakeholder_id": "p_039",
+      "action_type": "项目推进",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_052",
+          "key": "C2",
+          "value": "half"
+        },
+        {
+          "kind": "task_rescheduled",
+          "deal_id": "deal_052",
+          "due": "2026-12-03",
+          "task": "rec_0053"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_039",
+          "deal_id": "deal_052",
+          "value": "关系加强：何处长",
+          "due": "2026-11-30"
+        }
+      ],
+      "note": "项目推进：三门峡市卫健委 何处长；拍板人的燃眉之急 知道一半；改期到2026-12-03；下一步 关系加强：何处长 2026-11-30"
+    },
+    {
+      "id": "rec_0135",
+      "occurred_at": "2026-11-26T11:00:00+08:00",
+      "recorded_at": "2026-11-26T15:00:00+08:00",
+      "deal_id": "deal_049",
+      "stakeholder_id": "p_033",
+      "action_type": "投标签约",
+      "intent": "LogAction",
+      "note": "投标签约：河南焦作理工学院 何主任"
+    },
+    {
+      "id": "rec_0137",
+      "occurred_at": "2026-11-26T13:00:00+08:00",
+      "recorded_at": "2026-11-26T17:00:00+08:00",
+      "deal_id": "deal_051",
+      "stakeholder_id": "p_035",
+      "action_type": "交付回款",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_051",
+          "key": "P2",
+          "value": "half"
+        },
+        {
+          "kind": "task_done",
+          "deal_id": "deal_051",
+          "task": "rec_0035"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_035",
+          "deal_id": "deal_051",
+          "value": "交付回款：郭主任",
+          "due": "2026-12-03"
+        }
+      ],
+      "note": "交付回款：安阳市人民医院 郭主任；合作伙伴支持 知道一半；下一步 交付回款：郭主任 2026-12-03"
+    },
+    {
+      "id": "rec_0134",
+      "occurred_at": "2026-11-26T15:00:00+08:00",
+      "recorded_at": "2026-11-26T19:00:00+08:00",
+      "deal_id": "deal_043",
+      "stakeholder_id": "p_019",
+      "action_type": "交付回款",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_043",
+          "key": "C3",
+          "value": "half"
+        },
+        {
+          "kind": "person_field",
+          "stakeholder_id": "p_019",
+          "key": "O",
+          "value": "明年可能提拔"
+        },
+        {
+          "kind": "task_done",
+          "deal_id": "deal_043",
+          "task": "rec_0123"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_019",
+          "deal_id": "deal_043",
+          "value": "交付回款：宋主任",
+          "due": "2026-12-04"
+        }
+      ],
+      "note": "交付回款：平顶山市教育局 宋主任；立项六要素 知道一半；明年可能提拔；下一步 交付回款：宋主任 2026-12-04"
+    },
+    {
+      "id": "rec_0133",
+      "occurred_at": "2026-11-26T13:00:00+08:00",
+      "recorded_at": "2026-11-27T08:30:00+08:00",
+      "deal_id": "deal_042",
+      "stakeholder_id": "p_016",
+      "action_type": "情报收集",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "task_done",
+          "deal_id": "deal_042",
+          "task": "rec_0122"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_016",
+          "deal_id": "deal_042",
+          "value": "关系加强：曹副局长",
+          "due": "2026-12-01"
+        }
+      ],
+      "note": "情报收集：开封市大数据中心 曹副局长；下一步 关系加强：曹副局长 2026-12-01"
+    },
+    {
+      "id": "rec_0136",
+      "occurred_at": "2026-11-26T10:00:00+08:00",
+      "recorded_at": "2026-11-27T08:30:00+08:00",
+      "deal_id": "deal_050",
+      "stakeholder_id": "p_035",
+      "action_type": "关系加强",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_050",
+          "key": "C5",
+          "value": "full"
+        },
+        {
+          "kind": "task_rescheduled",
+          "deal_id": "deal_050",
+          "due": "2026-12-01",
+          "task": "rec_0095"
+        }
+      ],
+      "note": "关系加强：安阳市人民医院 郭主任；合作方三问 清楚了；改期到2026-12-01"
+    },
+    {
+      "id": "rec_0139",
+      "occurred_at": "2026-11-27T13:00:00+08:00",
+      "recorded_at": "2026-11-27T14:00:00+08:00",
+      "deal_id": "deal_051",
+      "stakeholder_id": "p_036",
+      "action_type": "交付回款",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_051",
+          "key": "P4",
+          "value": "half"
+        },
+        {
+          "kind": "task_rescheduled",
+          "deal_id": "deal_051",
+          "due": "2026-12-02",
+          "task": "rec_0096"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_036",
+          "deal_id": "deal_051",
+          "value": "投标签约：郑主任",
+          "due": "2026-12-06"
+        }
+      ],
+      "note": "交付回款：安阳市人民医院 郑主任；关键人密谋 知道一半；改期到2026-12-02；下一步 投标签约：郑主任 2026-12-06"
+    },
+    {
+      "id": "rec_0138",
+      "occurred_at": "2026-11-27T13:00:00+08:00",
+      "recorded_at": "2026-11-27T17:00:00+08:00",
+      "deal_id": "deal_045",
+      "stakeholder_id": "p_022",
+      "action_type": "投标签约",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "task_done",
+          "deal_id": "deal_045",
+          "task": "rec_0130"
+        }
+      ],
+      "note": "投标签约：濮阳市政务服务中心 罗科长"
+    },
+    {
+      "id": "rec_0140",
+      "occurred_at": "2026-11-30T15:00:00+08:00",
+      "recorded_at": "2026-11-30T19:00:00+08:00",
+      "deal_id": "deal_042",
+      "stakeholder_id": "p_014",
+      "action_type": "关系加强",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_042",
+          "key": "P4",
+          "value": "half"
+        },
+        {
+          "kind": "task_done",
+          "deal_id": "deal_042",
+          "task": "rec_0133"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_014",
+          "deal_id": "deal_042",
+          "value": "项目推进：许主任",
+          "due": "2026-12-06"
+        }
+      ],
+      "note": "关系加强：开封市大数据中心 许主任；关键人密谋 知道一半；下一步 项目推进：许主任 2026-12-06"
+    },
+    {
+      "id": "rec_0141",
+      "occurred_at": "2026-11-30T11:00:00+08:00",
+      "recorded_at": "2026-12-01T08:30:00+08:00",
+      "deal_id": "deal_046",
+      "stakeholder_id": "p_029",
+      "action_type": "商机建立",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_046",
+          "key": "P2",
+          "value": "full"
+        }
+      ],
+      "note": "商机建立：鹤壁市教育局 王副局长；合作伙伴支持 清楚了"
+    },
+    {
+      "id": "rec_0142",
+      "occurred_at": "2026-12-01T16:00:00+08:00",
+      "recorded_at": "2026-12-01T20:00:00+08:00",
+      "deal_id": "deal_052",
+      "stakeholder_id": "p_040",
+      "action_type": "关系加强",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_052",
+          "key": "C7",
+          "value": "full"
+        },
+        {
+          "kind": "task_rescheduled",
+          "deal_id": "deal_052",
+          "due": "2026-12-04",
+          "task": "rec_0053"
+        }
+      ],
+      "note": "关系加强：三门峡市卫健委 何科长；独特客户价值 清楚了；改期到2026-12-04"
+    },
+    {
+      "id": "rec_0143",
+      "occurred_at": "2026-12-02T09:00:00+08:00",
+      "recorded_at": "2026-12-02T12:00:00+08:00",
+      "deal_id": "deal_041",
+      "stakeholder_id": "p_009",
+      "action_type": "市场活动",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_041",
+          "key": "C5",
+          "value": "half"
+        },
+        {
+          "kind": "person_field",
+          "stakeholder_id": "p_009",
+          "key": "R",
+          "value": "周末钓鱼"
+        },
+        {
+          "kind": "task_done",
+          "deal_id": "deal_041",
+          "task": "rec_0101"
+        }
+      ],
+      "note": "市场活动：开封市大数据局 赵主任；合作方三问 知道一半；周末钓鱼"
+    },
+    {
+      "id": "rec_0148",
+      "occurred_at": "2026-12-02T11:00:00+08:00",
+      "recorded_at": "2026-12-02T13:00:00+08:00",
+      "deal_id": "deal_052",
+      "stakeholder_id": "p_038",
+      "action_type": "项目推进",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "task_done",
+          "deal_id": "deal_052",
+          "task": "rec_0053"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_038",
+          "deal_id": "deal_052",
+          "value": "项目推进：赵科长",
+          "due": "2026-12-05"
+        }
+      ],
+      "note": "项目推进：三门峡市卫健委 赵科长；下一步 项目推进：赵科长 2026-12-05"
+    },
+    {
+      "id": "rec_0146",
+      "occurred_at": "2026-12-02T10:00:00+08:00",
+      "recorded_at": "2026-12-02T14:00:00+08:00",
+      "deal_id": "deal_046",
+      "stakeholder_id": "p_025",
+      "action_type": "市场活动",
+      "intent": "LogAction",
+      "note": "市场活动：鹤壁市教育局 高科长"
+    },
+    {
+      "id": "rec_0145",
+      "occurred_at": "2026-12-02T12:00:00+08:00",
+      "recorded_at": "2026-12-02T15:00:00+08:00",
+      "deal_id": "deal_044",
+      "stakeholder_id": "p_017",
+      "action_type": "项目推进",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_044",
+          "key": "C1",
+          "value": "full"
+        }
+      ],
+      "note": "项目推进：平顶山市教育局 朱局长；客户组织结构图 清楚了"
+    },
+    {
+      "id": "rec_0144",
+      "occurred_at": "2026-12-02T14:00:00+08:00",
+      "recorded_at": "2026-12-02T16:00:00+08:00",
+      "deal_id": "deal_042",
+      "stakeholder_id": "p_016",
+      "action_type": "项目推进",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "stage",
+          "deal_id": "deal_042",
+          "value": "opportunity"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_016",
+          "deal_id": "deal_042",
+          "value": "投标签约：曹副局长",
+          "due": "2026-12-05"
+        }
+      ],
+      "note": "项目推进：开封市大数据中心 曹副局长；下一步 投标签约：曹副局长 2026-12-05"
+    },
+    {
+      "id": "rec_0147",
+      "occurred_at": "2026-12-02T16:00:00+08:00",
+      "recorded_at": "2026-12-02T20:00:00+08:00",
+      "deal_id": "deal_047",
+      "stakeholder_id": "p_028",
+      "action_type": "项目推进",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "person_field",
+          "stakeholder_id": "p_028",
+          "key": "R",
+          "value": "喜欢打羽毛球"
+        }
+      ],
+      "note": "项目推进：鹤壁市教育局 郭科长；喜欢打羽毛球"
+    },
+    {
+      "id": "rec_0150",
+      "occurred_at": "2026-12-03T09:00:00+08:00",
+      "recorded_at": "2026-12-03T13:00:00+08:00",
+      "deal_id": "deal_045",
+      "stakeholder_id": "p_022",
+      "action_type": "投标签约",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_022",
+          "deal_id": "deal_045",
+          "value": "交付回款：罗科长",
+          "due": "2026-12-11"
+        }
+      ],
+      "note": "投标签约：濮阳市政务服务中心 罗科长；下一步 交付回款：罗科长 2026-12-11"
+    },
+    {
+      "id": "rec_0149",
+      "occurred_at": "2026-12-03T15:00:00+08:00",
+      "recorded_at": "2026-12-03T17:00:00+08:00",
+      "deal_id": "deal_043",
+      "stakeholder_id": "p_019",
+      "action_type": "投标签约",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_043",
+          "key": "C7",
+          "value": "full"
+        },
+        {
+          "kind": "task_done",
+          "deal_id": "deal_043",
+          "task": "rec_0134"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_019",
+          "deal_id": "deal_043",
+          "value": "市场活动：宋主任",
+          "due": "2026-12-11"
+        }
+      ],
+      "note": "投标签约：平顶山市教育局 宋主任；独特客户价值 清楚了；下一步 市场活动：宋主任 2026-12-11"
+    },
+    {
+      "id": "rec_0151",
+      "occurred_at": "2026-12-03T10:00:00+08:00",
+      "recorded_at": "2026-12-04T08:30:00+08:00",
+      "deal_id": "deal_046",
+      "stakeholder_id": "p_025",
+      "action_type": "市场活动",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_046",
+          "key": "P4",
+          "value": "full"
+        },
+        {
+          "kind": "person_field",
+          "stakeholder_id": "p_025",
+          "key": "R",
+          "value": "喜欢打羽毛球"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_025",
+          "deal_id": "deal_046",
+          "value": "项目推进：高科长",
+          "due": "2026-12-08"
+        }
+      ],
+      "note": "市场活动：鹤壁市教育局 高科长；关键人密谋 清楚了；喜欢打羽毛球；下一步 项目推进：高科长 2026-12-08"
+    },
+    {
+      "id": "rec_0152",
+      "occurred_at": "2026-12-03T11:00:00+08:00",
+      "recorded_at": "2026-12-04T08:30:00+08:00",
+      "deal_id": "deal_047",
+      "stakeholder_id": "p_028",
+      "action_type": "投标签约",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_028",
+          "deal_id": "deal_047",
+          "value": "需求挖掘：郭科长",
+          "due": "2026-12-06"
+        }
+      ],
+      "note": "投标签约：鹤壁市教育局 郭科长；下一步 需求挖掘：郭科长 2026-12-06"
+    },
+    {
+      "id": "rec_0153",
+      "occurred_at": "2026-12-04T10:00:00+08:00",
+      "recorded_at": "2026-12-04T12:00:00+08:00",
+      "deal_id": "deal_043",
+      "stakeholder_id": "p_018",
+      "action_type": "交付回款",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "task_done",
+          "deal_id": "deal_043",
+          "task": "rec_0149"
+        }
+      ],
+      "note": "交付回款：平顶山市教育局 周局长"
+    },
+    {
+      "id": "rec_0154",
+      "occurred_at": "2026-12-04T11:00:00+08:00",
+      "recorded_at": "2026-12-04T14:00:00+08:00",
+      "deal_id": "deal_050",
+      "stakeholder_id": "p_037",
+      "action_type": "商机建立",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_050",
+          "key": "C6",
+          "value": "full"
+        },
+        {
+          "kind": "person_field",
+          "stakeholder_id": "p_037",
+          "key": "M",
+          "value": "想做出亮点工程"
+        },
+        {
+          "kind": "stage",
+          "deal_id": "deal_050",
+          "value": "in_progress"
+        },
+        {
+          "kind": "task_rescheduled",
+          "deal_id": "deal_050",
+          "due": "2026-12-13",
+          "task": "rec_0095"
+        }
+      ],
+      "note": "商机建立：安阳市人民医院 高科长；竞争方三问 清楚了；想做出亮点工程；改期到2026-12-13"
+    },
+    {
+      "id": "rec_0155",
+      "occurred_at": "2026-12-04T16:00:00+08:00",
+      "recorded_at": "2026-12-05T08:30:00+08:00",
+      "deal_id": "deal_051",
+      "stakeholder_id": "p_036",
+      "action_type": "项目推进",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "task_rescheduled",
+          "deal_id": "deal_051",
+          "due": "2026-12-07",
+          "task": "rec_0096"
+        }
+      ],
+      "note": "项目推进：安阳市人民医院 郑主任；改期到2026-12-07"
+    }
+  ],
+  "collisions": [
+    {
+      "kind": "similar_account",
+      "name": "开封市大数据局 / 开封市大数据中心",
+      "ids": [
+        "acc_001",
+        "acc_002"
+      ],
+      "detail": "account names reps confuse"
+    },
+    {
+      "kind": "same_call_name",
+      "name": "何处长",
+      "ids": [
+        "p_032",
+        "p_039"
+      ],
+      "detail": "何建华（河南焦作理工学院）、何霞（三门峡市卫健委）"
+    },
+    {
+      "kind": "same_call_name",
+      "name": "曹副局长",
+      "ids": [
+        "p_010",
+        "p_016"
+      ],
+      "detail": "曹晓东（开封市大数据局）、曹静（开封市大数据中心）"
+    },
+    {
+      "kind": "same_call_name",
+      "name": "许主任",
+      "ids": [
+        "p_014",
+        "p_034"
+      ],
+      "detail": "许军（开封市大数据中心）、许国庆（安阳市人民医院）"
+    },
+    {
+      "kind": "same_call_name",
+      "name": "郭主任",
+      "ids": [
+        "p_013",
+        "p_031",
+        "p_035"
+      ],
+      "detail": "郭文博（开封市大数据局）、郭敏（河南焦作理工学院）、郭涛（安阳市人民医院）"
+    },
+    {
+      "kind": "same_call_name",
+      "name": "高科长",
+      "ids": [
+        "p_025",
+        "p_037"
+      ],
+      "detail": "高海涛（鹤壁市教育局）、高艳（安阳市人民医院）"
+    }
+  ]
+}

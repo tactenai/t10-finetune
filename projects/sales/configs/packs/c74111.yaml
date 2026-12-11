@@ -1,0 +1,116 @@
+# C74111: the pilot company's methodology (PRD Part 4). The scoring engine and the extractor
+# read the same rubric text. Intents and risk tiers are not pack settings.
+# A/U/R role labels and the FORM field names are our reading of the PRD; confirm with the owner.
+pack:
+  id: c74111
+  version: 3
+  name: C74111 七清 + 4P1K
+  vocabulary: { deal: 单子, knowledge: 七清, relationship: 关系, closeout: 交账, insider: 内线, recommender: 排他推荐 }
+  agent_voice: "搭档，不是监工。夸具体动作，不夸结果。"
+  stages:
+    - { id: lead, label: 线索 }
+    - { id: opportunity, label: 商机 }
+    - { id: in_progress, label: 在跟 }
+    - { id: won_unsigned, label: 中标待签, entered_by: event }
+    - { id: delivery, label: 交付, entered_by: event }
+    - { id: parked, label: 暂缓, entered_by: event, exit: true }
+    - { id: lost, label: 丢单, entered_by: event, exit: true }
+  roles:
+    - { id: A, label: 最高决策人 }
+    - { id: D, label: 拍板人 }
+    - { id: U, label: 使用人 }
+    - { id: R, label: 评估人 }
+  person_fields:
+    - { id: F, label: 家庭, sensitive: true }
+    - { id: O, label: 职业 }
+    - { id: R, label: 爱好 }
+    - { id: M, label: 动机 }
+  dimensions:
+    - id: C1
+      label: 客户组织结构图
+      group: knowledge
+      points: 10
+      rubric: { half: 认出至少两个ADUR角色，但拍板人未确认或其FORM为空, full: 关键ADUR角色都对上了，且拍板人的FORM至少填了3格 }
+    - id: C2
+      label: 拍板人的燃眉之急
+      group: knowledge
+      points: 5
+      rubric: { half: 知道部门的痛点，但没对上拍板人个人的压力, full: 确认了压在拍板人身上的具体急事 }
+    - id: C3
+      label: 立项六要素
+      group: knowledge
+      points: 5
+      rubric: { half: 知道3到4个要素（项目名、背景、大致时间）, full: 背景、名称、时间、预算、采购方式、负责人六项都核实了 }
+    - id: C4
+      label: 采购周期
+      group: knowledge
+      points: 5
+      rubric: { half: 知道大概哪个季度, full: 预算批复、挂网、评标、签约的具体日期都清楚 }
+    - id: C5
+      label: 合作方三问
+      group: knowledge
+      points: 5
+      rubric: { half: 知道本地集成商是谁但没接触, full: 集成商是谁、和拍板人什么关系、我们的利润和分成都清楚 }
+    - id: C6
+      label: 竞争方三问
+      group: knowledge
+      points: 5
+      rubric: { half: 知道哪些厂商在跑, full: 谁在投、他们的内线是谁、他们的参数和价格策略都清楚 }
+    - id: C7
+      label: 独特客户价值
+      group: knowledge
+      points: 5
+      rubric: { half: 讲过通用的产品介绍, full: 验证过一个对上拍板人燃眉之急、对手抄不走的差异点 }
+    - id: P1
+      label: 多数人支持
+      group: relationship
+      points: 5
+      rubric: { half: 部分关键人有正面互动, full: 超过一半的ADUR关键人有正面互动记录 }
+    - id: P2
+      label: 合作伙伴支持
+      group: relationship
+      points: 5
+      rubric: { half: 合作方口头愿意合作, full: 合作方签了排他合作或联合投标协议 }
+    - id: P3
+      label: 拍板人密谋
+      group: relationship
+      points: 20
+      rubric: { half: 和拍板人建立了内线（+）, full: 拍板人成了排他推荐（☆） }
+    - id: P4
+      label: 关键人密谋
+      group: relationship
+      points: 10
+      rubric: { half: 和核心使用人或评估人建立了内线（+）, full: 核心使用人或评估人成了排他推荐（☆） }
+    - id: 1K
+      label: 最高决策人支持
+      group: relationship
+      points: 20
+      rubric: { half: 最高决策人表达过倾向, full: 最高决策人明确支持锁定项目或最终签字 }
+  markers:
+    - id: plus
+      label: 内线
+      needs: 3
+      criteria:
+        - { id: plus-1, label: 共同策划预算 }
+        - { id: plus-2, label: 提供内部情报 }
+        - { id: plus-3, label: 共同制定参数 }
+        - { id: plus-4, label: 透露竞对底牌 }
+        - { id: plus-5, label: 引荐高层关键人 }
+        - { id: plus-6, label: 把控采购节奏 }
+    - id: star
+      label: 排他推荐
+      needs: 2
+      criteria:
+        - { id: star-1, label: 主动指导下一步 }
+        - { id: star-2, label: 锁定排他门槛 }
+        - { id: star-3, label: 向上排他推荐或拍板定调 }
+        - { id: star-4, label: 锁定有利采购方式 }
+        # Pricing guidance waits for the legal gate (PRD §6.10): no training data uses it.
+        - { id: star-5, label: 指导目标报价, exclude_from_training: true }
+        - { id: star-6, label: 确认解决燃眉之急 }
+  evidence_grades:
+    - { id: claimed, label: 自述 }
+    - { id: corroborated, label: 佐证 }
+  action_types: [情报收集, 需求挖掘, 商机建立, 关系加强, 项目推进, 投标签约, 交付回款, 市场活动]
+  products: [数据分类分级平台, 数据安全运营平台, 等保测评服务, 智慧校园数据中台, 医疗数据治理平台, 政务数据共享平台]
+  competitors: [奇安信, 深信服, 启明星辰, 绿盟, 天融信]

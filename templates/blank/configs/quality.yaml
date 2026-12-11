@@ -1,0 +1,12 @@
+# Quality pass settings for this project (see docs/quality.md).
+near_dup_threshold: 0.8
+rules:
+  min_answer_chars: 1
+  refusals: true
+  formatting: true
+  secrets_pii: true
+eval_sets: []
+contamination_threshold: 0.8
+low_score: 3
+audit_rate: 0.1
+coverage: {}

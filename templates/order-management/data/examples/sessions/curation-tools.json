@@ -1,0 +1,60 @@
+{
+ "tools": [
+  {
+   "name": "list_records",
+   "description": "List curation records by state, category or origin.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "state": {
+      "type": "string"
+     },
+     "category": {
+      "type": "string"
+     },
+     "limit": {
+      "type": "integer"
+     }
+    }
+   }
+  },
+  {
+   "name": "get_record",
+   "description": "Get a record's messages, flags and score.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "id"
+    ]
+   }
+  },
+  {
+   "name": "propose_edit",
+   "description": "Propose a new version of a record's messages.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "record_id": {
+      "type": "string"
+     },
+     "messages": {
+      "type": "array"
+     },
+     "explanation": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "record_id",
+     "messages",
+     "explanation"
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,63 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - run: go vet ./...
+      - run: go test ./...           # includes the offline end-to-end pipeline test
+      - run: go build -o bin/ft ./cmd/ft && ./bin/ft registry check   # committed outputs hold no credentials
+
+  # The t10 module's unit gate: the image's test stage, run beside Postgres 17 so the store's
+  # tests run on both backends (what `make image-test` does locally).
+  module:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: tune_test
+        options: >-
+          --health-cmd "pg_isready -U postgres -d tune_test" --health-interval 2s --health-timeout 3s --health-retries 30
+        ports:
+          - 5432:5432
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Build the test stage
+        run: docker build --target test -t t10-tune:test .
+      - name: Run the tests beside Postgres
+        run: docker run --rm --network host -e TEST_DATABASE_URL="postgres://postgres:test@127.0.0.1:5432/tune_test?sslmode=disable" t10-tune:test
+
+  # On main, publish the module's image as ghcr.io/<owner>/t10-tune:sha-<commit>, which a t10
+  # project pins as T10_TUNE=<image>:sha-<commit>@<digest> (docs/t10-module.md).
+  publish:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [test, module]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build and push
+        id: push
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          platforms: linux/amd64,linux/arm64
+          tags: ghcr.io/${{ github.repository_owner }}/t10-tune:sha-${{ github.sha }}
+      - name: The pin for a t10 project
+        run: echo "T10_TUNE=ghcr.io/${{ github.repository_owner }}/t10-tune:sha-${{ github.sha }}@${{ steps.push.outputs.digest }}"

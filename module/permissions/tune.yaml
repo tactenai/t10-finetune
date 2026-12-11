@@ -1,0 +1,30 @@
+{
+  "module": "tune",
+  "prefix": "tune",
+  "service": "t10-tune",
+  "app": {
+    "path": "tune",
+    "label": "Tacten Tune",
+    "label_zh": "模型微调",
+    "description": "Curate training data with experts and agents, fine-tune models and compare them",
+    "description_zh": "与专家和智能体一起整理训练数据，微调模型并对比效果"
+  },
+  "agent": {
+    "server": "tune",
+    "audience": "t10-tune",
+    "actions": ["tune:read", "tune:propose", "tune:act"]
+  },
+  "version": 1,
+  "permissions": [
+    {"key": "tune:read", "description": "See projects, records, datasets, runs and results", "lifecycle": "active"},
+    {"key": "tune:review", "description": "Review records in the projects they are a reviewer of", "lifecycle": "active"},
+    {"key": "tune:operate", "description": "Build datasets and start jobs, including paid ones, in the projects they operate", "lifecycle": "active"},
+    {"key": "tune:admin", "description": "Create and archive projects and choose their reviewers and operators", "lifecycle": "active"}
+  ],
+  "templates": [
+    {"id": "viewer", "name": "Tacten Tune viewer", "description": "Reads projects and results", "permissions": ["tune:read"]},
+    {"id": "reviewer", "name": "Tacten Tune reviewer", "description": "Reviews records", "permissions": ["tune:read", "tune:review"]},
+    {"id": "operator", "name": "Tacten Tune operator", "description": "Reviews, builds datasets and runs jobs", "permissions": ["tune:read", "tune:review", "tune:operate"]},
+    {"id": "admin", "name": "Tacten Tune administrator", "description": "Sets up projects and who works in them", "permissions": ["tune:read", "tune:review", "tune:operate", "tune:admin"]}
+  ]
+}

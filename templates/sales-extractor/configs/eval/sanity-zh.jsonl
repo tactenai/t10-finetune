@@ -1,0 +1,8 @@
+{"id": "zh-1", "messages": [{"role": "user", "content": "12乘以7等于多少？只回答数字。"}, {"role": "assistant", "content": "84"}]}
+{"id": "zh-2", "messages": [{"role": "user", "content": "1000减去357等于多少？只回答数字。"}, {"role": "assistant", "content": "643"}]}
+{"id": "zh-3", "messages": [{"role": "user", "content": "河南省的省会是哪个城市？只回答城市名。"}, {"role": "assistant", "content": "郑州"}]}
+{"id": "zh-4", "messages": [{"role": "user", "content": "一周有几天？只回答数字。"}, {"role": "assistant", "content": "7"}]}
+{"id": "zh-5", "messages": [{"role": "user", "content": "“下周二”在“今天是周三”时是几天后？只回答数字。"}, {"role": "assistant", "content": "6"}]}
+{"id": "zh-6", "messages": [{"role": "user", "content": "把“北京”翻译成英文，只回答单词。"}, {"role": "assistant", "content": "Beijing"}]}
+{"id": "zh-7", "messages": [{"role": "user", "content": "一年有几个月？只回答数字。"}, {"role": "assistant", "content": "12"}]}
+{"id": "zh-8", "messages": [{"role": "user", "content": "水在标准大气压下几摄氏度沸腾？只回答数字。"}, {"role": "assistant", "content": "100"}]}

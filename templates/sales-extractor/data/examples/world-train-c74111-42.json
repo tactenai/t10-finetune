@@ -1,0 +1,849 @@
+{
+  "id": "train-c74111-42",
+  "synthetic": true,
+  "split": "train",
+  "pack": "c74111",
+  "pack_version": 3,
+  "seed": 42,
+  "generator_version": 1,
+  "start": "2026-10-12T00:00:00+08:00",
+  "days": 28,
+  "accounts": [
+    {
+      "id": "acc_001",
+      "name": "河南理工大学",
+      "city": "焦作",
+      "kind": "school"
+    },
+    {
+      "id": "acc_002",
+      "name": "河南农业大学",
+      "city": "焦作",
+      "kind": "school"
+    },
+    {
+      "id": "acc_003",
+      "name": "南阳市人民医院",
+      "city": "南阳",
+      "kind": "hospital"
+    }
+  ],
+  "deals": [
+    {
+      "id": "deal_015",
+      "account_id": "acc_001",
+      "name": "河南理工大学 · 医疗数据治理平台 · 760万",
+      "product": "医疗数据治理平台",
+      "amount_wan": 760,
+      "roles": {
+        "p_004": "D",
+        "p_005": "A",
+        "p_006": "D"
+      }
+    },
+    {
+      "id": "deal_016",
+      "account_id": "acc_001",
+      "name": "河南理工大学 · 智慧校园数据中台 · 640万",
+      "product": "智慧校园数据中台",
+      "amount_wan": 640,
+      "roles": {
+        "p_004": "A",
+        "p_005": "U",
+        "p_006": "U"
+      }
+    },
+    {
+      "id": "deal_017",
+      "account_id": "acc_002",
+      "name": "河南农业大学 · 政务数据共享平台 · 590万",
+      "product": "政务数据共享平台",
+      "amount_wan": 590,
+      "roles": {
+        "p_007": "D",
+        "p_008": "A"
+      }
+    },
+    {
+      "id": "deal_018",
+      "account_id": "acc_003",
+      "name": "南阳市人民医院 · 数据分类分级平台 · 320万",
+      "product": "数据分类分级平台",
+      "amount_wan": 320,
+      "roles": {
+        "p_010": "D",
+        "p_012": "U",
+        "p_013": "A",
+        "p_014": "R"
+      }
+    }
+  ],
+  "people": [
+    {
+      "id": "p_004",
+      "account_id": "acc_001",
+      "surname": "邓",
+      "given": "伟",
+      "title": "主任",
+      "dept": "科研处"
+    },
+    {
+      "id": "p_005",
+      "account_id": "acc_001",
+      "surname": "杨",
+      "given": "静",
+      "title": "校长",
+      "dept": "资产处"
+    },
+    {
+      "id": "p_006",
+      "account_id": "acc_001",
+      "surname": "刘",
+      "given": "志强",
+      "title": "校长",
+      "dept": "科研处"
+    },
+    {
+      "id": "p_007",
+      "account_id": "acc_002",
+      "surname": "罗",
+      "given": "敏",
+      "title": "主任",
+      "dept": "网络中心"
+    },
+    {
+      "id": "p_008",
+      "account_id": "acc_002",
+      "surname": "何",
+      "given": "超",
+      "title": "主任",
+      "dept": "资产处"
+    },
+    {
+      "id": "p_009",
+      "account_id": "acc_002",
+      "surname": "邓",
+      "given": "海涛",
+      "title": "主任",
+      "dept": "网络中心"
+    },
+    {
+      "id": "p_010",
+      "account_id": "acc_003",
+      "surname": "林",
+      "given": "国庆",
+      "title": "主任",
+      "dept": "信息科"
+    },
+    {
+      "id": "p_011",
+      "account_id": "acc_003",
+      "surname": "宋",
+      "given": "鹏",
+      "title": "院长",
+      "dept": "信息科"
+    },
+    {
+      "id": "p_012",
+      "account_id": "acc_003",
+      "surname": "邓",
+      "given": "鹏",
+      "title": "主任",
+      "dept": "信息科"
+    },
+    {
+      "id": "p_013",
+      "account_id": "acc_003",
+      "surname": "高",
+      "given": "建国",
+      "title": "院长",
+      "dept": "信息科"
+    },
+    {
+      "id": "p_014",
+      "account_id": "acc_003",
+      "surname": "李",
+      "given": "勇",
+      "title": "科长",
+      "dept": "医务处"
+    }
+  ],
+  "ledger": [
+    {
+      "id": "rec_0001",
+      "occurred_at": "2026-10-12T00:00:00+08:00",
+      "recorded_at": "2026-10-12T08:00:00+08:00",
+      "intent": "Import",
+      "facts": [
+        {
+          "kind": "person_added",
+          "stakeholder_id": "p_004"
+        },
+        {
+          "kind": "person_added",
+          "stakeholder_id": "p_005"
+        },
+        {
+          "kind": "alias",
+          "stakeholder_id": "p_005",
+          "value": "杨校"
+        },
+        {
+          "kind": "person_added",
+          "stakeholder_id": "p_006"
+        },
+        {
+          "kind": "person_added",
+          "stakeholder_id": "p_007"
+        },
+        {
+          "kind": "person_added",
+          "stakeholder_id": "p_008"
+        },
+        {
+          "kind": "alias",
+          "stakeholder_id": "p_008",
+          "value": "老何"
+        },
+        {
+          "kind": "person_added",
+          "stakeholder_id": "p_009"
+        },
+        {
+          "kind": "person_added",
+          "stakeholder_id": "p_010"
+        },
+        {
+          "kind": "person_added",
+          "stakeholder_id": "p_011"
+        },
+        {
+          "kind": "person_added",
+          "stakeholder_id": "p_012"
+        },
+        {
+          "kind": "person_added",
+          "stakeholder_id": "p_013"
+        },
+        {
+          "kind": "role",
+          "stakeholder_id": "p_004",
+          "deal_id": "deal_015",
+          "value": "D"
+        },
+        {
+          "kind": "role",
+          "stakeholder_id": "p_005",
+          "deal_id": "deal_015",
+          "value": "A"
+        },
+        {
+          "kind": "role",
+          "stakeholder_id": "p_006",
+          "deal_id": "deal_015",
+          "value": "D"
+        },
+        {
+          "kind": "stage",
+          "deal_id": "deal_015",
+          "value": "opportunity"
+        },
+        {
+          "kind": "role",
+          "stakeholder_id": "p_004",
+          "deal_id": "deal_016",
+          "value": "A"
+        },
+        {
+          "kind": "role",
+          "stakeholder_id": "p_005",
+          "deal_id": "deal_016",
+          "value": "U"
+        },
+        {
+          "kind": "role",
+          "stakeholder_id": "p_006",
+          "deal_id": "deal_016",
+          "value": "U"
+        },
+        {
+          "kind": "stage",
+          "deal_id": "deal_016",
+          "value": "in_progress"
+        },
+        {
+          "kind": "role",
+          "stakeholder_id": "p_007",
+          "deal_id": "deal_017",
+          "value": "D"
+        },
+        {
+          "kind": "role",
+          "stakeholder_id": "p_008",
+          "deal_id": "deal_017",
+          "value": "A"
+        },
+        {
+          "kind": "stage",
+          "deal_id": "deal_017",
+          "value": "opportunity"
+        },
+        {
+          "kind": "role",
+          "stakeholder_id": "p_010",
+          "deal_id": "deal_018",
+          "value": "D"
+        },
+        {
+          "kind": "role",
+          "stakeholder_id": "p_012",
+          "deal_id": "deal_018",
+          "value": "U"
+        },
+        {
+          "kind": "role",
+          "stakeholder_id": "p_013",
+          "deal_id": "deal_018",
+          "value": "A"
+        },
+        {
+          "kind": "stage",
+          "deal_id": "deal_018",
+          "value": "lead"
+        }
+      ],
+      "note": "初始导入：客户、商机、关键人"
+    },
+    {
+      "id": "rec_0002",
+      "occurred_at": "2026-10-13T13:00:00+08:00",
+      "recorded_at": "2026-10-14T08:30:00+08:00",
+      "deal_id": "deal_016",
+      "stakeholder_id": "p_006",
+      "action_type": "市场活动",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_016",
+          "key": "C1",
+          "value": "half"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_006",
+          "deal_id": "deal_016",
+          "value": "情报收集：刘校长",
+          "due": "2026-10-18"
+        }
+      ],
+      "note": "市场活动：河南理工大学 刘校长；客户组织结构图 知道一半；下一步 情报收集：刘校长 2026-10-18"
+    },
+    {
+      "id": "rec_0003",
+      "occurred_at": "2026-10-14T09:00:00+08:00",
+      "recorded_at": "2026-10-15T08:30:00+08:00",
+      "deal_id": "deal_018",
+      "stakeholder_id": "p_013",
+      "action_type": "交付回款",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_013",
+          "deal_id": "deal_018",
+          "value": "交付回款：高院长",
+          "due": "2026-10-20"
+        }
+      ],
+      "note": "交付回款：南阳市人民医院 高院长；下一步 交付回款：高院长 2026-10-20"
+    },
+    {
+      "id": "rec_0004",
+      "occurred_at": "2026-10-15T10:30:00+08:00",
+      "recorded_at": "2026-10-15T10:30:00+08:00",
+      "deal_id": "deal_018",
+      "stakeholder_id": "p_010",
+      "intent": "Correct",
+      "facts": [
+        {
+          "kind": "alias",
+          "stakeholder_id": "p_010",
+          "value": "老林"
+        }
+      ],
+      "note": "更正：不是高院长，是林主任",
+      "corrects": "rec_0003"
+    },
+    {
+      "id": "rec_0005",
+      "occurred_at": "2026-10-15T10:00:00+08:00",
+      "recorded_at": "2026-10-15T14:00:00+08:00",
+      "deal_id": "deal_015",
+      "stakeholder_id": "p_005",
+      "action_type": "情报收集",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_005",
+          "deal_id": "deal_015",
+          "value": "项目推进：杨校长",
+          "due": "2026-10-21"
+        }
+      ],
+      "note": "情报收集：河南理工大学 杨校长；下一步 项目推进：杨校长 2026-10-21"
+    },
+    {
+      "id": "rec_0007",
+      "occurred_at": "2026-10-16T15:00:00+08:00",
+      "recorded_at": "2026-10-16T16:00:00+08:00",
+      "deal_id": "deal_018",
+      "stakeholder_id": "p_012",
+      "action_type": "需求挖掘",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "task_rescheduled",
+          "deal_id": "deal_018",
+          "due": "2026-10-24",
+          "task": "rec_0003"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_012",
+          "deal_id": "deal_018",
+          "value": "投标签约：邓主任",
+          "due": "2026-10-19"
+        }
+      ],
+      "note": "需求挖掘：南阳市人民医院 邓主任；改期到2026-10-24；下一步 投标签约：邓主任 2026-10-19"
+    },
+    {
+      "id": "rec_0006",
+      "occurred_at": "2026-10-16T16:00:00+08:00",
+      "recorded_at": "2026-10-16T19:00:00+08:00",
+      "deal_id": "deal_017",
+      "stakeholder_id": "p_008",
+      "action_type": "项目推进",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_017",
+          "key": "P1",
+          "value": "half"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_008",
+          "deal_id": "deal_017",
+          "value": "需求挖掘：何主任",
+          "due": "2026-10-23"
+        }
+      ],
+      "note": "项目推进：河南农业大学 何主任；多数人支持 知道一半；下一步 需求挖掘：何主任 2026-10-23"
+    },
+    {
+      "id": "rec_0008",
+      "occurred_at": "2026-10-20T11:00:00+08:00",
+      "recorded_at": "2026-10-20T14:00:00+08:00",
+      "deal_id": "deal_016",
+      "stakeholder_id": "p_005",
+      "action_type": "市场活动",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "task_done",
+          "deal_id": "deal_016",
+          "task": "rec_0002"
+        }
+      ],
+      "note": "市场活动：河南理工大学 杨校长"
+    },
+    {
+      "id": "rec_0010",
+      "occurred_at": "2026-10-21T09:00:00+08:00",
+      "recorded_at": "2026-10-21T11:00:00+08:00",
+      "deal_id": "deal_018",
+      "stakeholder_id": "p_010",
+      "action_type": "项目推进",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_018",
+          "key": "C6",
+          "value": "half"
+        },
+        {
+          "kind": "task_done",
+          "deal_id": "deal_018",
+          "task": "rec_0003"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_010",
+          "deal_id": "deal_018",
+          "value": "情报收集：林主任",
+          "due": "2026-10-27"
+        }
+      ],
+      "note": "项目推进：南阳市人民医院 林主任；竞争方三问 知道一半；下一步 情报收集：林主任 2026-10-27"
+    },
+    {
+      "id": "rec_0009",
+      "occurred_at": "2026-10-21T11:00:00+08:00",
+      "recorded_at": "2026-10-21T13:00:00+08:00",
+      "deal_id": "deal_016",
+      "stakeholder_id": "p_006",
+      "action_type": "项目推进",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_016",
+          "key": "C7",
+          "value": "half"
+        }
+      ],
+      "note": "项目推进：河南理工大学 刘校长；独特客户价值 知道一半"
+    },
+    {
+      "id": "rec_0011",
+      "occurred_at": "2026-10-23T11:00:00+08:00",
+      "recorded_at": "2026-10-24T08:30:00+08:00",
+      "deal_id": "deal_018",
+      "stakeholder_id": "p_012",
+      "action_type": "需求挖掘",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "task_done",
+          "deal_id": "deal_018",
+          "task": "rec_0007"
+        }
+      ],
+      "note": "需求挖掘：南阳市人民医院 邓主任"
+    },
+    {
+      "id": "rec_0014",
+      "occurred_at": "2026-10-26T09:00:00+08:00",
+      "recorded_at": "2026-10-26T10:00:00+08:00",
+      "deal_id": "deal_017",
+      "stakeholder_id": "p_007",
+      "action_type": "商机建立",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_017",
+          "key": "P3",
+          "value": "half"
+        },
+        {
+          "kind": "stage",
+          "deal_id": "deal_017",
+          "value": "opportunity"
+        },
+        {
+          "kind": "task_done",
+          "deal_id": "deal_017",
+          "task": "rec_0006"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_007",
+          "deal_id": "deal_017",
+          "value": "市场活动：罗主任",
+          "due": "2026-11-02"
+        }
+      ],
+      "note": "商机建立：河南农业大学 罗主任；拍板人密谋 知道一半；下一步 市场活动：罗主任 2026-11-02"
+    },
+    {
+      "id": "rec_0012",
+      "occurred_at": "2026-10-26T09:30:00+08:00",
+      "recorded_at": "2026-10-26T11:00:00+08:00",
+      "deal_id": "deal_018",
+      "stakeholder_id": "p_014",
+      "intent": "UpsertStakeholder",
+      "facts": [
+        {
+          "kind": "person_added",
+          "stakeholder_id": "p_014"
+        },
+        {
+          "kind": "role",
+          "stakeholder_id": "p_014",
+          "deal_id": "deal_018",
+          "value": "R"
+        }
+      ],
+      "note": "新增关键人：医务处李科长 李勇"
+    },
+    {
+      "id": "rec_0013",
+      "occurred_at": "2026-10-26T15:00:00+08:00",
+      "recorded_at": "2026-10-26T16:00:00+08:00",
+      "deal_id": "deal_015",
+      "stakeholder_id": "p_005",
+      "action_type": "情报收集",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_015",
+          "key": "C4",
+          "value": "half"
+        },
+        {
+          "kind": "task_rescheduled",
+          "deal_id": "deal_015",
+          "due": "2026-10-31",
+          "task": "rec_0005"
+        }
+      ],
+      "note": "情报收集：河南理工大学 杨校长；采购周期 知道一半；改期到2026-10-31"
+    },
+    {
+      "id": "rec_0015",
+      "occurred_at": "2026-10-27T09:00:00+08:00",
+      "recorded_at": "2026-10-27T11:00:00+08:00",
+      "deal_id": "deal_017",
+      "stakeholder_id": "p_008",
+      "action_type": "项目推进",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_017",
+          "key": "C5",
+          "value": "half"
+        },
+        {
+          "kind": "person_field",
+          "stakeholder_id": "p_008",
+          "key": "M",
+          "value": "想做出亮点工程"
+        },
+        {
+          "kind": "task_rescheduled",
+          "deal_id": "deal_017",
+          "due": "2026-11-02",
+          "task": "rec_0014"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_008",
+          "deal_id": "deal_017",
+          "value": "交付回款：何主任",
+          "due": "2026-11-03"
+        }
+      ],
+      "note": "项目推进：河南农业大学 何主任；合作方三问 知道一半；想做出亮点工程；改期到2026-11-02；下一步 交付回款：何主任 2026-11-03"
+    },
+    {
+      "id": "rec_0016",
+      "occurred_at": "2026-10-27T10:00:00+08:00",
+      "recorded_at": "2026-10-27T13:00:00+08:00",
+      "deal_id": "deal_018",
+      "stakeholder_id": "p_010",
+      "action_type": "投标签约",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_018",
+          "key": "C5",
+          "value": "half"
+        }
+      ],
+      "note": "投标签约：南阳市人民医院 林主任；合作方三问 知道一半"
+    },
+    {
+      "id": "rec_0017",
+      "occurred_at": "2026-10-28T16:00:00+08:00",
+      "recorded_at": "2026-10-29T08:30:00+08:00",
+      "deal_id": "deal_018",
+      "stakeholder_id": "p_014",
+      "action_type": "商机建立",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_018",
+          "key": "P1",
+          "value": "half"
+        },
+        {
+          "kind": "person_field",
+          "stakeholder_id": "p_014",
+          "key": "O",
+          "value": "明年可能提拔"
+        },
+        {
+          "kind": "task_done",
+          "deal_id": "deal_018",
+          "task": "rec_0010"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_014",
+          "deal_id": "deal_018",
+          "value": "商机建立：李科长",
+          "due": "2026-11-06"
+        }
+      ],
+      "note": "商机建立：南阳市人民医院 李科长；多数人支持 知道一半；明年可能提拔；下一步 商机建立：李科长 2026-11-06"
+    },
+    {
+      "id": "rec_0018",
+      "occurred_at": "2026-10-30T15:00:00+08:00",
+      "recorded_at": "2026-10-30T18:00:00+08:00",
+      "deal_id": "deal_017",
+      "stakeholder_id": "p_007",
+      "action_type": "情报收集",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_017",
+          "key": "C7",
+          "value": "half"
+        },
+        {
+          "kind": "task_done",
+          "deal_id": "deal_017",
+          "task": "rec_0014"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_007",
+          "deal_id": "deal_017",
+          "value": "项目推进：罗主任",
+          "due": "2026-11-06"
+        }
+      ],
+      "note": "情报收集：河南农业大学 罗主任；独特客户价值 知道一半；下一步 项目推进：罗主任 2026-11-06"
+    },
+    {
+      "id": "rec_0019",
+      "occurred_at": "2026-11-02T12:00:00+08:00",
+      "recorded_at": "2026-11-02T13:00:00+08:00",
+      "deal_id": "deal_017",
+      "stakeholder_id": "p_008",
+      "action_type": "项目推进",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "person_field",
+          "stakeholder_id": "p_008",
+          "key": "R",
+          "value": "喜欢喝茶"
+        },
+        {
+          "kind": "task_done",
+          "deal_id": "deal_017",
+          "task": "rec_0015"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_008",
+          "deal_id": "deal_017",
+          "value": "投标签约：何主任",
+          "due": "2026-11-09"
+        }
+      ],
+      "note": "项目推进：河南农业大学 何主任；喜欢喝茶；下一步 投标签约：何主任 2026-11-09"
+    },
+    {
+      "id": "rec_0020",
+      "occurred_at": "2026-11-04T12:00:00+08:00",
+      "recorded_at": "2026-11-04T14:00:00+08:00",
+      "deal_id": "deal_015",
+      "stakeholder_id": "p_005",
+      "action_type": "投标签约",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "dimension",
+          "deal_id": "deal_015",
+          "key": "P3",
+          "value": "half"
+        },
+        {
+          "kind": "task_rescheduled",
+          "deal_id": "deal_015",
+          "due": "2026-11-07",
+          "task": "rec_0005"
+        },
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_005",
+          "deal_id": "deal_015",
+          "value": "项目推进：杨校长",
+          "due": "2026-11-13"
+        }
+      ],
+      "note": "投标签约：河南理工大学 杨校长；拍板人密谋 知道一半；改期到2026-11-07；下一步 项目推进：杨校长 2026-11-13"
+    },
+    {
+      "id": "rec_0021",
+      "occurred_at": "2026-11-04T13:00:00+08:00",
+      "recorded_at": "2026-11-04T15:00:00+08:00",
+      "deal_id": "deal_018",
+      "stakeholder_id": "p_012",
+      "action_type": "情报收集",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "task_done",
+          "deal_id": "deal_018",
+          "task": "rec_0017"
+        }
+      ],
+      "note": "情报收集：南阳市人民医院 邓主任"
+    },
+    {
+      "id": "rec_0022",
+      "occurred_at": "2026-11-05T09:00:00+08:00",
+      "recorded_at": "2026-11-05T11:00:00+08:00",
+      "deal_id": "deal_018",
+      "stakeholder_id": "p_010",
+      "action_type": "项目推进",
+      "intent": "LogAction",
+      "facts": [
+        {
+          "kind": "next_step",
+          "stakeholder_id": "p_010",
+          "deal_id": "deal_018",
+          "value": "投标签约：林主任",
+          "due": "2026-11-09"
+        }
+      ],
+      "note": "项目推进：南阳市人民医院 林主任；下一步 投标签约：林主任 2026-11-09"
+    }
+  ],
+  "collisions": [
+    {
+      "kind": "similar_account",
+      "name": "河南理工大学 / 河南农业大学",
+      "ids": [
+        "acc_001",
+        "acc_002"
+      ],
+      "detail": "account names reps confuse"
+    },
+    {
+      "kind": "same_call_name",
+      "name": "邓主任",
+      "ids": [
+        "p_004",
+        "p_009",
+        "p_012"
+      ],
+      "detail": "邓伟（河南理工大学）、邓海涛（河南农业大学）、邓鹏（南阳市人民医院）"
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{{template "head" .}}{{with .Data}}
+<div class="page-head">
+  {{$s := .Filter.State}}<div><h1>{{if eq $s "needs_changes"}}Needs changes{{else if eq $s "draft"}}Drafts{{else if eq $s "approved"}}Approved{{else if eq $s "rejected"}}Rejected{{else}}Review queue{{end}}</h1>
+  <p>{{len .Items}} record{{if ne (len .Items) 1}}s{{end}} · {{if eq $s "draft"}}held back by automatic checks; override a flag to queue one{{else if eq $s "approved"}}ready for a dataset build{{else if eq $s "rejected"}}kept for the record, never exported{{else if eq $s "needs_changes"}}sent back by a reviewer{{else}}most in need of a human first{{end}}</p></div>
+  {{if .Items}}<a class="btn primary" href="{{base}}/next?{{$.Query}}">Start reviewing <span aria-hidden="true">→</span></a>{{end}}
+</div>
+
+<form class="card card-pad" method="get" action="{{base}}/queue" style="padding:14px 16px">
+  <div class="row" style="align-items:flex-end;gap:12px">
+    <label class="field">State <select name="state">{{$s := .Filter.State}}
+      <option value="needs_review" {{if eq $s "needs_review"}}selected{{end}}>Needs review</option>
+      <option value="needs_changes" {{if eq $s "needs_changes"}}selected{{end}}>Needs changes</option>
+      <option value="draft" {{if eq $s "draft"}}selected{{end}}>Draft (flagged)</option>
+      <option value="approved" {{if eq $s "approved"}}selected{{end}}>Approved</option>
+      <option value="rejected" {{if eq $s "rejected"}}selected{{end}}>Rejected</option></select></label>
+    <label class="field">Origin <input type="text" name="origin" value="{{.Filter.Origin}}" size="12" placeholder="Any"></label>
+    <label class="field">Category <input type="text" name="category" value="{{.Filter.Category}}" size="12" placeholder="Any"></label>
+    <label class="field">Flag <input type="text" name="flag" value="{{.Filter.Flag}}" size="14" placeholder="e.g. refusal"></label>
+    <button>Apply filters</button>
+    {{if or .Filter.Origin .Filter.Category .Filter.Flag}}<a class="btn ghost" href="{{base}}/queue{{if .Filter.State}}?state={{.Filter.State}}{{end}}">Clear</a>{{end}}
+  </div>
+</form>
+
+<div class="card">
+{{if .Items}}
+<div class="table-wrap"><table>
+<thead><tr><th style="width:48px">#</th><th>Record</th><th>Why it's here</th><th style="width:80px">Score</th><th style="width:110px">Origin</th><th style="width:120px">Category</th></tr></thead>
+<tbody>
+{{range $i, $it := .Items}}<tr class="link" onclick="if(!event.target.closest('a'))location.href=this.querySelector('a').href">
+<td class="muted" style="font-variant-numeric:tabular-nums">{{add $i 1}}</td>
+<td><a href="{{base}}/records/{{$it.Record.ID}}?{{$.Query}}">{{short (firstUser $it.Record.Messages) 90}}</a><div class="id">{{$it.Record.ID}}</div></td>
+<td class="small"><div class="muted">{{$it.Reason}}</div>{{if or $it.Status.Flags $it.Status.Audit}}<div class="row" style="gap:4px;margin-top:4px">{{range $it.Status.Flags}}<span class="tag bad">{{.}}</span>{{end}}{{if $it.Status.Audit}}<span class="tag warn">audit</span>{{end}}</div>{{end}}</td>
+<td>{{if $it.Status.HasScore}}<span class="score {{if lt $it.Status.Score $.Data.Low}}bad{{else}}good{{end}}">{{score $it.Status.Score}}</span>{{else}}<span class="muted">–</span>{{end}}</td>
+<td><span class="tag">{{$it.Record.Provenance.Origin}}</span></td>
+<td>{{with $it.Record.Category}}<span class="tag">{{.}}</span>{{else}}<span class="muted">–</span>{{end}}</td>
+</tr>{{end}}
+</tbody></table></div>
+{{else}}
+<div class="empty">
+  <div class="icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11L2 12v6a2 2 0 002 2h16a2 2 0 002-2v-6l-3.45-6.89A2 2 0 0016.76 4H7.24a2 2 0 00-1.79 1.11z"/></svg></div>
+  <h3>Nothing to review here</h3>
+  <p>Import or generate records, then run <code>ft quality run</code> to queue them.</p>
+</div>
+{{end}}
+</div>
+{{end}}{{template "foot"}}

@@ -1,0 +1,10 @@
+# The sales sandbox serves a world snapshot (as of each task's as_of) through the read tools
+# and a dry-run propose_mutations. To use the real application's MCP server instead, replace
+# it with a command that serves the same tools (docs/sales.md, "Sandbox tool contract"):
+#   - name: sales
+#     command: [kuaidan-mcp, --world, "{fixture}", --as-of, "{as_of}"]
+#     inspect_tools: [dump_snapshot]
+sandboxes:
+  - name: sales
+    builtin: sales
+    packs: configs/packs

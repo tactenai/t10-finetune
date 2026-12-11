@@ -1,0 +1,47 @@
+# A synthetic MEDDICC-style pack, structurally different from C74111 (roles, dimensions,
+# stages). It is held out of training (configs/quality.yaml: held_out_packs) so evaluation can
+# show whether the extractor reads the pack instead of memorising C74111.
+pack:
+  id: meddicc-demo
+  version: 1
+  name: MEDDICC 示例
+  vocabulary: { deal: 机会, knowledge: 资格评估, relationship: 支持者, closeout: 周报 }
+  agent_voice: "简洁、具体，先说结论。"
+  stages:
+    - { id: discovery, label: 初步接触 }
+    - { id: qualification, label: 资格确认 }
+    - { id: poc, label: 试点验证 }
+    - { id: proposal, label: 方案报价 }
+    - { id: negotiation, label: 商务谈判, entered_by: event }
+    - { id: closed_won, label: 赢单, entered_by: event, exit: true }
+    - { id: closed_lost, label: 输单, entered_by: event, exit: true }
+  roles:
+    - { id: EB, label: 经济决策人 }
+    - { id: CH, label: 支持者 }
+    - { id: TB, label: 技术评估人 }
+    - { id: US, label: 最终用户 }
+    - { id: GK, label: 把关人 }
+  person_fields:
+    - { id: priorities, label: 关注点 }
+    - { id: background, label: 背景 }
+    - { id: style, label: 沟通风格 }
+  dimensions:
+    - { id: M, label: 量化收益, group: qualification, points: 15, rubric: { half: 客户说了大概的收益方向, full: 客户认可了具体的量化指标 } }
+    - { id: E, label: 经济决策人, group: qualification, points: 15, rubric: { half: 知道谁批钱但没见过, full: 见过经济决策人并确认了他的关注点 } }
+    - { id: DC, label: 决策标准, group: qualification, points: 15, rubric: { half: 知道部分评估标准, full: 拿到了完整的书面评估标准 } }
+    - { id: DP, label: 决策流程, group: qualification, points: 15, rubric: { half: 知道大致审批环节, full: 每个审批环节的人和时间都清楚 } }
+    - { id: PP, label: 合同流程, group: qualification, points: 10, rubric: { half: 知道要走法务, full: 法务、采购、盖章的步骤和时间都清楚 } }
+    - { id: IP, label: 痛点确认, group: qualification, points: 15, rubric: { half: 听到了一般性的问题, full: 确认了有预算、有时限的具体痛点 } }
+    - { id: CO, label: 竞争态势, group: qualification, points: 15, rubric: { half: 知道有对手在跟, full: 清楚对手是谁、方案和价格 } }
+  markers:
+    - id: champion
+      label: 支持者
+      needs: 2
+      criteria:
+        - { id: ch-1, label: 有影响力 }
+        - { id: ch-2, label: 主动推进内部流程 }
+        - { id: ch-3, label: 分享内部信息 }
+        - { id: ch-4, label: 愿意为我们背书 }
+  action_types: [初次拜访, 需求调研, 产品演示, 试点支持, 方案讲解, 商务洽谈, 高层拜访]
+  products: [供应链协同平台, 智能客服系统, 设备运维平台, 财务共享平台]
+  competitors: [用友, 金蝶, 浪潮, 华为云]

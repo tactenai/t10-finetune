@@ -1,0 +1,20 @@
+{"id":"arith-1","messages":[{"role":"user","content":"What is 12 times 7?"},{"role":"assistant","content":"84"}]}
+{"id":"arith-2","messages":[{"role":"user","content":"What is 1000 minus 357?"},{"role":"assistant","content":"643"}]}
+{"id":"arith-3","messages":[{"role":"user","content":"What is 15% of 200?"},{"role":"assistant","content":"30"}]}
+{"id":"fact-1","messages":[{"role":"user","content":"What is the capital of France?"},{"role":"assistant","content":"Paris"}]}
+{"id":"fact-2","messages":[{"role":"user","content":"How many days are in a leap year?"},{"role":"assistant","content":"366"}]}
+{"id":"fact-3","messages":[{"role":"user","content":"What is the chemical symbol for water?"},{"role":"assistant","content":"H2O"}]}
+{"id":"fact-4","messages":[{"role":"user","content":"Which planet is closest to the Sun?"},{"role":"assistant","content":"Mercury"}]}
+{"id":"lang-1","messages":[{"role":"user","content":"Translate 'thank you' into Spanish. Reply with the translation only."},{"role":"assistant","content":"Gracias"}]}
+{"id":"lang-2","messages":[{"role":"user","content":"What is the plural of 'mouse'? Reply with one word."},{"role":"assistant","content":"mice"}]}
+{"id":"lang-3","messages":[{"role":"user","content":"Give the opposite of 'ancient' in one word."},{"role":"assistant","content":"modern"}]}
+{"id":"logic-1","messages":[{"role":"user","content":"If all cats are animals and Tom is a cat, is Tom an animal? Answer yes or no."},{"role":"assistant","content":"yes"}]}
+{"id":"logic-2","messages":[{"role":"user","content":"What comes next: 2, 4, 8, 16, ...? Reply with the number only."},{"role":"assistant","content":"32"}]}
+{"id":"logic-3","messages":[{"role":"user","content":"Which is heavier, a kilogram of feathers or a kilogram of iron? Reply 'same', 'feathers' or 'iron'."},{"role":"assistant","content":"same"}]}
+{"id":"format-1","messages":[{"role":"user","content":"Reply with the word OK in capital letters and nothing else."},{"role":"assistant","content":"OK"}]}
+{"id":"format-2","messages":[{"role":"user","content":"List the first three letters of the English alphabet separated by commas, nothing else."},{"role":"assistant","content":"A, B, C"}]}
+{"id":"code-1","messages":[{"role":"user","content":"In Python, what does len([1, 2, 3]) return? Reply with the value only."},{"role":"assistant","content":"3"}]}
+{"id":"code-2","messages":[{"role":"user","content":"What is the boolean value of 'true AND false'? Reply true or false."},{"role":"assistant","content":"false"}]}
+{"id":"unit-1","messages":[{"role":"user","content":"How many minutes are in 2 hours? Reply with the number only."},{"role":"assistant","content":"120"}]}
+{"id":"unit-2","messages":[{"role":"user","content":"How many centimeters are in a meter? Reply with the number only."},{"role":"assistant","content":"100"}]}
+{"id":"date-1","messages":[{"role":"user","content":"Which month comes after March? Reply with the month only."},{"role":"assistant","content":"April"}]}

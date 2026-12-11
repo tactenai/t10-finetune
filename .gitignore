@@ -1,0 +1,32 @@
+# build output
+/bin/
+/ft
+
+# secrets
+.env
+
+# data that is local or large
+/data/raw/
+/data/curation.db*
+/data/backups/
+/runs/*/downloads/
+/ft.local.yaml
+/data/exports/
+/data/fake-provider/
+/runs/*/export/
+/data/river-jobs/
+
+# projects' curation databases: training records and review history
+/projects/*/data/raw/
+/projects/*/data/curation.db*
+/projects/*/data/backups/
+/projects/*/data/exports/
+/projects/*/data/fake-provider/
+/projects/*/data/river-jobs/
+/projects/*/runs/*/downloads/
+/projects/*/runs/*/export/
+/projects/*/ft.local.yaml
+/backups/
+
+# Python caches
+__pycache__/

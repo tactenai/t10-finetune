@@ -1,0 +1,5 @@
+question,answer,topic
+How do I change my delivery address?,"Go to Orders, open the order, and choose Change address. You can change it until the order ships.",shipping
+Can I cancel an order?,"Yes, until it ships. Open the order and choose Cancel.",orders
+What payment methods do you accept?,,billing
+,This row has no question,billing

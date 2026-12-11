@@ -1,0 +1,827 @@
+{
+  "module": "tune",
+  "version": 1,
+  "object_types": {
+    "dataset": {
+      "label": "Dataset version",
+      "label_zh": "数据集版本",
+      "description": "A frozen dataset version: approved records split into train, val and test.",
+      "title": "version",
+      "implements": [],
+      "properties": {
+        "created_at": {
+          "type": "timestamp",
+          "name": "Created",
+          "name_zh": "创建时间"
+        },
+        "project": {
+          "type": "string",
+          "name": "Project",
+          "name_zh": "项目"
+        },
+        "test": {
+          "type": "integer",
+          "name": "Test",
+          "name_zh": "测试集"
+        },
+        "train": {
+          "type": "integer",
+          "name": "Train",
+          "name_zh": "训练集"
+        },
+        "val": {
+          "type": "integer",
+          "name": "Validation",
+          "name_zh": "验证集"
+        },
+        "version": {
+          "type": "string",
+          "name": "Version",
+          "name_zh": "版本"
+        }
+      },
+      "links": {
+        "project": {
+          "to": "tune:project",
+          "many": false
+        }
+      },
+      "filter_ops": [
+        "eq",
+        "in",
+        "lt",
+        "gt",
+        "contains",
+        "and"
+      ]
+    },
+    "edit": {
+      "label": "Proposed edit",
+      "label_zh": "修改建议",
+      "description": "An edit an agent or a person proposed to a record; it changes nothing until a reviewer accepts it. (An agent's own drafts, which the person confirms first, are proposals.)",
+      "title": "explanation",
+      "implements": [],
+      "properties": {
+        "answer": {
+          "type": "text",
+          "name": "Proposed answer",
+          "name_zh": "建议的回答"
+        },
+        "author": {
+          "type": "string",
+          "name": "Proposed by",
+          "name_zh": "提出人"
+        },
+        "created_at": {
+          "type": "timestamp",
+          "name": "Proposed",
+          "name_zh": "提出时间"
+        },
+        "explanation": {
+          "type": "text",
+          "name": "Why",
+          "name_zh": "理由"
+        },
+        "project": {
+          "type": "string",
+          "name": "Project",
+          "name_zh": "项目"
+        },
+        "record": {
+          "type": "string",
+          "name": "Record",
+          "name_zh": "记录"
+        },
+        "status": {
+          "type": "enum",
+          "name": "Status",
+          "name_zh": "状态",
+          "values": [
+            "pending",
+            "accepted",
+            "rejected",
+            "stale"
+          ]
+        }
+      },
+      "links": {
+        "record": {
+          "to": "tune:record",
+          "many": false,
+          "name": "Record",
+          "name_zh": "记录"
+        }
+      },
+      "text_search": [
+        "explanation",
+        "answer"
+      ],
+      "filter_ops": [
+        "eq",
+        "in",
+        "lt",
+        "gt",
+        "contains",
+        "and"
+      ]
+    },
+    "evaluation": {
+      "label": "Evaluation",
+      "label_zh": "评估",
+      "description": "A tuned model compared with its base model, and the promotion gate's verdict.",
+      "title": "run_id",
+      "implements": [],
+      "properties": {
+        "created_at": {
+          "type": "timestamp",
+          "name": "Created",
+          "name_zh": "创建时间"
+        },
+        "project": {
+          "type": "string",
+          "name": "Project",
+          "name_zh": "项目"
+        },
+        "reasons": {
+          "type": "text",
+          "name": "Reasons",
+          "name_zh": "原因"
+        },
+        "run_id": {
+          "type": "string",
+          "name": "Run",
+          "name_zh": "任务"
+        },
+        "tuned_model": {
+          "type": "string",
+          "name": "Tuned model",
+          "name_zh": "微调模型"
+        },
+        "verdict": {
+          "type": "string",
+          "name": "Verdict",
+          "name_zh": "结论"
+        }
+      },
+      "links": {
+        "run": {
+          "to": "tune:run",
+          "many": false
+        }
+      },
+      "filter_ops": [
+        "eq",
+        "in",
+        "lt",
+        "gt",
+        "contains",
+        "and"
+      ]
+    },
+    "guideline": {
+      "label": "Guidelines",
+      "label_zh": "准则",
+      "description": "A project's current review guidelines or judge rubric.",
+      "title": "kind",
+      "implements": [],
+      "properties": {
+        "body": {
+          "type": "text",
+          "name": "Text",
+          "name_zh": "内容"
+        },
+        "kind": {
+          "type": "enum",
+          "name": "Kind",
+          "name_zh": "类型",
+          "values": [
+            "review",
+            "rubric"
+          ]
+        },
+        "project": {
+          "type": "string",
+          "name": "Project",
+          "name_zh": "项目"
+        },
+        "updated_at": {
+          "type": "timestamp",
+          "name": "Published",
+          "name_zh": "发布时间"
+        },
+        "version": {
+          "type": "integer",
+          "name": "Version",
+          "name_zh": "版本"
+        }
+      },
+      "links": {},
+      "text_search": [
+        "body"
+      ],
+      "filter_ops": [
+        "eq",
+        "in",
+        "lt",
+        "gt",
+        "contains",
+        "and"
+      ]
+    },
+    "model": {
+      "label": "Model",
+      "label_zh": "模型",
+      "description": "A registered tuned model and where it came from.",
+      "title": "name",
+      "implements": [],
+      "properties": {
+        "base_model": {
+          "type": "string",
+          "name": "Base model",
+          "name_zh": "基座模型"
+        },
+        "created_at": {
+          "type": "timestamp",
+          "name": "Created",
+          "name_zh": "创建时间"
+        },
+        "dataset_version": {
+          "type": "string",
+          "name": "Dataset version",
+          "name_zh": "数据集版本"
+        },
+        "model_id": {
+          "type": "string",
+          "name": "Model ID",
+          "name_zh": "模型 ID"
+        },
+        "name": {
+          "type": "string",
+          "name": "Name",
+          "name_zh": "名称"
+        },
+        "project": {
+          "type": "string",
+          "name": "Project",
+          "name_zh": "项目"
+        },
+        "run_id": {
+          "type": "string",
+          "name": "Run",
+          "name_zh": "任务"
+        },
+        "status": {
+          "type": "string",
+          "name": "Status",
+          "name_zh": "状态"
+        }
+      },
+      "links": {
+        "run": {
+          "to": "tune:run",
+          "many": false
+        }
+      },
+      "filter_ops": [
+        "eq",
+        "in",
+        "lt",
+        "gt",
+        "contains",
+        "and"
+      ]
+    },
+    "project": {
+      "label": "Project",
+      "label_zh": "项目",
+      "description": "A fine-tune project: its own records, reviewers, datasets and runs.",
+      "title": "name",
+      "implements": [],
+      "properties": {
+        "name": {
+          "type": "string",
+          "name": "Name",
+          "name_zh": "名称"
+        },
+        "operators": {
+          "type": "integer",
+          "name": "Operators",
+          "name_zh": "操作员数"
+        },
+        "reviewers": {
+          "type": "integer",
+          "name": "Reviewers",
+          "name_zh": "审核人数",
+          "description": "How many people may review its records."
+        },
+        "template": {
+          "type": "string",
+          "name": "Template",
+          "name_zh": "模板"
+        }
+      },
+      "links": {},
+      "text_search": [
+        "name"
+      ],
+      "filter_ops": [
+        "eq",
+        "in",
+        "lt",
+        "gt",
+        "contains",
+        "and"
+      ]
+    },
+    "record": {
+      "label": "Record",
+      "label_zh": "训练记录",
+      "description": "One training example (a conversation or session) with its review state; its edits are kept as revisions.",
+      "title": "text",
+      "implements": [],
+      "properties": {
+        "answer": {
+          "type": "text",
+          "name": "Answer",
+          "name_zh": "回答",
+          "description": "The final assistant reply."
+        },
+        "category": {
+          "type": "string",
+          "name": "Category",
+          "name_zh": "类别"
+        },
+        "flags": {
+          "type": "text",
+          "name": "Flags",
+          "name_zh": "质检标记",
+          "description": "Automatic quality findings still open, one per line."
+        },
+        "guidelines": {
+          "type": "text",
+          "name": "Review guidelines",
+          "name_zh": "审核准则",
+          "description": "The project's current review guidelines, which an edit must follow."
+        },
+        "judge_score": {
+          "type": "decimal",
+          "name": "Judge score",
+          "name_zh": "评分"
+        },
+        "messages": {
+          "type": "text",
+          "name": "Messages",
+          "name_zh": "完整对话",
+          "description": "Every message as JSON, with tool calls and results."
+        },
+        "origin": {
+          "type": "string",
+          "name": "Origin",
+          "name_zh": "来源",
+          "description": "How the record entered the project: import, synthetic, document, distilled, manual, variant, eval_failure or round."
+        },
+        "pending_proposals": {
+          "type": "integer",
+          "name": "Pending proposals",
+          "name_zh": "待处理建议"
+        },
+        "project": {
+          "type": "string",
+          "name": "Project",
+          "name_zh": "项目"
+        },
+        "state": {
+          "type": "enum",
+          "name": "State",
+          "name_zh": "状态",
+          "values": [
+            "draft",
+            "needs_review",
+            "approved",
+            "rejected",
+            "needs_changes"
+          ]
+        },
+        "text": {
+          "type": "text",
+          "name": "User turns",
+          "name_zh": "用户发言"
+        },
+        "updated_at": {
+          "type": "timestamp",
+          "name": "Updated",
+          "name_zh": "更新时间"
+        }
+      },
+      "links": {
+        "project": {
+          "to": "tune:project",
+          "many": false,
+          "name": "Project",
+          "name_zh": "项目"
+        }
+      },
+      "text_search": [
+        "text",
+        "answer",
+        "category"
+      ],
+      "transitions": {
+        "state": [
+          {
+            "id": "approve",
+            "label": "Approve",
+            "label_zh": "通过",
+            "from": [
+              "needs_review"
+            ],
+            "to": "approved",
+            "agent": "never"
+          },
+          {
+            "id": "request_changes",
+            "label": "Request changes",
+            "label_zh": "要求修改",
+            "from": [
+              "needs_review"
+            ],
+            "to": "needs_changes",
+            "agent": "never"
+          },
+          {
+            "id": "reject",
+            "label": "Reject",
+            "label_zh": "拒绝",
+            "from": [
+              "draft",
+              "needs_review",
+              "needs_changes",
+              "approved"
+            ],
+            "to": "rejected",
+            "agent": "never"
+          }
+        ]
+      },
+      "filter_ops": [
+        "eq",
+        "in",
+        "lt",
+        "gt",
+        "contains",
+        "and"
+      ]
+    },
+    "run": {
+      "label": "Fine-tuning run",
+      "label_zh": "微调任务",
+      "description": "A fine-tuning job on a hosted provider, from one dataset version.",
+      "title": "run_id",
+      "implements": [],
+      "properties": {
+        "base_model": {
+          "type": "string",
+          "name": "Base model",
+          "name_zh": "基座模型"
+        },
+        "created_at": {
+          "type": "timestamp",
+          "name": "Created",
+          "name_zh": "创建时间"
+        },
+        "dataset_version": {
+          "type": "string",
+          "name": "Dataset version",
+          "name_zh": "数据集版本"
+        },
+        "project": {
+          "type": "string",
+          "name": "Project",
+          "name_zh": "项目"
+        },
+        "provider": {
+          "type": "string",
+          "name": "Provider",
+          "name_zh": "服务商"
+        },
+        "run_id": {
+          "type": "string",
+          "name": "Run",
+          "name_zh": "任务"
+        },
+        "status": {
+          "type": "string",
+          "name": "Status",
+          "name_zh": "状态"
+        }
+      },
+      "links": {
+        "dataset": {
+          "to": "tune:dataset",
+          "many": false
+        }
+      },
+      "filter_ops": [
+        "eq",
+        "in",
+        "lt",
+        "gt",
+        "contains",
+        "and"
+      ]
+    }
+  },
+  "action_types": {
+    "dataset.build": {
+      "label": "Build a dataset version",
+      "label_zh": "生成数据集版本",
+      "description": "Freeze the project's approved records into a new dataset version.",
+      "on": "project",
+      "params": {},
+      "permission": "tune:operate",
+      "idempotent": false,
+      "undo": false,
+      "agent": "never"
+    },
+    "edit.accept": {
+      "label": "Accept",
+      "label_zh": "采纳",
+      "description": "A reviewer's decision on a proposed edit.",
+      "on": "edit",
+      "params": {},
+      "permission": "tune:review",
+      "idempotent": false,
+      "undo": false,
+      "agent": "never",
+      "when": {
+        "property": "status",
+        "in": [
+          "pending"
+        ]
+      }
+    },
+    "edit.reject": {
+      "label": "Reject",
+      "label_zh": "拒绝",
+      "description": "A reviewer's decision on a proposed edit.",
+      "on": "edit",
+      "params": {},
+      "permission": "tune:review",
+      "idempotent": false,
+      "undo": false,
+      "agent": "never",
+      "when": {
+        "property": "status",
+        "in": [
+          "pending"
+        ]
+      }
+    },
+    "evaluation.run": {
+      "label": "Evaluate",
+      "label_zh": "评估",
+      "description": "Compare the tuned model with its base model and apply the promotion gate.",
+      "on": "run",
+      "params": {},
+      "permission": "tune:operate",
+      "idempotent": false,
+      "undo": false,
+      "agent": "never"
+    },
+    "guideline.publish": {
+      "label": "Publish a new version",
+      "label_zh": "发布新版本",
+      "description": "Publish a new version of the guidelines or rubric.",
+      "on": "guideline",
+      "params": {
+        "body": {
+          "type": "text",
+          "name": "Text",
+          "name_zh": "内容",
+          "required": true
+        }
+      },
+      "permission": "tune:review",
+      "idempotent": false,
+      "undo": false,
+      "agent": "never"
+    },
+    "guideline.suggest": {
+      "label": "Suggest a guideline",
+      "label_zh": "建议准则",
+      "description": "Suggest an addition to the project's review guidelines or judge rubric. It takes effect only if a reviewer accepts it.",
+      "on": "project",
+      "params": {
+        "addition": {
+          "type": "text",
+          "name": "Addition",
+          "name_zh": "新增内容",
+          "required": true
+        },
+        "evidence": {
+          "type": "text",
+          "name": "Evidence",
+          "name_zh": "依据"
+        },
+        "kind": {
+          "type": "enum",
+          "name": "Which",
+          "name_zh": "类型",
+          "values": [
+            "review",
+            "rubric"
+          ],
+          "required": true
+        }
+      },
+      "permission": "tune:read",
+      "idempotent": true,
+      "undo": true,
+      "undo_window": 86400,
+      "agent": "undoable"
+    },
+    "record.approve": {
+      "label": "Approve",
+      "label_zh": "通过",
+      "description": "A reviewer's decision on a record.",
+      "on": "record",
+      "params": {},
+      "permission": "tune:review",
+      "idempotent": false,
+      "undo": false,
+      "agent": "never",
+      "when": {
+        "property": "state",
+        "in": [
+          "needs_review"
+        ]
+      }
+    },
+    "record.create_draft": {
+      "label": "New draft record",
+      "label_zh": "新建草稿记录",
+      "description": "Add a draft training example to a project, such as a variant of an approved one. It goes through the automatic checks and expert review.",
+      "on": "project",
+      "params": {
+        "assistant": {
+          "type": "text",
+          "name": "Assistant reply",
+          "name_zh": "助手回答",
+          "required": true
+        },
+        "category": {
+          "type": "string",
+          "name": "Category",
+          "name_zh": "类别"
+        },
+        "user": {
+          "type": "text",
+          "name": "User turn",
+          "name_zh": "用户发言",
+          "required": true
+        }
+      },
+      "permission": "tune:read",
+      "idempotent": true,
+      "undo": true,
+      "undo_window": 86400,
+      "agent": "undoable"
+    },
+    "record.edit": {
+      "label": "Edit",
+      "label_zh": "编辑",
+      "description": "A reviewer's own edit of a record's final answer; it sends the record back through the checks.",
+      "on": "record",
+      "params": {
+        "answer": {
+          "type": "text",
+          "name": "New answer",
+          "name_zh": "新的回答",
+          "required": true
+        },
+        "reason": {
+          "type": "text",
+          "name": "Why",
+          "name_zh": "理由"
+        }
+      },
+      "permission": "tune:review",
+      "idempotent": false,
+      "undo": false,
+      "agent": "never"
+    },
+    "record.propose_edit": {
+      "label": "Propose an edit",
+      "label_zh": "建议修改",
+      "description": "Propose a new final answer for a record, with why. It becomes a proposal a reviewer accepts or rejects; the record doesn't change until then.",
+      "on": "record",
+      "params": {
+        "answer": {
+          "type": "text",
+          "name": "New answer",
+          "name_zh": "新的回答",
+          "required": true
+        },
+        "explanation": {
+          "type": "text",
+          "name": "Why",
+          "name_zh": "理由"
+        }
+      },
+      "permission": "tune:read",
+      "idempotent": false,
+      "undo": false,
+      "agent": "propose"
+    },
+    "record.reject": {
+      "label": "Reject",
+      "label_zh": "拒绝",
+      "description": "A reviewer's decision on a record.",
+      "on": "record",
+      "params": {
+        "reason": {
+          "type": "text",
+          "name": "Reason",
+          "name_zh": "原因",
+          "required": true
+        }
+      },
+      "permission": "tune:review",
+      "idempotent": false,
+      "undo": false,
+      "agent": "never",
+      "when": {
+        "property": "state",
+        "in": [
+          "draft",
+          "needs_review",
+          "needs_changes",
+          "approved"
+        ]
+      }
+    },
+    "record.request_changes": {
+      "label": "Request changes",
+      "label_zh": "要求修改",
+      "description": "A reviewer's decision on a record.",
+      "on": "record",
+      "params": {
+        "reason": {
+          "type": "text",
+          "name": "Reason",
+          "name_zh": "原因"
+        }
+      },
+      "permission": "tune:review",
+      "idempotent": false,
+      "undo": false,
+      "agent": "never",
+      "when": {
+        "property": "state",
+        "in": [
+          "needs_review"
+        ]
+      }
+    },
+    "run.cancel": {
+      "label": "Cancel",
+      "label_zh": "取消",
+      "description": "Cancel a running fine-tuning run at its provider.",
+      "on": "run",
+      "params": {},
+      "permission": "tune:operate",
+      "idempotent": false,
+      "undo": false,
+      "agent": "never"
+    },
+    "run.submit": {
+      "label": "Fine-tune on it",
+      "label_zh": "用它微调",
+      "description": "Start a fine-tuning run on a hosted provider from this dataset version.",
+      "on": "dataset",
+      "params": {
+        "config": {
+          "type": "string",
+          "name": "Run config",
+          "name_zh": "任务配置",
+          "required": true,
+          "description": "A run config file in the project's configs folder."
+        }
+      },
+      "permission": "tune:operate",
+      "idempotent": false,
+      "undo": false,
+      "agent": "never"
+    }
+  },
+  "restricted": [
+    "dataset.build",
+    "run.submit",
+    "evaluation.run"
+  ],
+  "interfaces": [],
+  "events": {},
+  "tenant": {
+    "revision": 0
+  }
+}

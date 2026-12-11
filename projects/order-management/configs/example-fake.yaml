@@ -1,0 +1,31 @@
+# Example run on the offline fake provider: no keys, no cost.
+# Copy it per run and change provider/base_model for a real service.
+name: returns-assistant-v1
+provider: fake
+base_model: fake/llama-3.1-8b-instruct
+method: lora                    # lora or full
+hyperparameters:                # provider-neutral names; omit to use the provider's defaults
+  epochs: 3
+  learning_rate: 0.0002
+  lora_rank: 16
+  lora_alpha: 32
+provider_options: {}            # settings only this provider has (never put keys here)
+dataset: latest                 # a version hash, a unique prefix, or latest
+max_tokens: 4096                # per example; default is the base model's context length
+spend_cap_usd: 5                # refuse to submit if the estimate is higher
+seed: 0
+
+eval:
+  metrics:
+    - {name: judge, type: judge}            # model-scored 1-5 against the rubric, reported 0-1
+    - {name: exact, type: exact_match}      # normalized exact match with the reference
+    - {name: mentions_days, type: regex, pattern: '\b\d+\s+days?\b'}
+  sanity_set: configs/eval/sanity.jsonl   # general-ability checks; short exact answers
+  sanity_metric: exact
+  temperature: 0
+  max_tokens: 512
+
+gate:
+  metric: judge
+  min_improvement: 0.05         # tuned must beat base by at least this (0-1 scale)
+  max_sanity_drop: 0.05         # and lose no more than this on the sanity set

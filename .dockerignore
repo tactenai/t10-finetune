@@ -1,0 +1,15 @@
+# The image needs the Go code, its embedded files and the pack; not local data or tooling.
+.git
+.github
+bin
+backups
+projects
+data
+runs
+registry
+openspec
+*.db
+*.db-*
+.env
+**/.t10.test
+**/__pycache__

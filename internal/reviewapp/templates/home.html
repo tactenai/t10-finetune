@@ -1,0 +1,16 @@
+{{template "head" .}}{{with .Data}}
+<div class="page-head"><div><h1>Projects</h1><p>Each project has its own queue, guidelines, coverage targets, datasets and reviewers.</p></div></div>
+{{if .Mine}}<div class="card">
+  <div class="card-head"><b>Projects you review</b><span class="sub">{{len .Mine}} project{{if ne (len .Mine) 1}}s{{end}}</span></div>
+  <div class="table-wrap"><table><thead><tr><th>Project</th><th>Queue</th><th>Flagged</th><th>Approved this week</th><th>Coverage gaps</th></tr></thead><tbody>
+  {{range .Mine}}<tr class="link" onclick="if(!event.target.closest('a'))location.href=this.querySelector('a').href"><td><a href="/p/{{.Name}}/queue"><b>{{.Name}}</b></a></td><td>{{.Pending}}</td><td>{{.Flagged}}</td><td>{{.ApprovedWeek}}</td>
+    <td class="small">{{if .CoverageGaps}}{{join .CoverageGaps ", "}}{{else if .CoverageTotal}}<span class="tag good">all targets met</span>{{else}}<span class="muted">no targets set</span>{{end}}</td></tr>{{end}}
+  </tbody></table></div>
+</div>{{end}}
+{{if .Others}}<div class="card">
+  <div class="card-head"><b>Other projects</b><span class="sub">read only: you are not on their reviewer lists</span></div>
+  <div class="table-wrap"><table><thead><tr><th>Project</th><th>Queue</th><th>Reviewers</th></tr></thead><tbody>
+  {{range .Others}}<tr><td><a href="/p/{{.Name}}/queue">{{.Name}}</a></td><td>{{.Pending}}</td><td class="small">{{join .Reviewers ", "}}</td></tr>{{end}}
+  </tbody></table></div>
+</div>{{end}}
+{{end}}{{template "foot"}}

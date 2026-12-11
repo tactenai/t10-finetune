@@ -1,0 +1,41 @@
+# Quality settings for Chinese sales extraction records (see docs/sales.md).
+near_dup_threshold: 0.8          # character shingles: works on text without spaces
+rules:
+  scripts: [han, latin]          # Chinese plus ids and numbers
+  refusals: true
+  formatting: true
+  secrets_pii: true
+  extra_refusals: ['作为一个AI', '作为AI', '我无法', '抱歉，我不能', '我不能提供']
+  terminal_tools: [propose_mutations]   # the extractor's one call; code applies it
+# Gold utterances: training records must not copy them (eval_overlap).
+eval_sets: [data/gold/*.eval.jsonl]
+contamination_threshold: 0.8
+task_sets: [data/tasks/*.jsonl]  # scenario tasks hold each record's expected label
+sandboxes: configs/sandboxes.yaml
+held_out_packs: [meddicc-demo]   # evaluation only: builds refuse these records
+strict_builds: true              # fail a build that would silently drop an approved record
+extraction:
+  packs: configs/packs
+  worlds: data/worlds
+  gold: data/gold
+  min_utterance_chars: 2          # greetings such as 你好 are real utterances
+  max_utterance_chars: 200
+low_score: 3
+audit_rate: 0.1
+# Coverage cells are <intent>/<pack>/<clear|ambiguous>: approved records per cell.
+coverage:
+  LogAction/c74111/clear: 40
+  LogAction/c74111/ambiguous: 20
+  CloseTask/c74111/clear: 30
+  UpdateDimension/c74111/clear: 40
+  UpdatePerson/c74111/clear: 20
+  UpdatePerson/c74111/ambiguous: 10
+  UpsertStakeholder/c74111/clear: 20
+  FactChange/c74111/clear: 20
+  FactChange/c74111/ambiguous: 20
+  StageEvent/c74111/clear: 20
+  CreateTodo/c74111/clear: 30
+  DraftCollabTicket/c74111/clear: 20
+  Correct/c74111/clear: 20
+  Ask/c74111/clear: 10
+  ChitChat_NoOp/c74111/clear: 10

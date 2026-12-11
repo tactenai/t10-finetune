@@ -1,0 +1,31 @@
+# Quality pass settings. Cheap checks run first; the judge only scores what survives.
+near_dup_threshold: 0.8        # estimated similarity at or above which records are duplicates
+rules:
+  min_answer_chars: 10
+  max_answer_chars: 4000
+  scripts: [latin]             # writing systems allowed; remove to allow any
+  refusals: true
+  formatting: true             # missing answer, template tokens, unclosed code fences
+  secrets_pii: true
+  extra_refusals: []
+  banned_patterns: []
+  max_steps: 20                # sessions: assistant turns
+  max_repeated_calls: 3        # sessions: same tool with the same arguments
+# Evaluation data that training records must not overlap.
+eval_sets:
+  - data/examples/eval/returns-test.jsonl
+  - data/examples/eval/sanity.jsonl
+contamination_threshold: 0.8
+# Agent sessions (see docs/sessions.md).
+held_out_tasks:                # rollout task sets kept for evaluation
+  - data/tasks/curation-test.jsonl
+task_sets:                     # task sets sessions may name in task_id, for verification
+  - data/tasks/curation-train.jsonl
+sandboxes: configs/sandboxes.yaml
+low_score: 3                   # judge scores below this are flagged low-quality
+audit_rate: 0.1                # share of high-scoring records sampled for expert audit
+coverage:                      # category -> target number of approved records
+  returns: 50
+  shipping: 30
+  orders: 20
+  billing: 20

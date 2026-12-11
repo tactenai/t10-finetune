@@ -1,0 +1,7 @@
+{{template "head" .}}{{with .Data}}
+<div class="page-head"><div><h1>Datasets</h1><p>Dataset versions built in {{if $.Project}}project {{$.Project}}{{else}}this project{{end}} with <code>ft data build</code>, newest first. Same list as <code>ft data list</code>.</p></div></div>
+{{if .Versions}}<div class="card"><div class="table-wrap"><table><thead><tr><th>Version</th><th>Built</th><th>Train</th><th>Val</th><th>Test</th><th>Left out</th></tr></thead><tbody>
+{{range .Versions}}<tr class="link" onclick="if(!event.target.closest('a'))location.href=this.querySelector('a').href"><td><a href="{{base}}/datasets/{{.Version}}"><code>{{.Version}}</code></a></td><td class="small">{{.Created}}</td><td>{{.Train}}</td><td>{{.Val}}</td><td>{{.Test}}</td><td class="small muted">{{.Excluded}}</td></tr>{{end}}
+</tbody></table></div></div>
+{{else}}<div class="card card-pad muted">No dataset versions yet: approve records, then run <code>ft data build</code>.</div>{{end}}
+{{end}}{{template "foot"}}

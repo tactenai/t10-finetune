@@ -1,0 +1,433 @@
+package tunemodule
+
+import (
+	"bytes"
+	"context"
+	"crypto/hmac"
+	"crypto/rand"
+	"crypto/sha256"
+	"encoding/base64"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"html/template"
+	"net/http"
+	"net/url"
+	"os"
+	"sort"
+	"strings"
+	"time"
+
+	"github.com/xiant10/t10-modkit/httpjson"
+	"github.com/xiant10/t10-modkit/module"
+	o "github.com/xiant10/t10-modkit/ontology"
+
+	"t10-finetune/internal/artifacts"
+	"t10-finetune/internal/curation"
+)
+
+// EstimateLife is how long an estimate may be confirmed.
+const EstimateLife = 15 * time.Minute
+
+// jobLocks say what a kind may not run beside, in one project.
+var jobLocks = map[string]string{
+	"source.generate.seeds": "generate", "source.generate.docs": "generate", "source.distill": "generate",
+	"quality.run": "quality", "dataset.build": "dataset", "evaluation.run": "eval",
+}
+
+// tokenKey signs estimate tokens: the module's session key, or a key of this process.
+var tokenKey = func() []byte {
+	if k, err := base64.StdEncoding.DecodeString(os.Getenv("TUNE_SESSION_KEY")); err == nil && len(k) >= 16 {
+		return k
+	}
+	k := make([]byte, 32)
+	rand.Read(k)
+	return k
+}()
+
+// estimateToken binds a confirmation to the job, its inputs and its estimate.
+func estimateToken(j *curation.Job, est curation.JobEstimate) string {
+	sum := sha256.Sum256(j.Inputs)
+	m := hmac.New(sha256.New, tokenKey)
+	fmt.Fprintf(m, "%s|%x|%.6f|%s", j.ID, sum, est.USD, est.At.UTC().Format(time.RFC3339Nano))
+	return hex.EncodeToString(m.Sum(nil))
+}
+
+var (
+	errTokenExpired = errors.New("the estimate expired; start the job again for a new one")
+	errTokenWrong   = errors.New("this confirmation isn't for this job's current estimate")
+	errInputsDiffer = errors.New("the inputs changed since the estimate; start the job again for a new estimate")
+)
+
+// startJob queues a job in a project for an operator.
+func (s *Server) startJob(ctx context.Context, q *Req, kind string, inputs json.RawMessage) (*curation.Job, error) {
+	k, ok := JobKinds[kind]
+	if !ok {
+		return nil, fmt.Errorf("%w: unknown job kind %q", errBadRequest, kind)
+	}
+	if len(inputs) == 0 {
+		inputs = json.RawMessage(`{}`)
+	}
+	vol, ok := s.Files.(artifacts.Volume)
+	if !ok {
+		return nil, errors.New("jobs need the artifact volume")
+	}
+	dir, err := vol.ProjectDir(q.Caller.TenantID, q.Project.Name)
+	if err != nil {
+		return nil, err
+	}
+	if err := k.check(ctx, jobScope{Store: q.Store, Settings: q.Project.Settings, Dir: dir}, inputs); err != nil {
+		return nil, err
+	}
+	return q.Store.CreateJob(ctx, kind, lockFor(kind, inputs), inputs, map[string]any{}, q.Author)
+}
+
+// confirmJob queues an awaiting job again once its token and inputs match.
+func confirmJob(ctx context.Context, st *curation.Store, id, token string, inputs json.RawMessage) error {
+	j, err := st.Job(ctx, id)
+	if err != nil {
+		return err
+	}
+	if j.State != curation.JobAwaiting {
+		return fmt.Errorf("job %s is %s: %w", id, j.State, curation.ErrNotPending)
+	}
+	var est curation.JobEstimate
+	json.Unmarshal(j.Estimate, &est)
+	if len(inputs) > 0 && !sameJSONObject(inputs, j.Inputs) {
+		return errInputsDiffer
+	}
+	if time.Since(est.At) > EstimateLife {
+		return errTokenExpired
+	}
+	if !hmac.Equal([]byte(token), []byte(estimateToken(j, est))) {
+		return errTokenWrong
+	}
+	return st.ConfirmJob(ctx, id, est) // single-use: the job leaves awaiting
+}
+
+func sameJSONObject(a, b json.RawMessage) bool {
+	var x, y any
+	json.Unmarshal(a, &x)
+	json.Unmarshal(b, &y)
+	xa, _ := json.Marshal(x)
+	ya, _ := json.Marshal(y)
+	return string(xa) == string(ya)
+}
+
+func jobError(w http.ResponseWriter, err error) {
+	switch {
+	case errors.Is(err, curation.ErrJobConflict):
+		httpjson.Error(w, http.StatusConflict, "job_conflict", err.Error())
+	case errors.Is(err, errTokenExpired), errors.Is(err, errTokenWrong), errors.Is(err, errInputsDiffer):
+		httpjson.Error(w, http.StatusConflict, "estimate_changed", err.Error())
+	case errors.Is(err, errInvalidInputs):
+		httpjson.Error(w, http.StatusBadRequest, "invalid_params", err.Error())
+	default:
+		adminError(w, err)
+	}
+}
+
+// jobView is a job as the API shows it: the estimate's token only to operators, only while it
+// waits.
+func jobView(j *curation.Job, operator bool) map[string]any {
+	var est curation.JobEstimate
+	json.Unmarshal(j.Estimate, &est)
+	v := map[string]any{"id": j.ID, "kind": j.Kind, "state": j.State, "started_by": j.StartedBy, "progress": j.Progress,
+		"cost_usd": j.CostUSD, "error": j.Error, "inputs": j.Inputs, "result": j.Result, "created_at": j.CreatedAt,
+		"finished_at": j.FinishedAt, "cancel_requested": j.CancelRequested}
+	if j.State == curation.JobAwaiting {
+		v["estimate"] = est
+		if operator {
+			v["confirm_token"] = estimateToken(j, est)
+			v["confirm_by"] = est.At.Add(EstimateLife)
+		}
+	}
+	return v
+}
+
+// ---- API ----
+
+func (s *Server) apiStartJob(w http.ResponseWriter, r *http.Request) {
+	q, ok := s.project(w, r, NeedOperate)
+	if !ok {
+		return
+	}
+	var in struct {
+		Kind   string          `json:"kind"`
+		Inputs json.RawMessage `json:"inputs"`
+	}
+	if !httpjson.Decode(w, r, &in) {
+		return
+	}
+	j, err := s.startJob(r.Context(), q, in.Kind, in.Inputs)
+	if err != nil {
+		jobError(w, err)
+		return
+	}
+	module.Reply(w, http.StatusAccepted, jobView(j, true))
+}
+
+func (s *Server) apiJobs(w http.ResponseWriter, r *http.Request) {
+	q, ok := s.project(w, r, NeedSee)
+	if !ok {
+		return
+	}
+	js, err := q.Store.Jobs(r.Context(), 100)
+	if err != nil {
+		storeError(w, err)
+		return
+	}
+	out := []map[string]any{}
+	for _, j := range js {
+		v := jobView(j, q.Roles.Operate)
+		delete(v, "inputs")
+		out = append(out, v)
+	}
+	module.Reply(w, 200, map[string]any{"jobs": out})
+}
+
+func (s *Server) apiJob(w http.ResponseWriter, r *http.Request) {
+	q, ok := s.project(w, r, NeedSee)
+	if !ok {
+		return
+	}
+	j, err := q.Store.Job(r.Context(), r.PathValue("job"))
+	if err != nil {
+		storeError(w, err)
+		return
+	}
+	v := jobView(j, q.Roles.Operate)
+	v["log"] = j.Log
+	module.Reply(w, 200, v)
+}
+
+func (s *Server) apiConfirmJob(w http.ResponseWriter, r *http.Request) {
+	q, ok := s.project(w, r, NeedOperate)
+	if !ok {
+		return
+	}
+	var in struct {
+		Token  string          `json:"token"`
+		Inputs json.RawMessage `json:"inputs"`
+	}
+	if !httpjson.Decode(w, r, &in) {
+		return
+	}
+	if err := confirmJob(r.Context(), q.Store, r.PathValue("job"), in.Token, in.Inputs); err != nil {
+		jobError(w, err)
+		return
+	}
+	module.Reply(w, http.StatusAccepted, map[string]any{"queued": r.PathValue("job")})
+}
+
+func (s *Server) apiCancelJob(w http.ResponseWriter, r *http.Request) {
+	q, ok := s.project(w, r, NeedOperate)
+	if !ok {
+		return
+	}
+	if err := q.Store.CancelJob(r.Context(), r.PathValue("job")); err != nil {
+		storeError(w, err)
+		return
+	}
+	module.Reply(w, http.StatusAccepted, map[string]any{"cancelling": r.PathValue("job")})
+}
+
+// ---- The ontology's job actions ----
+
+// startJobAction queues the job behind a build, run or evaluation action, for an operator.
+// key is the dataset version or run the person acted on ("" for a project's action).
+func (s *Server) startJobAction(ctx context.Context, c module.Caller, project, action, key string, in o.Input) error {
+	q, err := s.scoped(ctx, c, project)
+	if err != nil {
+		return err
+	}
+	inputs := map[string]any{}
+	switch action {
+	case "run.submit":
+		inputs["settings"], inputs["dataset"] = settingsOf(strOf(in.Params["config"])), key
+	case "run.cancel", "evaluation.run":
+		inputs["run_id"] = key
+	}
+	b, _ := json.Marshal(inputs)
+	_, err = s.startJob(ctx, q, action, b)
+	if errors.Is(err, curation.ErrJobConflict) {
+		return o.Fail(409, "job_conflict", err.Error())
+	}
+	if errors.Is(err, errInvalidInputs) {
+		return o.Fail(400, "invalid_params", err.Error())
+	}
+	if errors.Is(err, curation.ErrNotFound) { // such as run settings the project doesn't have
+		return o.Fail(404, "not_found", err.Error())
+	}
+	return err
+}
+
+// ---- Pages ----
+
+var jobsBody = template.Must(template.New("jobs").Funcs(template.FuncMap{"json": func(b json.RawMessage) string { return string(b) }}).Parse(`
+{{if .Operator}}<div class="card"><h2>{{.V.T "Start a job" "启动作业"}}</h2>
+<form method="post" action="{{.Base}}/jobs">
+<label>{{.V.T "Kind" "类型"}} <select name="kind">{{range .Kinds}}<option>{{.}}</option>{{end}}</select></label>
+<label>{{.V.T "Inputs (JSON)" "参数（JSON）"}} <input name="inputs" value="{}" size="60"></label>
+<p class="mut">{{.V.T "Paid jobs first work out what they will cost; you confirm the estimate before anything is spent." "付费作业会先估算费用，你确认后才会开始花费。"}}</p>
+<button class="btn primary">{{.V.T "Start" "启动"}}</button></form></div>{{end}}
+<div class="card"><h2>{{.V.T "Jobs" "作业"}}</h2>
+{{if .Jobs}}<table class="rows"><tr><th>{{.V.T "Job" "作业"}}</th><th>{{.V.T "Kind" "类型"}}</th><th>{{.V.T "State" "状态"}}</th><th>{{.V.T "Progress" "进度"}}</th><th>{{.V.T "Cost" "费用"}}</th><th></th></tr>
+{{range .Jobs}}<tr><td><a href="{{$.Base}}/jobs/{{.ID}}">{{.ID}}</a></td><td>{{.Kind}}</td><td>{{.State}}</td><td class="mut">{{.Progress}}</td><td>${{printf "%.4f" .CostUSD}}</td><td></td></tr>{{end}}</table>
+{{else}}<p class="mut">{{.V.T "No jobs yet." "还没有作业。"}}</p>{{end}}</div>`))
+
+var jobBody = template.Must(template.New("job").Parse(`<div class="card">
+<h2>{{.J.Kind}} · {{.J.State}}</h2>
+<p>{{.V.T "Started by" "启动人"}} {{.J.StartedBy}} · ${{printf "%.4f" .J.CostUSD}}{{if .J.Error}} · <b>{{.J.Error}}</b>{{end}}</p>
+{{if .Estimate}}<div class="notice"><p>{{.V.T "Estimate" "估算"}}: <b>${{printf "%.4f" .Estimate.USD}}</b> — {{.Estimate.What}}{{if .Estimate.LimitUSD}} ({{.V.T "spend limit" "花费上限"}} ${{printf "%.2f" .Estimate.LimitUSD}}){{end}}</p>
+{{if .Expired}}<p>{{.V.T "This estimate expired. Cancel this job and start it again for a new one." "估算已过期。请取消此作业并重新启动，以获得新的估算。"}}</p>{{end}}
+{{if .Token}}<form method="post" action="{{.Base}}/jobs/{{.J.ID}}/confirm"><input type="hidden" name="token" value="{{.Token}}">
+<button class="btn primary">{{.V.T "Confirm and run" "确认并运行"}}</button></form>{{end}}</div>{{end}}
+{{if and .Operator (or (eq (print .J.State) "queued") (eq (print .J.State) "running") (eq (print .J.State) "awaiting_confirmation"))}}
+<form method="post" action="{{.Base}}/jobs/{{.J.ID}}/cancel"><button class="btn">{{.V.T "Cancel" "取消"}}</button></form>{{end}}
+<pre class="log">{{.J.Log}}</pre></div>`))
+
+func jobsBase(tenant, project string) string {
+	return "/t/" + url.PathEscape(tenant) + "/p/" + url.PathEscape(project)
+}
+
+// pageProject is the person and project on a project page.
+func (s *Server) pageProject(w http.ResponseWriter, r *http.Request, need Need) (*Req, module.View, bool) {
+	c, ok := s.personPage(w, r)
+	if !ok {
+		return nil, module.View{}, false
+	}
+	if r.PathValue("tenant") != c.TenantID {
+		http.NotFound(w, r)
+		return nil, module.View{}, false
+	}
+	q, err := s.scoped(r.Context(), c, r.PathValue("project"))
+	if err != nil {
+		http.NotFound(w, r)
+		return nil, module.View{}, false
+	}
+	v := s.View(r, c)
+	if need == NeedOperate && !q.Roles.Operate {
+		s.Page(w, r, v, module.Page{Title: v.T("Jobs", "作业"), Section: "jobs", Error: needMessage(NeedOperate, q.Project)})
+		return nil, v, false
+	}
+	return q, v, true
+}
+
+func (s *Server) jobsPage(w http.ResponseWriter, r *http.Request) {
+	q, v, ok := s.pageProject(w, r, NeedSee)
+	if !ok {
+		return
+	}
+	js, err := q.Store.Jobs(r.Context(), 100)
+	kinds := make([]string, 0, len(JobKinds))
+	for k, def := range JobKinds {
+		if def.unavailable == "" {
+			kinds = append(kinds, k)
+		}
+	}
+	sort.Strings(kinds)
+	base := jobsBase(q.Caller.TenantID, q.Project.Name)
+	page := module.Page{Title: v.T("Jobs", "作业") + " · " + q.Project.Name, Section: "jobs", Notice: r.URL.Query().Get("notice"), Error: r.URL.Query().Get("error")}
+	var b bytes.Buffer
+	if err == nil {
+		err = jobsBody.Execute(&b, map[string]any{"V": v, "Base": base, "Jobs": js, "Kinds": kinds, "Operator": q.Roles.Operate})
+	}
+	if err != nil {
+		page.Error = err.Error()
+	}
+	page.Body = template.HTML(b.String())
+	s.Page(w, r, v, page)
+}
+
+func (s *Server) jobPage(w http.ResponseWriter, r *http.Request) {
+	q, v, ok := s.pageProject(w, r, NeedSee)
+	if !ok {
+		return
+	}
+	j, err := q.Store.Job(r.Context(), r.PathValue("job"))
+	if err != nil {
+		http.NotFound(w, r)
+		return
+	}
+	data := map[string]any{"V": v, "Base": jobsBase(q.Caller.TenantID, q.Project.Name), "J": j, "Operator": q.Roles.Operate}
+	if j.State == curation.JobAwaiting {
+		var est curation.JobEstimate
+		json.Unmarshal(j.Estimate, &est)
+		data["Estimate"] = est
+		if time.Since(est.At) > EstimateLife {
+			data["Expired"] = true
+		} else if q.Roles.Operate {
+			data["Token"] = estimateToken(j, est)
+		}
+	}
+	page := module.Page{Title: j.Kind, Section: "jobs", Notice: r.URL.Query().Get("notice"), Error: r.URL.Query().Get("error")}
+	var b bytes.Buffer
+	if err := jobBody.Execute(&b, data); err != nil {
+		page.Error = err.Error()
+	}
+	page.Body = template.HTML(b.String())
+	s.Page(w, r, v, page)
+}
+
+func (s *Server) jobsStart(w http.ResponseWriter, r *http.Request) {
+	q, v, ok := s.pageProject(w, r, NeedOperate)
+	if !ok {
+		return
+	}
+	base := jobsBase(q.Caller.TenantID, q.Project.Name)
+	j, err := s.startJob(r.Context(), q, strings.TrimSpace(r.FormValue("kind")), json.RawMessage(r.FormValue("inputs")))
+	if err != nil {
+		redirect(w, r, base+"/jobs", "error", err.Error())
+		return
+	}
+	redirect(w, r, base+"/jobs/"+j.ID, "notice", v.T("Started. A paid job shows its estimate here first.", "已启动。付费作业会先在这里显示估算。"))
+}
+
+func (s *Server) jobConfirm(w http.ResponseWriter, r *http.Request) {
+	q, v, ok := s.pageProject(w, r, NeedOperate)
+	if !ok {
+		return
+	}
+	back := jobsBase(q.Caller.TenantID, q.Project.Name) + "/jobs/" + url.PathEscape(r.PathValue("job"))
+	if err := confirmJob(r.Context(), q.Store, r.PathValue("job"), r.FormValue("token"), nil); err != nil {
+		redirect(w, r, back, "error", err.Error())
+		return
+	}
+	redirect(w, r, back, "notice", v.T("Confirmed; it runs next.", "已确认，即将运行。"))
+}
+
+func (s *Server) jobCancel(w http.ResponseWriter, r *http.Request) {
+	q, v, ok := s.pageProject(w, r, NeedOperate)
+	if !ok {
+		return
+	}
+	back := jobsBase(q.Caller.TenantID, q.Project.Name) + "/jobs/" + url.PathEscape(r.PathValue("job"))
+	if err := q.Store.CancelJob(r.Context(), r.PathValue("job")); err != nil {
+		redirect(w, r, back, "error", err.Error())
+		return
+	}
+	redirect(w, r, back, "notice", v.T("Cancelling.", "正在取消。"))
+}
+
+// tenantJobs is the Jobs section: each project's jobs page.
+func (s *Server) tenantJobs(w http.ResponseWriter, r *http.Request) {
+	c, ok := s.personPage(w, r)
+	if !ok {
+		return
+	}
+	v := s.View(r, c)
+	ps, err := s.visibleProjects(r.Context(), c)
+	var b strings.Builder
+	b.WriteString(`<div class="card"><table class="rows">`)
+	for _, p := range ps {
+		fmt.Fprintf(&b, `<tr><td><a href="%s/jobs">%s</a></td></tr>`, template.HTMLEscapeString(jobsBase(c.TenantID, p.Name)), template.HTMLEscapeString(p.Name))
+	}
+	b.WriteString(`</table></div>`)
+	page := module.Page{Title: v.T("Jobs", "作业"), Section: "jobs", Body: template.HTML(b.String())}
+	if err != nil {
+		page.Error = err.Error()
+	}
+	s.Page(w, r, v, page)
+}

@@ -1,0 +1,6 @@
+User: My package says delivered but I don't have it.
+Assistant: I'm sorry about that. Please check with neighbours and around your door first.
+If it still hasn't turned up within 48 hours, reply here and we'll open a carrier claim.
+---
+User: Is store credit ever going to expire?
+Assistant: No, store credit never expires.

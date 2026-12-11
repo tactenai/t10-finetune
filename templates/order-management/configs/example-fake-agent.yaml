@@ -1,0 +1,35 @@
+# Example agent run on the offline fake provider: trains on approved sessions and evaluates
+# the model as an agent (rollouts in the curation sandbox). No keys, no cost.
+name: curation-agent-v1
+provider: fake
+base_model: fake/llama-3.1-8b-instruct
+method: lora                    # lora or full
+hyperparameters:                # provider-neutral names; omit to use the provider's defaults
+  epochs: 3
+  learning_rate: 0.0002
+  lora_rank: 16
+  lora_alpha: 32
+provider_options: {}            # settings only this provider has (never put keys here)
+dataset: latest                 # a version hash, a unique prefix, or latest
+max_tokens: 4096                # per example; default is the base model's context length
+spend_cap_usd: 5                # refuse to submit if the estimate is higher
+seed: 0
+
+eval:
+  mode: rollout
+  rollout:
+    tasks: data/tasks/curation-test.jsonl   # held-out tasks with verifiers (never trained on)
+    sandboxes: configs/sandboxes.yaml
+    attempts: 1
+    limits: {steps: 12, tokens: 32000, seconds: 120, disallowed_tools: [suggest_guideline]}
+    spend_limit_usd: 2
+  metrics:
+    - {name: exact, type: exact_match}      # for the chat sanity set
+  sanity_set: configs/eval/sanity.jsonl
+  sanity_metric: exact
+  temperature: 0
+
+gate:
+  min_success_improvement: 0.1  # tuned must solve at least 10 points more of the tasks
+  max_invalid_call_increase: 0  # and make invalid tool calls no more often
+  max_sanity_drop: 0.05         # and lose no more than this on the sanity set

@@ -1,0 +1,32 @@
+# Train the capture extractor on the offline fake provider and score it on the gold sets
+# (docs/evaluation.md#extraction-evaluation-sales-capture-extractor). No keys, no cost: both sides of the evaluation are an
+# offline keyword extractor, so the gate rejects (nothing improved). Use it to check the loop.
+name: kuaidan-extractor-fake
+provider: fake
+base_model: fake/qwen2.5-7b-instruct
+method: lora
+hyperparameters: {epochs: 2, learning_rate: 0.0002, lora_rank: 16, lora_alpha: 32}
+provider_options: {}
+dataset: latest
+max_tokens: 8192                # extraction contexts carry the roster and deal summaries
+spend_cap_usd: 5
+seed: 0
+
+eval:
+  mode: extraction
+  extraction:
+    gold: [data/gold/c74111-3.jsonl, data/gold/meddicc-demo-1.jsonl]
+    sandbox: sales
+  metrics:
+    - {name: exact, type: exact_match}   # for the sanity set
+  sanity_set: configs/eval/sanity-zh.jsonl
+  sanity_metric: exact
+  temperature: 0
+
+gate:
+  min_f1_improvement: 0.05      # tuned F1 on C74111 must beat base by 5 points
+  max_guess_increase: 0         # and guess on ambiguous names no more often
+  max_invalid_increase: 0       # and make invalid calls no more often
+  held_out_floor: 0.3           # placeholder: set with the methodology owner
+  max_held_out_drop: 0.05       # the held-out pack may not fall more than this below base
+  max_sanity_drop: 0.05

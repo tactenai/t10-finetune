@@ -1,0 +1,164 @@
+# Tacten Tune as a t10 module
+
+This repo is also the `tune` module of the t10 platform: a t10-template project adds it as a module in a repo of its own. Reviewers sign in to a tenant and review in the t10 frame; t10 agents work on curation data through `tune_*` tools with a person's rights; operators start dataset builds, fine-tuning runs and evaluations as jobs a worker runs. The `ft` CLI keeps working on local projects as before.
+
+## Add it to a project
+
+In a project made from t10-template (v0.16.0 or later):
+
+```sh
+make new-module ID=tune SERVICE=t10-tune PORT=18120 REPO=https://github.com/xiant10/t10-finetune
+# pin the image CI published (its log prints the line), in modules/tune/versions.env:
+#   T10_TUNE=ghcr.io/xiant10/t10-tune:sha-<commit>@sha256:<digest>
+make sync-module MODULE=tune          # copies the pack (module.env, catalog, ontology, secrets) from the image
+```
+
+Then give it its worker and its artifact volume, in `modules/tune/compose/base.yml`:
+
+```yaml
+services:
+  t10-tune:
+    volumes:
+      - tune-artifacts:/var/lib/t10-tune
+  t10-tune-worker:
+    command: ["worker"]
+    volumes:
+      - tune-artifacts:/var/lib/t10-tune
+volumes:
+  tune-artifacts:
+```
+
+The service and the worker share the volume, so they run on one host (a ReadWriteOnce volume on Kubernetes). Then:
+
+```sh
+make secrets-init                     # TUNE_DB_PASSWORD, TUNE_SESSION_KEY and the rest of the standard ones
+make up && make check && make smoke
+```
+
+`RIVER_API_KEY` (for River fine-tuning runs) and `TUNE_LLM_API_KEY` are optional secrets from the pack; paste them into `site/secrets/<env>.env` when you use them. A tenant administrator then gives people the role templates `viewer`, `reviewer`, `operator` or `admin` (Tacten Tune), and makes projects on the app's **Set up** page, choosing each project's reviewers and operators there.
+
+To work on the module's code from the project: `make clone` checks this repo out into `modules/tune/src/`, and `DEV=1 make up` builds it from there.
+
+## Settings
+
+| Setting | Where | Default |
+| --- | --- | --- |
+| `TUNE_PUBLIC_URL`, `TUNE_PORT` | `modules/tune/config/<layer>/settings.env` (made by `new-module`) | |
+| `TUNE_ARTIFACT_ROOT` | the image | `/var/lib/t10-tune` |
+| `TUNE_LLM_URL` | the image | `http://ai-gateway-llm:18080/v1`: the foundation's gateway, called with the module's service token. **Not usable yet**: checked in a running stack (December 2026), the gateway answers `401 invalid API key` for a module's service token, so use a direct endpoint (below) or fake jobs until the foundation lets a module's own token call it |
+| `FT_LLM_BASE_URL` (+ secret `TUNE_LLM_API_KEY`) | `modules/tune/config/t10-tune-worker.env` | unset; set both to call a direct OpenAI-compatible endpoint: what paid jobs need today (see `TUNE_LLM_URL`). A project then names its model in its settings |
+| `RIVER_API_KEY` | secret | unset; River runs refuse to start without it |
+| `FT_RIVER_TRAIN_PRICE_PER_M` | `modules/tune/config/t10-tune-worker.env` | unset; USD per million training tokens, from your River console. Without it a River run's cost can't be estimated, and the module refuses to start it |
+
+A project's own settings (models, prices, spend limits) are on the project, from its template's `ft.yaml`; its quality settings and run configs are files in its folder on the volume (`<tenant>/<project>/configs/`), copied from the template.
+
+## The gates
+
+| Gate | Where | Command |
+| --- | --- | --- |
+| 1. Unit | this repo (and its CI) | `make image-test`: the image's test stage beside Postgres 17, so the store's tests run on SQLite and Postgres |
+| 2. Alone | a project | `make contract MODULE=tune`: the pack, the service with stand-in tokens, and the ontology conformance suite |
+| 3. Integrated | a project | `make up && make smoke` |
+| 4. Server | a project | `make release`-style pin of the published image, `make check ENV=<env>`, `make deploy`, `make smoke ENV=<env>` |
+
+## Jobs
+
+Operators start jobs from a project's **Jobs** page (or `POST /v1/projects/<project>/jobs`, or the ontology's `dataset.build`, `run.submit`, `run.cancel` and `evaluation.run` actions): `dataset.build`, `quality.run`, `source.generate.seeds`, `source.generate.docs`, `source.distill`, `run.submit`, `run.refresh`, `run.cancel` and `evaluation.run`. Each runs the same operation as the CLI command of that name (`internal/ops`), in the project's folder on the volume.
+
+A paid job runs twice. Its first pass stops at its first cost and shows the estimate and the spend limit; an operator confirms it (a token bound to the job, its inputs and that estimate, good for 15 minutes and once), and the job runs, refusing if the estimate has grown. Free jobs, such as a dataset build, just run. Jobs can be cancelled; a job whose worker stops is marked interrupted and never run again unless someone starts it again. Between jobs the worker polls unfinished fine-tuning runs, so a run submitted before a restart keeps its provider job.
+
+### What a job takes
+
+A job runs with the worker's rights, beside every tenant's files and the deployment's keys, so its inputs can only name things in its own project. Any other field is refused with `400 invalid_params`, and a name the project doesn't have with `404 not_found`; no job is made. The worker checks again before it runs one.
+
+| Kind | Inputs |
+| --- | --- |
+| `source.generate.seeds` | `seed_ids` (records in the project), `n`, `seeds_per_call`, `category`, `instructions` |
+| `source.generate.docs` | Not available in the app yet: it needs uploaded files |
+| `source.distill` | `limit` |
+| `quality.run` | `no_judge`, `rescore` |
+| `dataset.build` | `seed`, `train`, `val`, `test` |
+| `run.submit` | `settings` (a run config in the project's `configs/` or `configs/runs/`, by file name without `.yaml`) or `from` (a run to run again); `dataset` (a full version or "latest"; by default the one the config names) |
+| `run.refresh`, `run.cancel`, `evaluation.run` | `run_id` |
+
+Every kind also takes `fake` (the offline model: no keys, no cost) and `spend_limit`, which may lower the project's limit but not raise it.
+
+These stay CLI-only, where they run with your own rights on your own machine: file paths (`ft source generate docs`, `--seed-file`, `--config`, `--root`), and `ft eval run`'s `--endpoint`, `--tuned-model` and `--key-env`, which would let an operator send any of the worker's keys to any address. An evaluation in the module uses the endpoint its provider gave.
+
+## Upstream: what the foundation would need
+
+- **Model calls from a module's own work.** `ai-gateway-llm` accepts agents' delegated tokens and its own API key, not a module's service token (`401 invalid API key`), so a module's background jobs can't call models through it and keep their calls in its audit. The module falls back to a direct endpoint. Wanted: a service token with audience `ai-gateway-llm` for module accounts (a `GRANT_AUDIENCES`-like key for the service itself), or a gateway key per module.
+- **`make reload` for a module in its own repo** fails in t10-template v0.16.0's `platform/scripts/reload.sh` (`$2: unbound variable`); `make up` rebuilds instead.
+
+## What stays CLI-only
+
+`ft project migrate`, `ft data restore`, `ft registry check`, `ft agent mcp` (stdio tools for a local workspace), `ft review serve` (the local app), and the commands that only read or write local files (`ft data export`, `ft data backup`). To move a local project into a tenant: make an empty project on the **Set up** page, then, with a tenant administrator's token in `FT_TUNE_TOKEN`:
+
+```sh
+ft --project sales tenant import --url https://tune.example.com --into sales
+```
+
+It copies the store (records with every revision, review history, proposals, guidelines, rounds) and the dataset versions, and lists the authors who aren't members of the tenant: their names stay, marked imported.
+
+## The image
+
+`make image` builds `t10-tune:dev`; `make image-test` runs its test stage beside a throwaway Postgres 17, as a t10 project's `make test` does for a module built in the project. A module in its own repo runs that gate here and in this repo's CI; the project runs the others (`make contract`, `make up`, `make smoke`).
+
+| Stage | Base | Holds |
+| --- | --- | --- |
+| `build` | `golang:1.27.4-alpine` | `t10-tune`, built from `./cmd/t10-tune` |
+| `test` | the build stage, plus `python3` | gofmt, vet, and every package's tests; River's adapter tests run against its mocked client |
+| runtime | `python:3.12-slim` | `t10-tune`, the pack at `/module`, and river-client 0.24.0 in `/opt/river` (`RIVER_CLIENT_VERSION` build argument) |
+
+The runtime image is about 700 MB (698 MB on linux/arm64, December 2026), most of it river-client's dependencies (335 MB). It is Debian, not Alpine: river-client publishes wheels for glibc only, and on musl it builds from source with Rust.
+
+## Agent tools
+
+t10 agents reach Tacten Tune through `ai-gateway-tools`, always for a signed-in person and with that person's rights. The tools are the ontology's generated `tune_*` tools, plus `tune_projects`. Records, edits, guidelines, datasets, runs, evaluations and models are object types; references look like `tune:record:<project>.<record id>`.
+
+| Tool | Grant action | Does |
+| --- | --- | --- |
+| `tune_projects` | `tune:read` | The projects the person can open, and whether they review or operate each |
+| `tune_describe` | `tune:read` | The object types, their properties and links, and the actions an agent may take or propose |
+| `tune_search`, `tune_get`, `tune_links` | `tune:read` | Search a type (with `filter`, free text `q`, sort and paging), read one object with its links and the actions open on it, page a link |
+| `tune_act` | `tune:act` | Apply an `undoable` action now: a new draft record, a guideline suggestion |
+| `tune_propose` | `tune:propose` | Draft a `propose` action for the person to confirm: an edit to a record |
+| `tune_activity`, `tune_withdraw` | `tune:read`, `tune:propose` | The person's open drafts and what agents did for them; undo an applied action or drop a draft |
+
+What an agent may do, by tier:
+
+| Action | Tier | Notes |
+| --- | --- | --- |
+| `record.create_draft` (on a project) | undoable | The draft goes through the automatic checks and review like any draft. Undoing it removes it while nobody has worked on it; after an edit, review or proposal it answers `undo_conflict` |
+| `guideline.suggest` (on a project) | undoable | Takes effect only if a reviewer accepts it; undoing withdraws it while pending |
+| `record.propose_edit` (on a record) | propose | The person confirms the draft; it then becomes a pending edit that a project reviewer accepts or rejects. The record doesn't change until then |
+| `record.approve`, `record.request_changes`, `record.reject`, `record.edit`, `edit.accept`, `edit.reject`, `guideline.publish` | never | Reviewers only, and only in projects they're listed as reviewers of |
+| `dataset.build`, `run.submit`, `run.cancel`, `evaluation.run` | never, restricted | Operators only; they spend money or provider time |
+
+A record's answer for an agent holds its messages as JSON, its open quality flags, its judge score, how many edits are pending, and the project's current review guidelines.
+
+### From the CLI's stdio tools
+
+`ft agent mcp` keeps serving the stdio tools for a local workspace. In the module they map to:
+
+| stdio tool | In the module |
+| --- | --- |
+| `list_records` | `tune_search` with `type: record` and a filter on `state`, `category`, `origin` or `project` |
+| `get_record` | `tune_get` on `tune:record:<project>.<id>` |
+| `propose_edit` | `tune_propose` with `record.propose_edit` (the new final answer and why). It replaces the final answer only; an edit to tool calls stays in the review app |
+| `create_draft` | `tune_act` with `record.create_draft` on `tune:project:<project>` |
+| `suggest_guideline` | `tune_act` with `guideline.suggest` on `tune:project:<project>` |
+| `list_proposals` | `tune_search` with `type: edit` |
+| `agent_propose`, `agent_bulk` | Not offered: they call a model and spend money. Bulk agent edits start from the review app |
+
+### Try it alone
+
+`make alone MODULE=tune` in a t10 project runs the module with its own Postgres and example projects `sales` (the standalone person reviews and operates it) and `support` (someone else reviews it). With `U` its address:
+
+```sh
+curl -s -H 'Authorization: Bearer person' $U/v1/access
+curl -s -H 'Authorization: Bearer agent' -H 'Content-Type: application/json' $U/mcp \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"tune_search","arguments":{"type":"record","filter":{"property":"state","op":"eq","value":"needs_review"}}}}'
+curl -s -H 'Authorization: Bearer agent' -H 'Content-Type: application/json' $U/mcp \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"tune_act","arguments":{"action":"record.create_draft","object":"tune:project:sales","revision":1,"request_id":"try-it-001","params":{"user":"下周的会议改到周四了吗？","assistant":"{\"meetings\":[{\"when\":\"周四\"}]}","category":"capture"}}}}'
+```

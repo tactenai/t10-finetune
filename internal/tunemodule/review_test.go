@@ -141,6 +141,12 @@ func TestDatasetAndRunLists(t *testing.T) {
 	if code, body := call(t, f.h, "GET", "/t/ten_acme/projects", reviewer, ""); code != 200 || !strings.Contains(body, "/t/ten_acme/p/sales/review/queue") {
 		t.Fatalf("projects %d", code)
 	}
+	if _, body := call(t, f.h, "GET", "/t/ten_acme/projects", reviewer, ""); strings.Contains(body, "admin#new-project") {
+		t.Fatal("a reviewer is offered New project")
+	}
+	if _, body := call(t, f.h, "GET", "/t/ten_acme/projects", "person", ""); !strings.Contains(body, `href="/t/ten_acme/admin#new-project"`) {
+		t.Fatal("the tenant admin isn't offered New project on Projects")
+	}
 }
 
 // A page posted from another site carries the reviewer's session cookie but is refused, and

@@ -221,7 +221,7 @@ var adminBody = template.Must(template.New("admin").Parse(`
 <td><a href="{{$.Base}}p/{{.Name}}/settings">{{$.V.T "Members" "成员"}}</a></td></tr>{{end}}</table>
 {{else}}<p class="mut">{{.V.T "No projects yet." "还没有项目。"}}</p>{{end}}
 </div>
-<div class="card">
+<div class="card" id="new-project">
 <h2>{{.V.T "New project" "新建项目"}}</h2>
 <form method="post" action="{{.Base}}admin/projects">
 <label>{{.V.T "Name (lower-case, with hyphens)" "名称（小写字母和连字符）"}} <input name="name" required pattern="[a-z0-9]+(-[a-z0-9]+)*"></label>

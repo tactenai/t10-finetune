@@ -14,7 +14,9 @@ var projectsBody = template.Must(template.New("projects").Parse(`<div class="car
 {{if .Rows}}<table class="rows"><tr><th>{{.V.T "Project" "项目"}}</th><th>{{.V.T "Template" "模板"}}</th><th>{{.V.T "Reviewers" "审核人"}}</th><th>{{.V.T "Operators" "操作员"}}</th><th></th></tr>
 {{range .Rows}}<tr><td><a href="{{.Link}}/queue">{{.Name}}</a></td><td>{{.Template}}</td><td>{{.Reviewers}}</td><td>{{.Operators}}</td>
 <td>{{if .Operate}}<a href="{{.Uploads}}">{{$.V.T "Import data" "导入数据"}}</a> {{end}}{{if $.Admin}}<a href="{{$.Base}}p/{{.Name}}/settings">{{$.V.T "Members" "成员"}}</a>{{end}}</td></tr>{{end}}</table>
-{{else}}<p class="mut">{{.V.T "No projects you can open yet." "还没有你可以打开的项目。"}}</p>{{end}}</div>`))
+{{else if .Admin}}<p class="mut">{{.V.T "No projects yet. Make the first one with New project." "还没有项目。点击“新建项目”创建第一个。"}}</p>
+{{else}}<p class="mut">{{.V.T "No projects you can open yet. An administrator makes projects and chooses their reviewers and operators." "还没有你可以打开的项目。管理员负责创建项目并选择审核人和操作员。"}}</p>{{end}}
+{{if .Admin}}<p><a class="button primary" href="{{.Base}}admin#new-project">{{.V.T "New project" "新建项目"}}</a></p>{{end}}</div>`))
 
 var artifactsBody = template.Must(template.New("artifacts").Parse(`<div class="card">
 {{if .Rows}}<table class="rows"><tr><th>{{.V.T "Project" "项目"}}</th>{{range .Cols}}<th>{{index . 1}}</th>{{end}}<th>{{.V.T "Created" "创建时间"}}</th><th></th></tr>

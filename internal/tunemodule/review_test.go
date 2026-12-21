@@ -103,20 +103,20 @@ func TestNavigationPerRole(t *testing.T) {
 	keys := func(token string) string {
 		_, body := call(t, f.h, "GET", "/v1/me/nav", token, "")
 		var keys []string
-		for _, k := range []string{"review", "projects", "datasets", "runs", "jobs", "admin"} {
+		for _, k := range []string{"review", "projects", "datasets", "evaluations", "models", "runs", "jobs", "admin"} {
 			if strings.Contains(body, `"key":"`+k+`"`) {
 				keys = append(keys, k)
 			}
 		}
 		return strings.Join(keys, ",")
 	}
-	if got := keys(reviewer); got != "review,projects,datasets" {
+	if got := keys(reviewer); got != "review,projects,datasets,evaluations,models" {
 		t.Errorf("reviewer: %s", got)
 	}
-	if got := keys("person@usr_o:tune:read,tune:operate"); got != "review,projects,datasets,runs,jobs" {
+	if got := keys("person@usr_o:tune:read,tune:operate"); got != "review,projects,datasets,evaluations,models,runs,jobs" {
 		t.Errorf("operator: %s", got)
 	}
-	if got := keys("person"); got != "review,projects,datasets,runs,jobs,admin" {
+	if got := keys("person"); got != "review,projects,datasets,evaluations,models,runs,jobs,admin" {
 		t.Errorf("tenant admin: %s", got)
 	}
 	_, body := call(t, f.h, "GET", "/v1/me/nav", reviewer, "")

@@ -79,6 +79,16 @@ type Provider struct {
 }
 
 func init() {
+	providers.RegisterMissing(Name, func() []string {
+		var out []string
+		// Without the price there is no estimate to confirm, so the module can't start a run.
+		for _, v := range []string{"RIVER_API_KEY", "FT_RIVER_TRAIN_PRICE_PER_M"} {
+			if strings.TrimSpace(os.Getenv(v)) == "" {
+				out = append(out, v)
+			}
+		}
+		return out
+	})
 	providers.Register(Name, func(o providers.Options) (providers.Provider, error) {
 		if _, err := providers.Credential("RIVER_API_KEY"); err != nil {
 			return nil, err

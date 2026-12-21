@@ -35,7 +35,9 @@ func LoadRun(e *Env, ref string) (*runs.Manifest, error) {
 // exactly the same config, dataset version and seed (ft run resubmit, From set).
 type SubmitInput struct {
 	Config string `json:"config,omitempty"` // a run config file
-	From   string `json:"from,omitempty"`   // a run ID or manifest to run again
+	// ConfigText is a run config itself, in place of a file.
+	ConfigText []byte `json:"-"`
+	From       string `json:"from,omitempty"` // a run ID or manifest to run again
 	// Dataset is the dataset version to train on, in place of the config's; a run submitted
 	// again (From) always uses its own.
 	Dataset string `json:"dataset,omitempty"`
@@ -59,9 +61,14 @@ func SubmitRun(ctx context.Context, e *Env, in SubmitInput) (*runs.Manifest, err
 		}
 		c := m.Config
 		cfg, from = &c, m.RunID
-	case in.Config != "":
+	case in.Config != "" || in.ConfigText != nil:
 		var err error
-		if cfg, err = runs.LoadConfig(in.Config); err != nil {
+		if in.ConfigText != nil {
+			cfg, err = runs.ParseConfig(in.ConfigText)
+		} else {
+			cfg, err = runs.LoadConfig(in.Config)
+		}
+		if err != nil {
 			return nil, err
 		}
 		if in.Dataset != "" {

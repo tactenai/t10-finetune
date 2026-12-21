@@ -48,7 +48,7 @@ Each job kind in `tunemodule` gets an input type of its own, a strict decoder (u
 
 ### 2. A run's settings and dataset are fixed when the job is created
 
-For `run.submit`, the service reads the named settings, resolves `latest` to a version, and stores the settings' YAML and the version in the job's inputs. `ops.SubmitInput` gains a field for the config's text beside `Config`. The existing estimate token already covers the inputs, so confirming now means confirming that content. The `run.submit` action keeps its `config` parameter (a path such as `configs/example-fake.yaml`): it is matched to a settings name by its file name, so the ontology contract doesn't change.
+For `run.submit`, the service reads the named settings, resolves `latest` to a version, and stores the settings' YAML and the version in the job's inputs as `fixed`, which is refused from anyone else. `ops.SubmitInput` gains a field for the config's text beside `Config`. The existing estimate token already covers the inputs, so confirming now means confirming that content; a person confirming may send back the inputs they gave, without `fixed`. The `run.submit` action keeps its `config` parameter (a path such as `configs/example-fake.yaml`): it is matched to a settings name by its file name, so the ontology contract doesn't change.
 
 *Alternative: hash the settings and refuse the confirmation if they changed.* Rejected: it makes the operator start again for an edit that wasn't meant for this run.
 
@@ -56,7 +56,7 @@ For `run.submit`, the service reads the named settings, resolves `latest` to a v
 
 The form edits the file's YAML node tree and writes it back through a temporary file and a rename, so comments and fields the form doesn't show survive. The form carries the file's SHA-256, and a save with a different one is refused. Names match `[a-z0-9]+(-[a-z0-9]+)*`. New settings go to `configs/runs/<name>.yaml`; the list also reads template settings in `configs/*.yaml` that parse as run configs (so `quality.yaml` and `sandboxes.yaml` are left out).
 
-Templates' river settings say `provider: river`; the form offers the providers the binary has. File fields inside the evaluation settings (`sanity_set`, `tasks`, `sandboxes`) are chosen from the project's files.
+Templates' river settings say `provider: river`; the form offers the providers the binary has. File fields inside the evaluation settings (`sanity_set`, `tasks`, `sandboxes`) are chosen from the project's files. `runs.ParseConfigIn` checks that every file named stays in the project before the validator opens any. Uploaded files may be used only for the sanity set, since task sets and sandboxes also say what to run. A file the settings already named may be missing (gold sets are exported later); a newly chosen one must exist. An upload in use can't be deleted.
 
 *Alternative: a Postgres table.* Better for history, but the worker, `runs.LoadConfig` and the templates all work with files, and it would need a migration shared with SQLite.
 
@@ -84,7 +84,7 @@ Evaluations and Models are visible to everyone who can open the project, because
 
 ### 7. Provider readiness is reported by the worker
 
-Keys are in the worker's environment, not the service's, so the service can't check them. The worker writes which providers are ready, and what is missing by setting name, to a small file at the volume's root when it starts. The service reads it. The file holds names and yes or no, never a value. When it is missing, the page says readiness is unknown and starting a run is still allowed, since the worker checks again.
+Keys are in the worker's environment, not the service's, so the service can't check them. The worker writes which providers are ready, and what is missing by setting name, to a small file (`.providers.json`) at the volume's root when it starts. The service reads it. The file holds names and yes or no, never a value. When it is missing, the page says readiness is unknown and starting a run is still allowed, since the worker checks again.
 
 ## Risks / Trade-offs
 

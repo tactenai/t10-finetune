@@ -15,7 +15,6 @@ import (
 	"net/http"
 	"net/url"
 	"os"
-	"sort"
 	"strings"
 	"time"
 
@@ -76,6 +75,11 @@ func (s *Server) startJob(ctx context.Context, q *Req, kind string, inputs json.
 	if err := k.check(ctx, sc, inputs); err != nil {
 		return nil, err
 	}
+	if k.fix != nil {
+		if inputs, err = k.fix(sc, inputs); err != nil {
+			return nil, err
+		}
+	}
 	return q.Store.CreateJob(ctx, kind, lockFor(kind, inputs), inputs, map[string]any{}, q.Author)
 }
 
@@ -100,8 +104,15 @@ func confirmJob(ctx context.Context, st *curation.Store, id, token string, input
 	}
 	var est curation.JobEstimate
 	json.Unmarshal(j.Estimate, &est)
-	if len(inputs) > 0 && !sameJSONObject(inputs, j.Inputs) {
-		return errInputsDiffer
+	if len(inputs) > 0 {
+		// The person sends back what they gave, with or without what the job fixed.
+		given, err := withKey(j.Inputs, "fixed", nil)
+		if err != nil {
+			return err
+		}
+		if !sameJSONObject(inputs, j.Inputs) && !sameJSONObject(inputs, given) {
+			return errInputsDiffer
+		}
 	}
 	if time.Since(est.At) > EstimateLife {
 		return errTokenExpired
@@ -271,14 +282,12 @@ func (s *Server) startJobAction(ctx context.Context, c module.Caller, project, a
 
 // ---- Pages ----
 
-var jobsBody = template.Must(template.New("jobs").Funcs(template.FuncMap{"json": func(b json.RawMessage) string { return string(b) }}).Parse(`
-<p><a href="{{.Base}}/uploads">{{.V.T "Uploads and imports" "上传与导入"}}</a></p>
+var jobsBody = template.Must(template.New("jobs").Parse(`
+{{.Links}}
 {{if .Operator}}<div class="card"><h2>{{.V.T "Start a job" "启动作业"}}</h2>
-<form method="post" action="{{.Base}}/jobs">
-<label>{{.V.T "Kind" "类型"}} <select name="kind">{{range .Kinds}}<option>{{.}}</option>{{end}}</select></label>
-<label>{{.V.T "Inputs (JSON)" "参数（JSON）"}} <input name="inputs" value="{}" size="60"></label>
-<p class="mut">{{.V.T "Paid jobs first work out what they will cost; you confirm the estimate before anything is spent." "付费作业会先估算费用，你确认后才会开始花费。"}}</p>
-<button class="btn primary">{{.V.T "Start" "启动"}}</button></form></div>{{end}}
+<table class="rows">{{range .Start}}<tr><td>{{if .Unavailable}}{{.Title}}{{else}}<a href="{{$.Base}}/start/{{.Kind}}">{{.Title}}</a>{{end}}</td>
+<td class="mut">{{if .Unavailable}}{{.Unavailable}}{{else}}{{.About}}{{end}}</td></tr>{{end}}</table>
+<p class="mut">{{.V.T "Paid jobs first work out what they will cost; you confirm the estimate before anything is spent." "付费作业会先估算费用，你确认后才会开始花费。"}}</p></div>{{end}}
 <div class="card"><h2>{{.V.T "Jobs" "作业"}}</h2>
 {{if .Jobs}}<table class="rows"><tr><th>{{.V.T "Job" "作业"}}</th><th>{{.V.T "Kind" "类型"}}</th><th>{{.V.T "State" "状态"}}</th><th>{{.V.T "Progress" "进度"}}</th><th>{{.V.T "Cost" "费用"}}</th><th></th></tr>
 {{range .Jobs}}<tr><td><a href="{{$.Base}}/jobs/{{.ID}}">{{.ID}}</a></td><td>{{.Kind}}</td><td>{{.State}}</td><td class="mut">{{.Progress}}</td><td>${{printf "%.4f" .CostUSD}}</td><td></td></tr>{{end}}</table>
@@ -328,16 +337,20 @@ func (s *Server) jobsPage(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	js, err := q.Store.Jobs(r.Context(), 100)
-	kinds := make([]string, 0, len(JobKinds))
-	for k := range JobKinds {
-		kinds = append(kinds, k)
+	var start []map[string]string
+	if q.Roles.Operate {
+		sc, serr := s.jobScope(q)
+		if serr != nil {
+			err = serr
+		} else {
+			start = startLinks(v, s.formData(r.Context(), q, sc))
+		}
 	}
-	sort.Strings(kinds)
 	base := jobsBase(q.Caller.TenantID, q.Project.Name)
 	page := module.Page{Title: v.T("Jobs", "作业") + " · " + q.Project.Name, Section: "jobs", Notice: r.URL.Query().Get("notice"), Error: r.URL.Query().Get("error")}
 	var b bytes.Buffer
 	if err == nil {
-		err = jobsBody.Execute(&b, map[string]any{"V": v, "Base": base, "Jobs": js, "Kinds": kinds, "Operator": q.Roles.Operate})
+		err = jobsBody.Execute(&b, map[string]any{"V": v, "Base": base, "Links": links(v, base), "Jobs": js, "Start": start, "Operator": q.Roles.Operate})
 	}
 	if err != nil {
 		page.Error = err.Error()
@@ -374,20 +387,6 @@ func (s *Server) jobPage(w http.ResponseWriter, r *http.Request) {
 	}
 	page.Body = template.HTML(b.String())
 	s.Page(w, r, v, page)
-}
-
-func (s *Server) jobsStart(w http.ResponseWriter, r *http.Request) {
-	q, v, ok := s.pageProject(w, r, NeedOperate)
-	if !ok {
-		return
-	}
-	base := jobsBase(q.Caller.TenantID, q.Project.Name)
-	j, err := s.startJob(r.Context(), q, strings.TrimSpace(r.FormValue("kind")), json.RawMessage(r.FormValue("inputs")))
-	if err != nil {
-		redirect(w, r, base+"/jobs", "error", err.Error())
-		return
-	}
-	redirect(w, r, base+"/jobs/"+j.ID, "notice", v.T("Started. A paid job shows its estimate here first.", "已启动。付费作业会先在这里显示估算。"))
 }
 
 func (s *Server) jobConfirm(w http.ResponseWriter, r *http.Request) {

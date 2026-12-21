@@ -100,7 +100,8 @@ func (s *Server) Handler() http.Handler {
 	s.personRoute(inner, "POST /v1/projects/{project}/jobs/{job}/cancel", s.apiCancelJob)
 	s.personRoute(inner, "GET /t/{tenant}/jobs", s.tenantJobs)
 	s.personRoute(inner, "GET /t/{tenant}/p/{project}/jobs", s.jobsPage)
-	s.personRoute(inner, "POST /t/{tenant}/p/{project}/jobs", s.jobsStart)
+	s.personRoute(inner, "GET /t/{tenant}/p/{project}/start/{kind}", s.jobFormPage)
+	s.personRoute(inner, "POST /t/{tenant}/p/{project}/start/{kind}", s.jobFormStart)
 	s.personRoute(inner, "GET /t/{tenant}/p/{project}/jobs/{job}", s.jobPage)
 	s.personRoute(inner, "POST /t/{tenant}/p/{project}/jobs/{job}/confirm", s.jobConfirm)
 	s.personRoute(inner, "POST /t/{tenant}/p/{project}/jobs/{job}/cancel", s.jobCancel)
@@ -113,13 +114,28 @@ func (s *Server) Handler() http.Handler {
 	s.personRoute(inner, "POST /t/{tenant}/p/{project}/uploads/{upload}/import", s.uploadImport)
 	s.personRoute(inner, "POST /t/{tenant}/p/{project}/uploads/{upload}/generate", s.uploadGenerate)
 	s.personRoute(inner, "POST /t/{tenant}/p/{project}/uploads/{upload}/delete", s.uploadDelete)
+	s.personRoute(inner, "GET /v1/projects/{project}/run-settings", s.apiRunSettings)
+	s.personRoute(inner, "GET /t/{tenant}/p/{project}/run-settings", s.runSettingsIndex)
+	s.personRoute(inner, "GET /t/{tenant}/p/{project}/run-settings/new", s.runSettingsNew)
+	s.personRoute(inner, "POST /t/{tenant}/p/{project}/run-settings/new", s.runSettingsSave)
+	s.personRoute(inner, "GET /t/{tenant}/p/{project}/run-settings/{name}", s.runSettingsPage)
+	s.personRoute(inner, "POST /t/{tenant}/p/{project}/run-settings/{name}", s.runSettingsSave)
+	s.personRoute(inner, "POST /t/{tenant}/p/{project}/run-settings/{name}/delete", s.runSettingsDelete)
+	s.personRoute(inner, "GET /t/{tenant}/p/{project}/model-settings", s.modelSettingsPage)
+	s.personRoute(inner, "POST /t/{tenant}/p/{project}/model-settings", s.modelSettingsSave)
 	s.personRoute(inner, "GET /t/{tenant}/projects", s.projectsPage)
 	s.personRoute(inner, "GET /t/{tenant}/datasets", s.artifactPage(curation.ArtifactDataset, "datasets", "Datasets", "数据集",
 		[]column{{"version", "Version", "版本"}, {"train", "Train", "训练集"}, {"val", "Validation", "验证集"}, {"test", "Test", "测试集"}},
-		"No dataset versions yet. An operator builds one from approved records.", "还没有数据集版本。操作员可以用已通过的记录生成。"))
+		"No dataset versions yet. An operator builds one from approved records.", "还没有数据集版本。操作员可以用已通过的记录生成。", fineTuneAction))
 	s.personRoute(inner, "GET /t/{tenant}/runs", s.artifactPage(curation.ArtifactRun, "runs", "Runs", "微调任务",
 		[]column{{"run_id", "Run", "任务"}, {"status", "Status", "状态"}, {"provider", "Provider", "服务商"}, {"base_model", "Base model", "基座模型"}, {"dataset_version", "Dataset", "数据集"}},
-		"No runs yet.", "还没有微调任务。"))
+		"No runs yet.", "还没有微调任务。", runLinkAction))
+	s.personRoute(inner, "GET /t/{tenant}/evaluations", s.resultsList(curation.ArtifactEvaluation))
+	s.personRoute(inner, "GET /t/{tenant}/models", s.resultsList(curation.ArtifactModel))
+	s.personRoute(inner, "GET /t/{tenant}/p/{project}/runs/{run}", s.runPage)
+	s.personRoute(inner, "GET /t/{tenant}/p/{project}/evaluations/{run}", s.evaluationPage)
+	s.personRoute(inner, "GET /t/{tenant}/p/{project}/evaluations/{run}/examples", s.examplesPage)
+	s.personRoute(inner, "GET /t/{tenant}/p/{project}/models/{run}", s.modelPage)
 	s.personRoute(inner, "GET /t/{tenant}/admin", s.adminPage)
 	s.personRoute(inner, "POST /t/{tenant}/admin/projects", s.adminCreate)
 	s.personRoute(inner, "GET /t/{tenant}/p/{project}/settings", s.settingsPage)
@@ -149,6 +165,10 @@ func sections() []module.Section {
 			Icon: `<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>`},
 		{Key: "datasets", To: "datasets", Label: "Datasets", LabelZH: "数据集", Group: "records",
 			Icon: `<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>`},
+		{Key: "evaluations", To: "evaluations", Label: "Evaluations", LabelZH: "评估", Group: "records",
+			Icon: `<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/>`},
+		{Key: "models", To: "models", Label: "Models", LabelZH: "模型", Group: "records",
+			Icon: `<path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M12 22V12M21 7l-9 5-9-5"/>`},
 		{Key: "runs", To: "runs", Label: "Runs", LabelZH: "微调任务", Group: "setup", Allowed: operator,
 			Icon: `<path d="M5 3l14 9-14 9V3z"/>`},
 		{Key: "jobs", To: "jobs", Label: "Jobs", LabelZH: "作业", Group: "setup", Allowed: operator,

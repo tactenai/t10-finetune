@@ -1,6 +1,7 @@
 package tunemodule
 
 import (
+	"bytes"
 	"cmp"
 	"context"
 	"encoding/json"
@@ -14,10 +15,12 @@ import (
 	"reflect"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 
 	"t10-finetune/internal/artifacts"
 	"t10-finetune/internal/curation"
+	"t10-finetune/internal/datasets"
 	"t10-finetune/internal/ops"
 	"t10-finetune/internal/projectcfg"
 	"t10-finetune/internal/runs"
@@ -94,6 +97,15 @@ type submitInputs struct {
 	Settings string `json:"settings"` // run settings, by name
 	From     string `json:"from"`     // or a run to run again
 	Dataset  string `json:"dataset"`  // a dataset version, in place of the settings' own
+	// Fixed is what the job trains with, kept when it is made. Nobody can give it.
+	Fixed *fixedRun `json:"fixed,omitempty" given:"never"`
+}
+
+// fixedRun is the run settings and dataset version a run was started with, so what a person
+// confirms is what runs, whatever is edited or built in between.
+type fixedRun struct {
+	Config  string `json:"config"`  // the run settings' YAML
+	Dataset string `json:"dataset"` // a full version
 }
 
 type runInputs struct {
@@ -112,28 +124,36 @@ type jobScope struct {
 type jobKind struct {
 	// fields are the input fields the kind accepts.
 	fields []string
+	// defaults are the values a field has when it isn't given, as JSON gives them.
+	defaults map[string]any
 	// check refuses inputs the kind doesn't take, or that name something outside the project.
 	check func(ctx context.Context, sc jobScope, in json.RawMessage) error
 	// run checks the inputs again and runs the operation, in the project's folder.
 	run func(ctx context.Context, sc jobScope, e *ops.Env, in json.RawMessage) (any, error)
+	// fix, for a kind that has it, adds to checked inputs what must not change before it runs.
+	fix func(sc jobScope, in json.RawMessage) (json.RawMessage, error)
 }
 
 // newKind makes a kind whose inputs are defaults overlaid with what was given.
 func newKind[T any](defaults T, check func(context.Context, jobScope, T) error, run func(context.Context, jobScope, *ops.Env, T) (any, error)) jobKind {
-	k := jobKind{fields: jsonFields(reflect.TypeFor[T]())}
-	parse := func(ctx context.Context, sc jobScope, in json.RawMessage) (T, error) {
+	given, kept := jsonFields(reflect.TypeFor[T]())
+	k := jobKind{fields: given, defaults: map[string]any{}}
+	if b, err := json.Marshal(defaults); err == nil {
+		json.Unmarshal(b, &k.defaults)
+	}
+	parse := func(ctx context.Context, sc jobScope, in json.RawMessage, fields []string) (T, error) {
 		x := defaults
-		if err := decodeInputs(in, k.fields, &x); err != nil {
+		if err := decodeInputs(in, fields, &x); err != nil {
 			return x, err
 		}
 		return x, check(ctx, sc, x)
 	}
 	k.check = func(ctx context.Context, sc jobScope, in json.RawMessage) error {
-		_, err := parse(ctx, sc, in)
+		_, err := parse(ctx, sc, in, given)
 		return err
 	}
 	k.run = func(ctx context.Context, sc jobScope, e *ops.Env, in json.RawMessage) (any, error) {
-		x, err := parse(ctx, sc, in)
+		x, err := parse(ctx, sc, in, slices.Concat(given, kept))
 		if err != nil {
 			return nil, err
 		}
@@ -142,20 +162,48 @@ func newKind[T any](defaults T, check func(context.Context, jobScope, T) error, 
 	return k
 }
 
-// jsonFields are the JSON names of a struct's fields, with its embedded structs' own.
-func jsonFields(t reflect.Type) []string {
-	var out []string
+// jsonFields are the JSON names of a struct's fields, with its embedded structs' own: those a
+// person may give, and those only the service keeps in a job.
+func jsonFields(t reflect.Type) (given, kept []string) {
 	for _, f := range reflect.VisibleFields(t) {
-		if name, _, _ := strings.Cut(f.Tag.Get("json"), ","); name != "" && name != "-" {
-			out = append(out, name)
+		name, _, _ := strings.Cut(f.Tag.Get("json"), ",")
+		switch {
+		case name == "" || name == "-":
+		case f.Tag.Get("given") == "never":
+			kept = append(kept, name)
+		default:
+			given = append(given, name)
 		}
 	}
-	slices.Sort(out)
-	return out
+	slices.Sort(given)
+	return given, kept
 }
 
 // errInvalidInputs is for inputs a job's kind doesn't take.
 var errInvalidInputs = errors.New("invalid inputs")
+
+// fieldError is a problem with one input field, so a form can show it beside that field. It is
+// still the error it wraps (errInvalidInputs, or not found) for the API.
+type fieldError struct {
+	field string
+	err   error
+}
+
+func (e *fieldError) Error() string { return e.err.Error() }
+func (e *fieldError) Unwrap() error { return e.err }
+
+// onField marks err, if any, as a problem with field.
+func onField(field string, err error) error {
+	if err == nil {
+		return nil
+	}
+	return &fieldError{field, err}
+}
+
+// invalid is a problem with field's value.
+func invalid(field, format string, a ...any) error {
+	return onField(field, fmt.Errorf("%w: "+format, append([]any{errInvalidInputs}, a...)...))
+}
 
 // decodeInputs reads a job's inputs into into, refusing any field but the kind's.
 func decodeInputs(in json.RawMessage, fields []string, into any) error {
@@ -207,10 +255,10 @@ func (sc jobScope) has(rel string) bool {
 // run checks that id is one of the project's runs.
 func (sc jobScope) run(id string) error {
 	if id == "" {
-		return fmt.Errorf("%w: a run is required", errInvalidInputs)
+		return invalid("run_id", "a run is required")
 	}
 	if !plainID.MatchString(id) || !sc.has(path.Join(string(artifacts.Runs), id, "manifest.json")) {
-		return notFound("run", id)
+		return onField("run_id", notFound("run", id))
 	}
 	return nil
 }
@@ -221,21 +269,9 @@ func (sc jobScope) dataset(version string) error {
 		return nil
 	}
 	if !plainID.MatchString(version) || !sc.has(path.Join(string(artifacts.Datasets), version, "manifest.json")) {
-		return notFound("dataset version", version)
+		return onField("dataset", notFound("dataset version", version))
 	}
 	return nil
-}
-
-// settingsFile is the file, relative to the project's folder, of the run settings called name.
-func (sc jobScope) settingsFile(name string) (string, error) {
-	if settingsName.MatchString(name) {
-		for _, rel := range []string{"configs/runs/" + name + ".yaml", "configs/" + name + ".yaml"} {
-			if sc.has(rel) {
-				return filepath.FromSlash(rel), nil
-			}
-		}
-	}
-	return "", notFound("run settings", name)
 }
 
 // settingsOf is the name in a run.submit action's config: the run settings' name, or their file
@@ -245,15 +281,57 @@ func settingsOf(config string) string {
 	return strings.TrimSuffix(name, ".yaml")
 }
 
+// fixRun reads a run's settings and works out its dataset version.
+func (sc jobScope) fixRun(x submitInputs) (fixedRun, error) {
+	var out fixedRun
+	rs, err := sc.runSettings(x.Settings)
+	if err != nil {
+		return out, onField("settings", err)
+	}
+	out.Config = string(rs.YAML)
+	cfg, err := sc.parseFixed(fixedRun{Config: out.Config, Dataset: "latest"})
+	if err != nil {
+		return out, onField("settings", err)
+	}
+	if err := sc.providerReady(cfg.Provider); err != nil {
+		return out, onField("settings", err)
+	}
+	want := cmp.Or(x.Dataset, cfg.Dataset)
+	if !plainID.MatchString(want) {
+		return out, onField("dataset", notFound("dataset version", want))
+	}
+	v, err := datasets.Resolve(filepath.Join(sc.Dir, artifacts.Datasets.Rel()), want)
+	if err != nil {
+		if want == "latest" {
+			return out, invalid("dataset", "this project has no dataset version yet; build one first")
+		}
+		return out, onField("dataset", notFound("dataset version", want))
+	}
+	out.Dataset = v.Manifest.Version
+	return out, nil
+}
+
+// parseFixed checks fixed run settings: valid, naming no file outside the project.
+func (sc jobScope) parseFixed(x fixedRun) (*runs.Config, error) {
+	cfg, err := runs.ParseConfigIn([]byte(x.Config), sc.Dir)
+	if err != nil {
+		return nil, fmt.Errorf("%w: these run settings can't be used: %s", errInvalidInputs, strings.Join(problemsOf(err), "; "))
+	}
+	if !plainID.MatchString(x.Dataset) {
+		return nil, notFound("dataset version", x.Dataset)
+	}
+	return cfg, nil
+}
+
 // limit refuses a spend limit above the project's own, which its administrators set: the
 // smallest of the model roles' and any others that apply (0 is no limit).
 func (sc jobScope) limit(in JobInputs, role string, others ...float64) error {
 	if in.SpendLimit < 0 || math.IsNaN(in.SpendLimit) {
-		return fmt.Errorf("%w: spend_limit must not be negative", errInvalidInputs)
+		return invalid("spend_limit", "spend_limit must not be negative")
 	}
 	for _, most := range append(others, sc.Settings.Role(role).SpendLimit) {
 		if most > 0 && in.SpendLimit > most {
-			return fmt.Errorf("%w: spend_limit is $%.2f, above this project's limit of $%.2f", errInvalidInputs, in.SpendLimit, most)
+			return invalid("spend_limit", "spend_limit is $%.2f, above this project's limit of $%.2f", in.SpendLimit, most)
 		}
 	}
 	return nil
@@ -264,11 +342,20 @@ func (sc jobScope) limit(in JobInputs, role string, others ...float64) error {
 // JobKinds are the jobs the worker runs, each through its operation in internal/ops.
 var JobKinds = map[string]jobKind{
 	"source.import": newKind(importInputs{}, checkImport, runImport),
-	"source.generate.seeds": newKind(seedsInputs{},
+	"source.generate.seeds": newKind(seedsInputs{N: 50, SeedsPerCall: 3},
 		func(ctx context.Context, sc jobScope, x seedsInputs) error {
+			if len(x.SeedIDs) == 0 {
+				return invalid("seed_ids", "choose at least one record as a seed")
+			}
+			if x.N < 1 {
+				return invalid("n", "ask for at least one draft")
+			}
+			if x.SeedsPerCall < 1 {
+				return invalid("seeds_per_call", "show at least one seed in each prompt")
+			}
 			for _, id := range x.SeedIDs {
 				if _, err := sc.Store.Get(ctx, id); errors.Is(err, curation.ErrNotFound) {
-					return notFound("record", id)
+					return onField("seed_ids", notFound("record", id))
 				} else if err != nil {
 					return err
 				}
@@ -281,16 +368,19 @@ var JobKinds = map[string]jobKind{
 	"source.generate.docs": newKind(docsInputs{PerPassage: 3, ChunkChars: 1500},
 		func(_ context.Context, sc jobScope, x docsInputs) error {
 			if len(x.Uploads) == 0 {
-				return fmt.Errorf("%w: give uploads, the documents to generate from", errInvalidInputs)
+				return invalid("uploads", "give uploads, the documents to generate from")
 			}
 			for _, id := range x.Uploads {
 				u, err := sc.upload(id)
 				if err != nil {
-					return err
+					return onField("uploads", err)
 				}
 				if !isDocument(u.Name) {
-					return fmt.Errorf("%w: %s isn't a Markdown or text file", errInvalidInputs, u.Name)
+					return invalid("uploads", "%s isn't a Markdown or text file", u.Name)
 				}
+			}
+			if x.PerPassage < 1 {
+				return invalid("per_passage", "ask for at least one question per passage")
 			}
 			return sc.limit(x.JobInputs, "llm")
 		},
@@ -318,7 +408,20 @@ var JobKinds = map[string]jobKind{
 			return nil, ops.QualityRun(ctx, e, ops.QualityInput{NoJudge: x.NoJudge, Rescore: x.Rescore})
 		}),
 	"dataset.build": newKind(buildInputs{Train: 0.8, Val: 0.1, Test: 0.1},
-		func(context.Context, jobScope, buildInputs) error { return nil },
+		func(_ context.Context, _ jobScope, x buildInputs) error {
+			for _, sh := range []struct {
+				name string
+				v    float64
+			}{{"train", x.Train}, {"val", x.Val}, {"test", x.Test}} {
+				if sh.v < 0 || sh.v > 1 || math.IsNaN(sh.v) {
+					return invalid(sh.name, "%s must be between 0 and 1", sh.name)
+				}
+			}
+			if sum := x.Train + x.Val + x.Test; math.Abs(sum-1) > 0.001 {
+				return invalid("train", "train, val and test must add up to 1 (they add up to %s)", strconv.FormatFloat(sum, 'f', -1, 64))
+			}
+			return nil
+		},
 		func(ctx context.Context, _ jobScope, e *ops.Env, x buildInputs) (any, error) {
 			v, err := ops.BuildDataset(ctx, e, ops.BuildInput{Seed: x.Seed, Train: x.Train, Val: x.Val, Test: x.Test}, nil)
 			if err != nil {
@@ -326,36 +429,66 @@ var JobKinds = map[string]jobKind{
 			}
 			return map[string]any{"version": v.Manifest.Version, "counts": v.Manifest.Counts}, nil
 		}),
-	"run.submit": newKind(submitInputs{},
+	"run.submit": withFix(newKind(submitInputs{},
 		func(_ context.Context, sc jobScope, x submitInputs) error {
 			if (x.Settings == "") == (x.From == "") {
-				return fmt.Errorf("%w: give either settings (run settings, by name) or from (a run to run again)", errInvalidInputs)
+				return invalid("settings", "give either settings (run settings, by name) or from (a run to run again)")
 			}
 			if x.From != "" {
 				if x.Dataset != "" {
-					return fmt.Errorf("%w: a run submitted again uses its own dataset version", errInvalidInputs)
+					return invalid("dataset", "a run submitted again uses its own dataset version")
 				}
-				return sc.run(x.From)
+				if err := sc.run(x.From); err != nil {
+					var fe *fieldError
+					if errors.As(err, &fe) {
+						fe.field = "from"
+					}
+					return err
+				}
+				m, err := runs.Load(filepath.Join(sc.Dir, artifacts.Runs.Rel()), x.From)
+				if err != nil {
+					return err
+				}
+				return onField("from", sc.providerReady(m.Provider))
 			}
-			if _, err := sc.settingsFile(x.Settings); err != nil {
+			if x.Fixed != nil { // the worker's check: the settings may have changed since
+				_, err := sc.parseFixed(*x.Fixed)
 				return err
 			}
-			return sc.dataset(x.Dataset)
+			if err := sc.dataset(x.Dataset); err != nil {
+				return err
+			}
+			_, err := sc.fixRun(x)
+			return err
 		},
 		func(ctx context.Context, sc jobScope, e *ops.Env, x submitInputs) (any, error) {
-			in := ops.SubmitInput{From: x.From, Dataset: x.Dataset}
+			in := ops.SubmitInput{From: x.From}
 			if x.Settings != "" {
-				var err error
-				if in.Config, err = sc.settingsFile(x.Settings); err != nil {
-					return nil, err
+				if x.Fixed == nil { // a job that wasn't started through the service
+					fixed, err := sc.fixRun(x)
+					if err != nil {
+						return nil, err
+					}
+					x.Fixed = &fixed
 				}
+				in.ConfigText, in.Dataset = []byte(x.Fixed.Config), x.Fixed.Dataset
 			}
 			m, err := ops.SubmitRun(ctx, e, in)
 			if m == nil {
 				return nil, err
 			}
 			return map[string]any{"run_id": m.RunID, "provider_job": m.Job.ID, "status": m.Job.Status}, err
-		}),
+		}), func(sc jobScope, in json.RawMessage) (json.RawMessage, error) {
+		var x submitInputs
+		if err := json.Unmarshal(in, &x); err != nil || x.Settings == "" {
+			return in, err
+		}
+		fixed, err := sc.fixRun(x)
+		if err != nil {
+			return nil, err
+		}
+		return withKey(in, "fixed", fixed)
+	}),
 	"run.refresh": runKind(ops.RefreshRun),
 	"run.cancel":  runKind(ops.CancelRun),
 	"evaluation.run": newKind(runInputs{},
@@ -387,6 +520,25 @@ var JobKinds = map[string]jobKind{
 			}
 			return map[string]any{"run_id": res.RunID, "verdict": res.Decision.Verdict}, err
 		}),
+}
+
+func withFix(k jobKind, fix func(jobScope, json.RawMessage) (json.RawMessage, error)) jobKind {
+	k.fix = fix
+	return k
+}
+
+// withKey is the JSON object in with key set to v, or left out when v is nil.
+func withKey(in json.RawMessage, key string, v any) (json.RawMessage, error) {
+	var m map[string]any
+	dec := json.NewDecoder(bytes.NewReader(in))
+	dec.UseNumber()
+	if err := dec.Decode(&m); err != nil {
+		return nil, err
+	}
+	if delete(m, key); v != nil {
+		m[key] = v
+	}
+	return json.Marshal(m)
 }
 
 // runKind is a kind that does one thing to one run.

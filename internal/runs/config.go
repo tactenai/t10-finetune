@@ -5,7 +5,10 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"os"
+	"path/filepath"
+	"slices"
 	"strings"
 
 	"gopkg.in/yaml.v3"
@@ -48,7 +51,12 @@ func LoadConfig(path string) (*Config, error) {
 }
 
 // ParseConfig parses and validates YAML.
-func ParseConfig(b []byte) (*Config, error) {
+func ParseConfig(b []byte) (*Config, error) { return ParseConfigIn(b, "") }
+
+// ParseConfigIn is ParseConfig for a project in the folder dir: the files the config names are
+// looked for there, and must be named by paths that stay in it. Without dir they are relative
+// to the working directory, and may be anywhere.
+func ParseConfigIn(b []byte, dir string) (*Config, error) {
 	var c Config
 	dec := yaml.NewDecoder(bytes.NewReader(b))
 	dec.KnownFields(true)
@@ -60,13 +68,77 @@ func ParseConfig(b []byte) (*Config, error) {
 		}
 		problems = append(problems, te.Errors...) // unknown or mistyped fields; keep checking the rest
 	}
-	if err := c.Validate(); err != nil {
-		problems = append(problems, err.(*ConfigError).Problems...)
+	check := &c
+	if dir != "" {
+		var outside []string
+		check, outside = c.in(dir)
+		problems = append(problems, outside...)
+	}
+	if err := check.Validate(); err != nil {
+		for _, p := range err.(*ConfigError).Problems {
+			if dir != "" {
+				p = strings.ReplaceAll(p, dir+string(filepath.Separator), "")
+			}
+			problems = append(problems, p)
+		}
 	}
 	if len(problems) > 0 {
 		return nil, &ConfigError{Problems: problems}
 	}
 	return &c, nil
+}
+
+// Files are the files a config names, by the field that names them.
+func (c *Config) Files() map[string][]string {
+	out := map[string][]string{}
+	add := func(field string, paths ...string) {
+		for _, p := range paths {
+			if p != "" {
+				out[field] = append(out[field], p)
+			}
+		}
+	}
+	add("eval.sanity_set", c.Eval.SanitySet)
+	if r := c.Eval.Rollout; r != nil {
+		add("eval.rollout.tasks", r.Tasks)
+		add("eval.rollout.sandboxes", r.Sandboxes)
+	}
+	if x := c.Eval.Extraction; x != nil {
+		add("eval.extraction.gold", x.Gold...)
+	}
+	return out
+}
+
+// in is a copy of the config to validate, whose rollout files (the ones Validate opens) are in
+// the folder dir, and a problem for each file named outside it. Those aren't opened.
+func (c *Config) in(dir string) (*Config, []string) {
+	v := *c
+	var problems []string
+	files := c.Files()
+	for _, field := range slices.Sorted(maps.Keys(files)) {
+		for _, p := range files[field] {
+			if !filepath.IsLocal(p) {
+				problems = append(problems, fmt.Sprintf("%s: %s isn't in the project", field, p))
+			}
+		}
+	}
+	if c.Eval.Rollout == nil {
+		return &v, problems
+	}
+	r := *c.Eval.Rollout
+	if len(problems) > 0 {
+		r.Tasks = "" // open nothing
+	}
+	if r.Tasks != "" {
+		r.Tasks = filepath.Join(dir, r.Tasks)
+	}
+	r.Sandboxes = r.SandboxesFile()
+	if !filepath.IsLocal(r.Sandboxes) {
+		r.Sandboxes = "configs/sandboxes.yaml"
+	}
+	r.Sandboxes = filepath.Join(dir, r.Sandboxes)
+	v.Eval.Rollout = &r
+	return &v, problems
 }
 
 // Validate checks every field and reports all problems at once. It makes no network calls.

@@ -84,7 +84,11 @@ func (n notifier) Notifications(ctx context.Context, c module.Caller, _ string, 
 			return err
 		}
 		for _, j := range js {
-			add("job:"+q.Project.Name+":"+j.ID, "p/"+p+"/jobs/"+url.PathEscape(j.ID),
+			to := resultLink(q.Project.Name, j)
+			if to == "" {
+				to = "p/" + p + "/jobs/" + url.PathEscape(j.ID)
+			}
+			add("job:"+q.Project.Name+":"+j.ID, to,
 				fmt.Sprintf("%s %s in %s", j.Kind, j.State, q.Project.Name), "job."+string(j.State), j.FinishedAt)
 		}
 		return nil

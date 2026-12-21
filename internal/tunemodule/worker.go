@@ -73,6 +73,9 @@ func (w *Worker) defaults() {
 // fresh, so once at the start isn't enough.
 func (w *Worker) Run(ctx context.Context) error {
 	w.defaults()
+	if err := writeReadiness(w.Files.Root); err != nil {
+		w.Logf("worker: which providers are ready wasn't recorded: %v", err)
+	}
 	if err := w.sweep(ctx); err != nil {
 		return err
 	}

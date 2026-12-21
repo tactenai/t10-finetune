@@ -50,7 +50,14 @@ To work on the module's code from the project: `make clone` checks this repo out
 | `RIVER_API_KEY` | secret | unset; River runs refuse to start without it |
 | `FT_RIVER_TRAIN_PRICE_PER_M` | `modules/tune/config/t10-tune-worker.env` | unset; USD per million training tokens, from your River console. Without it a River run's cost can't be estimated, and the module refuses to start it |
 
-A project's own settings (models, prices, spend limits) are on the project, from its template's `ft.yaml`; its quality settings and run configs are files in its folder on the volume (`<tenant>/<project>/configs/`), copied from the template.
+### A project's settings
+
+Both are linked from a project's Jobs page. Everyone in the project can see them.
+
+- **Run settings** (operators change them) are what a fine-tuning run uses: provider, base model, training, dataset, cost limit, evaluation, and what the tuned model must achieve. Start from a copy, or from new settings on the offline provider, which cost nothing. They are saved only when valid, with every problem shown beside its field. They are YAML files on the volume, `configs/runs/<name>.yaml` and the template's `configs/*.yaml`; the form keeps comments and fields it doesn't show, such as `provider_options` and a judge's `rubric`. The general-ability questions may be an uploaded JSONL file. A run keeps the settings and dataset version it was started with, so editing settings or building a dataset before it is confirmed changes nothing.
+- **Model settings** (tenant administrators change them) are the models that write drafts, judge, and propose edits, with their prices, token limits, temperature and spend limit per job. **Set the prices**: estimates and spend limits are worked out from them, so at 0, as the templates have them, a limit never stops a job. Where models are served and their keys are the deployment's settings, above, and the page doesn't show them.
+
+Run settings also say whether their provider can be used: the worker records at its start which settings each provider lacks, by name only, in `.providers.json` at the volume's root. Quality settings (`configs/quality.yaml`), sandboxes and sales packs are still edited as files.
 
 ## The gates
 
@@ -63,7 +70,7 @@ A project's own settings (models, prices, spend limits) are on the project, from
 
 ## Jobs
 
-Operators start jobs from a project's **Jobs** page (or `POST /v1/projects/<project>/jobs`, or the ontology's `dataset.build`, `run.submit`, `run.cancel` and `evaluation.run` actions): `dataset.build`, `quality.run`, `source.generate.seeds`, `source.generate.docs`, `source.distill`, `run.submit`, `run.refresh`, `run.cancel` and `evaluation.run`. Each runs the same operation as the CLI command of that name (`internal/ops`), in the project's folder on the volume.
+Operators start jobs from a project's **Jobs** page, which has a form for each kind with choices from the project (its uploads, approved records, run settings, dataset versions and runs) and says when a form can't be used yet, such as evaluation without a finished run. A dataset version's row on **Datasets** has *Fine-tune on it*, which opens the fine-tuning form with that version chosen. Jobs can also be started with `POST /v1/projects/<project>/jobs` or the ontology's `dataset.build`, `run.submit`, `run.cancel` and `evaluation.run` actions. The kinds are `source.import`, `dataset.build`, `quality.run`, `source.generate.seeds`, `source.generate.docs`, `source.distill`, `run.submit`, `run.refresh`, `run.cancel` and `evaluation.run`. Each runs the same operation as the CLI command of that name (`internal/ops`), in the project's folder on the volume.
 
 A paid job runs twice. Its first pass stops at its first cost and shows the estimate and the spend limit; an operator confirms it (a token bound to the job, its inputs and that estimate, good for 15 minutes and once), and the job runs, refusing if the estimate has grown. Free jobs, such as a dataset build, just run. Jobs can be cancelled; a job whose worker stops is marked interrupted and never run again unless someone starts it again. Between jobs the worker polls unfinished fine-tuning runs, so a run submitted before a restart keeps its provider job.
 
@@ -82,7 +89,7 @@ A job runs with the worker's rights, beside every tenant's files and the deploym
 | `run.submit` | `settings` (a run config in the project's `configs/` or `configs/runs/`, by file name without `.yaml`) or `from` (a run to run again); `dataset` (a full version or "latest"; by default the one the config names) |
 | `run.refresh`, `run.cancel`, `evaluation.run` | `run_id` |
 
-Every kind also takes `fake` (the offline model: no keys, no cost) and `spend_limit`, which may lower the project's limit but not raise it.
+A run's job also shows `fixed`, the settings and dataset version it keeps; only the service can set it. Every kind also takes `fake` (the offline model: no keys, no cost) and `spend_limit`, which may lower the project's limit but not raise it.
 
 These stay CLI-only, where they run with your own rights on your own machine: file paths (`--seed-file`, `--config`, `--root`), and `ft eval run`'s `--endpoint`, `--tuned-model` and `--key-env`, which would let an operator send any of the worker's keys to any address. An evaluation in the module uses the endpoint its provider gave.
 
@@ -97,6 +104,42 @@ An operator opens **Projects → Import data** (or **Uploads and imports** on a 
 Agent sessions also need the tool definitions they were made with: upload that JSON file too, and choose it. From a Markdown or text file you can instead generate questions and answers; that is a paid job, so it shows its cost first.
 
 Over the API: `POST /v1/projects/<project>/uploads` (a form with a `file` part) answers the upload's `id` for the job's inputs, `GET` lists them, and `DELETE /v1/projects/<project>/uploads/<id>` removes one. Files are kept in `data/sources/` in the project's folder on the volume until someone deletes them; records imported from them stay.
+
+## Results
+
+**Evaluations** and **Models** sit in the *Records* group, so everyone who can open a project sees what its runs produced: reviewers did the work being judged. Each lists items across the projects you can open, newest first. **Runs** stays an operators' section, but a run's page opens for any member from a link.
+
+![A project's Jobs page: a form for each kind of job, with the reason a form can't be used yet beside it](images/module-jobs.png)
+
+Each job kind has its own form on the **Jobs** page, with choices from the project: its uploads, approved records, run settings, dataset versions and runs. A form that can't be used yet says why, such as *Evaluate a run* with no finished run. A form with a problem is shown again with the problem beside its field, keeping what was entered. *Fine-tune on it* on a dataset version's row opens the fine-tuning form with that version chosen.
+
+![The fine-tuning form: run settings, dataset version, or an earlier run to run again](images/module-fine-tune.png)
+
+**A run's page** (`/t/<tenant>/p/<project>/runs/<run>`) shows its status, provider, base model, dataset version, estimated cost and the full settings it used. When the provider failed it, the provider's message comes first, so nobody needs the log. Operators get *Evaluate* once the run has succeeded and *Cancel* while it's unfinished.
+
+![A failed run: the provider's message first, then what it ran with](images/module-run-failed.png)
+
+**An evaluation's page** (`…/evaluations/<run>`) leads with the gate's verdict and every reason behind it. Below that are the base and tuned scores, their difference and the number of examples for each measure, on the test set and on the sanity set. Agent evaluations show task success, invalid and disallowed tool calls, steps and cost. Extraction evaluations show F1, precision, recall and accuracy, then each pack's F1, with packs held out of training marked. Under 30 test examples (tasks, or gold items), the page says how many and that small differences may be chance.
+
+![A rejected chat evaluation: the reason, the small-sample note, then the test and sanity scores](images/module-evaluation.png)
+
+For a chat evaluation, *Read the answers* lists the saved question, expected answer, and base and tuned answers side by side, 20 to a page. They are ordered by how much worse the tuned model did on the gate's measure, so regressions come first. Answers without that measure, such as the sanity set's, are ordered by the mean of their own scores.
+
+![The answers behind an evaluation, the worst regression first](images/module-examples.png)
+
+**A model's page** (`…/models/<run>`) shows its name, its ID at the provider, its base model, and the gate's verdict, or *Not evaluated* when nobody has evaluated it. It also shows where the model came from: the run, the dataset version, the number of training records and who approved them.
+
+![A model: its verdict, where it came from and who approved its training records](images/module-model.png)
+
+Each detail page first looks up its ID in that project's index, so an ID from another project or tenant, or one with `..` in it, is answered as not found, and nothing outside the project is ever opened. If the files behind a listed item are gone, the page shows what the index knows (the verdict and its reasons, a run's status) and says the details are unavailable.
+
+The bell's finished-job notifications go to what the job produced: the run's page for `run.submit`, `run.refresh` and `run.cancel`, and the evaluation's page for `evaluation.run`. Other jobs link to their job page.
+
+To redraw these screenshots from a fake run (with Chrome installed and a Postgres for `TEST_DATABASE_URL`):
+
+```sh
+SCREENSHOTS=$PWD/docs/images go test ./internal/tunemodule -run TestScreenshots -count=1
+```
 
 ## Upstream: what the foundation would need
 

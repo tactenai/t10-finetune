@@ -71,6 +71,18 @@ func uploadError(w http.ResponseWriter, err error) {
 	}
 }
 
+// deleteUpload removes an upload, unless run settings use it.
+func (sc jobScope) deleteUpload(id string) error {
+	u, err := sc.upload(id)
+	if err != nil {
+		return err
+	}
+	if name := sc.usesUpload(u); name != "" {
+		return fmt.Errorf("%w: the run settings %s use this file", errInvalidInputs, name)
+	}
+	return sc.uploads().Delete(id)
+}
+
 // ---- API ----
 
 func (s *Server) apiUpload(w http.ResponseWriter, r *http.Request) {
@@ -123,7 +135,7 @@ func (s *Server) apiDeleteUpload(w http.ResponseWriter, r *http.Request) {
 	}
 	sc, err := s.jobScope(q)
 	if err == nil {
-		err = sc.uploads().Delete(r.PathValue("upload"))
+		err = sc.deleteUpload(r.PathValue("upload"))
 	}
 	if err != nil {
 		uploadError(w, err)
@@ -153,7 +165,7 @@ var uploadFuncs = template.FuncMap{
 }
 
 var uploadsBody = template.Must(template.New("uploads").Funcs(uploadFuncs).Parse(`
-<p><a href="{{.Base}}/jobs">{{.V.T "Jobs" "作业"}}</a></p>
+{{.Links}}
 {{if .Operator}}<div class="card"><h2>{{.V.T "Upload a file" "上传文件"}}</h2>
 <form method="post" action="{{.Base}}/uploads" enctype="multipart/form-data">
 <label>{{.V.T "File" "文件"}} <input type="file" name="file" required accept=".csv,.jsonl,.ndjson,.txt,.md,.markdown,.json"></label>
@@ -288,8 +300,9 @@ func (s *Server) uploadsPage(w http.ResponseWriter, r *http.Request) {
 	us, err := sc.uploads().List()
 	page := module.Page{Title: v.T("Uploads", "上传") + " · " + q.Project.Name, Section: "jobs", Notice: r.URL.Query().Get("notice"), Error: r.URL.Query().Get("error")}
 	var b bytes.Buffer
+	base := jobsBase(q.Caller.TenantID, q.Project.Name)
 	if err == nil {
-		err = uploadsBody.Execute(&b, map[string]any{"V": v, "Base": jobsBase(q.Caller.TenantID, q.Project.Name), "Uploads": us, "Operator": q.Roles.Operate})
+		err = uploadsBody.Execute(&b, map[string]any{"V": v, "Base": base, "Links": links(v, base), "Uploads": us, "Operator": q.Roles.Operate})
 	}
 	if err != nil {
 		page.Error = err.Error()
@@ -419,7 +432,7 @@ func (s *Server) uploadDelete(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	base := jobsBase(q.Caller.TenantID, q.Project.Name) + "/uploads"
-	if err := sc.uploads().Delete(r.PathValue("upload")); err != nil {
+	if err := sc.deleteUpload(r.PathValue("upload")); err != nil {
 		redirect(w, r, base, "error", err.Error())
 		return
 	}

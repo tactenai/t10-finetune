@@ -226,6 +226,20 @@ var registry = map[string]Factory{}
 // Register makes a provider available by name. Adapter packages call it from init.
 func Register(name string, f Factory) { registry[name] = f }
 
+var missing = map[string]func() []string{}
+
+// RegisterMissing adds what tells which of a provider's settings aren't set, by name.
+func RegisterMissing(name string, f func() []string) { missing[name] = f }
+
+// Missing are the names of the settings a provider needs that this process doesn't have. A
+// provider that needs none has none missing.
+func Missing(name string) []string {
+	if f := missing[name]; f != nil {
+		return f()
+	}
+	return nil
+}
+
 // Names lists registered providers.
 func Names() []string {
 	var out []string

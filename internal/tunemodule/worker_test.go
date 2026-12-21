@@ -301,7 +301,7 @@ func TestJobsAPIAndEstimateConfirmation(t *testing.T) {
 		t.Fatalf("%s %s", got.State, got.Error)
 	}
 	// Pages: the operator sees the start form; a reader sees jobs but no form.
-	if code, page := call(t, h, "GET", "/t/ten_acme/p/sales/jobs", op, ""); code != 200 || !strings.Contains(page, `action="/t/ten_acme/p/sales/jobs"`) {
+	if code, page := call(t, h, "GET", "/t/ten_acme/p/sales/jobs", op, ""); code != 200 || !strings.Contains(page, `href="/t/ten_acme/p/sales/start/quality.run"`) {
 		t.Fatalf("operator jobs page %d", code)
 	}
 	if code, page := call(t, h, "GET", "/t/ten_acme/p/sales/jobs", "person@usr_v:tune:read", ""); code != 200 || strings.Contains(page, "Start a job") {

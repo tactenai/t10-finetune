@@ -252,3 +252,17 @@ func TestBlankProjectTrainsAndEvaluates(t *testing.T) {
 		t.Fatalf("evaluation: %s %s", e.State, e.Error)
 	}
 }
+
+// Pages name people; someone the member list doesn't know, or every one when the list can't be
+// read, shows as their user ID.
+func TestWhoIs(t *testing.T) {
+	s := New(openDB(t), artifacts.Volume{Root: t.TempDir()}, people{Fake: module.Fake{Caller: admin}, members: tenantPeople}, "")
+	who := s.whoIs(t.Context(), admin.TenantID)
+	if who("usr_o") != "Ola" || who("usr_gone") != "usr_gone" {
+		t.Fatalf("%q %q", who("usr_o"), who("usr_gone"))
+	}
+	s = New(openDB(t), artifacts.Volume{Root: t.TempDir()}, module.Fake{Caller: admin}, "")
+	if got := s.whoIs(t.Context(), admin.TenantID)("usr_o"); got != "usr_o" {
+		t.Fatal(got)
+	}
+}

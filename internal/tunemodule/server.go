@@ -37,6 +37,9 @@ type Server struct {
 	// personRoutes are the routes only a person may use (every decision, build, run and
 	// setting); an agent's delegated token is refused on each. Tests walk this list.
 	personRoutes []string
+	// names caches each tenant's people's names for a short while, so pages that name people
+	// don't each wait on auth-server.
+	names nameCache
 }
 
 // person registers a route only a person may use. Its handler checks who through s.project or

@@ -45,7 +45,7 @@ func TestEmptyListsSayWhatToDoNext(t *testing.T) {
 func TestPagesUseTheFullWidth(t *testing.T) {
 	f := newWorkerFixture(t, nil)
 	for _, path := range []string{"/t/ten_acme/projects", "/t/ten_acme/datasets", salesPages + "/jobs"} {
-		if _, body := call(t, f.handler(), "GET", path, asOperator, ""); !strings.Contains(body, fullWidth) {
+		if _, body := call(t, f.handler(), "GET", path, asOperator, ""); !strings.Contains(body, "main.page > * { max-width: none; }") {
 			t.Errorf("%s keeps the narrow column", path)
 		}
 	}

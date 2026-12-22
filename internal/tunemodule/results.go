@@ -14,6 +14,7 @@ import (
 	"slices"
 	"sort"
 	"strconv"
+	"strings"
 
 	"github.com/xiant10/t10-modkit/module"
 	"gopkg.in/yaml.v3"
@@ -92,6 +93,11 @@ func (s *Server) drawResult(w http.ResponseWriter, r *http.Request, v module.Vie
 		page.Error = err.Error()
 	}
 	page.Body = template.HTML(b.String())
+	// A project's results carry its tabs and name, so the way back to the project is there.
+	if project := r.PathValue("project"); project != "" {
+		page.Title += " · " + project
+		page.Body = links(v, jobsBase(r.PathValue("tenant"), project)) + page.Body
+	}
 	s.Page(w, r, v, page)
 }
 
@@ -311,7 +317,7 @@ func (s *Server) evaluationPage(w http.ResponseWriter, r *http.Request) {
 	_, _, model := entry(r.Context(), q, curation.ArtifactModel, id)
 	_, rs, _ := entry(r.Context(), q, curation.ArtifactRun, id)
 	d := map[string]any{"V": v, "Base": jobsBase(q.Caller.TenantID, q.Project.Name), "ID": id, "Model": model,
-		"Verdict": verdictLabel(v, strOf(sm["verdict"])), "Reasons": stringsIn(sm["reasons"]),
+		"Verdict": verdictLabel(v, strOf(sm["verdict"])), "Reasons": reasons(stringsIn(sm["reasons"])),
 		"BaseModel": strOf(sm["base_model"]), "TunedModel": strOf(sm["tuned_model"]), "Dataset": strOf(rs["dataset_version"]), "Cost": 0.0}
 	if x, ok := sm["judge_cost_usd"].(float64); ok {
 		d["Cost"] = x
@@ -327,7 +333,7 @@ func (s *Server) evaluationPage(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if res.Decision != nil {
-		d["Verdict"], d["Reasons"] = verdictLabel(v, res.Decision.Verdict), res.Decision.Reasons
+		d["Verdict"], d["Reasons"] = verdictLabel(v, res.Decision.Verdict), reasons(res.Decision.Reasons)
 	}
 	d["BaseModel"], d["TunedModel"], d["Cost"], d["Judge"], d["At"] = res.BaseModel, res.TunedModel, res.CostUSD, res.Judge, res.At.Format("2006-01-02 15:04")
 	d["Test"], d["Sanity"] = measures(res.Test), measures(res.Sanity)
@@ -494,7 +500,7 @@ func (s *Server) modelPage(w http.ResponseWriter, r *http.Request) {
 	_, ev, evaluated := entry(r.Context(), q, curation.ArtifactEvaluation, id)
 	d := map[string]any{"V": v, "Base": jobsBase(q.Caller.TenantID, q.Project.Name), "ID": id, "Evaluated": evaluated,
 		"Name": cmp.Or(strOf(sm["name"]), id), "ModelID": strOf(sm["model_id"]), "Provider": strOf(sm["provider"]), "BaseModel": strOf(sm["base_model"]),
-		"Dataset": strOf(sm["dataset_version"]), "Verdict": verdictLabel(v, strOf(ev["verdict"])), "Reasons": stringsIn(ev["reasons"])}
+		"Dataset": strOf(sm["dataset_version"]), "Verdict": verdictLabel(v, strOf(ev["verdict"])), "Reasons": reasons(stringsIn(ev["reasons"]))}
 	regDir := filepath.Join(sc.Dir, artifacts.Registry.Rel())
 	l, err := registry.TraceLineage(r.Context(), regDir, filepath.Join(sc.Dir, artifacts.Datasets.Rel()), q.Store, id)
 	if err != nil {
@@ -552,4 +558,14 @@ func resultLink(project string, j *curation.Job) string {
 		return p + "/runs/" + url.PathEscape(res.RunID)
 	}
 	return ""
+}
+
+// reasons are a verdict's reasons as shown. Evaluations saved before the sign was fixed say
+// "(+-0.333)" for a drop; it shows as "(-0.333)".
+func reasons(rs []string) []string {
+	out := make([]string, len(rs))
+	for i, r := range rs {
+		out[i] = strings.ReplaceAll(r, "(+-", "(-")
+	}
+	return out
 }

@@ -2,6 +2,7 @@ package tunemodule
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -68,8 +69,10 @@ func TestNextStepFollowsTheOrder(t *testing.T) {
 		{"finished on a version with no test examples", projectState{Records: 30, Counts: counts(0, 0, 30), Datasets: ver, Settings: 1,
 			Runs: []stageRun{{ID: "run-1", Status: "succeeded", NoTest: true}}, Verdicts: map[string]string{}},
 			want{stageDataset, "has no test examples", "/start/dataset.build"}, want{stageDataset, "has no test examples", ""}},
-		{"approved since the version", projectState{Records: 34, Counts: counts(0, 0, 34), Datasets: ver, Settings: 1, Runs: run("run-1", "succeeded"), Verdicts: map[string]string{"run-1": "reject"}},
-			want{stageDataset, "4 approved records aren't in a dataset version yet.", "/start/dataset.build"}, want{stageDataset, "aren't in a dataset version yet", ""}},
+		{"approved since the version", projectState{Records: 34, Counts: counts(0, 0, 34), Datasets: ver, Settings: 1, Runs: run("run-1", "succeeded"), Verdicts: map[string]string{"run-1": "reject"}, Approved: approvedSince(held, 4, 2, 1)},
+			want{stageDataset, "The approved records changed since dataset version 41bc4007fa8c: 4 newly approved, 2 edited, 1 no longer approved.", "/start/dataset.build"}, want{stageDataset, "changed since dataset version", ""}},
+		{"failed after the verdict", projectState{Records: 30, Counts: counts(0, 0, 30), Datasets: ver, Settings: 1, Runs: append(run("run-2", "failed"), run("run-1", "succeeded")...), Verdicts: map[string]string{"run-1": "reject"}, Approved: approvedSince(held, 0, 0, 0)},
+			want{stageTrain, "Run run-2 failed.", "/runs/run-2"}, want{stageTrain, "Run run-2 failed.", "/runs/run-2"}},
 		{"the viewer must confirm", projectState{Records: 30, Counts: counts(0, 0, 30), Waiting: []*curation.Job{job("evaluation.run", curation.JobAwaiting, `{"run_id":"run-1"}`)}},
 			want{stageEvaluate, "waits for you to confirm its estimate", "/jobs/job_evaluation_run"}, want{stageEvaluate, "waits for you", "/jobs/job_evaluation_run"}},
 	}
@@ -229,4 +232,29 @@ func TestWorstWithoutACategory(t *testing.T) {
 	if len(got.Also) == 0 || got.Also[0].Label != "Review approved records" || got.Also[0].Href != "/t/ten_acme/p/p/review/queue?state=approved" {
 		t.Fatalf("%+v", got.Also)
 	}
+}
+
+// approvedSince is what is approved when, of the records a version holds, the first removed
+// are no longer approved and the next edited ones are at a newer revision, and added more are
+// approved besides.
+func approvedSince(held map[string]int64, added, edited, removed int) map[string]int64 {
+	ids := make([]string, 0, len(held))
+	for id := range held {
+		ids = append(ids, id)
+	}
+	slices.Sort(ids)
+	out := map[string]int64{}
+	for i, id := range ids {
+		switch {
+		case i < removed:
+		case i < removed+edited:
+			out[id] = held[id] + 1
+		default:
+			out[id] = held[id]
+		}
+	}
+	for i := range added {
+		out[fmt.Sprintf("new_%d", i)] = 1
+	}
+	return out
 }

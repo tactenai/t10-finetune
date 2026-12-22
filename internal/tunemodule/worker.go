@@ -356,8 +356,9 @@ type jobLog struct {
 	id      string
 	mu      sync.Mutex
 	pending strings.Builder
-	last    string
-	discard *bytes.Buffer // for runs polled outside a job
+	last    string          // the last whole line written
+	partial strings.Builder // what was written after it, before the next newline
+	discard *bytes.Buffer   // for runs polled outside a job
 }
 
 func (l *jobLog) Write(p []byte) (int, error) {
@@ -367,8 +368,17 @@ func (l *jobLog) Write(p []byte) (int, error) {
 		return l.discard.Write(p)
 	}
 	l.pending.Write(p)
-	if lines := strings.Split(strings.TrimRight(string(p), "\n"), "\n"); len(lines) > 0 && lines[len(lines)-1] != "" {
-		l.last = lines[len(lines)-1]
+	// Output can arrive in pieces of a line: the progress is the last whole line, so a piece
+	// such as ")" never stands for it.
+	for _, c := range string(p) {
+		if c != '\n' {
+			l.partial.WriteRune(c)
+			continue
+		}
+		if line := strings.TrimSpace(l.partial.String()); line != "" {
+			l.last = line
+		}
+		l.partial.Reset()
 	}
 	return len(p), nil
 }

@@ -6,7 +6,9 @@ import (
 	"html/template"
 	"net/http"
 	"net/url"
+	"slices"
 	"strings"
+	"time"
 
 	"github.com/xiant10/t10-modkit/module"
 
@@ -30,14 +32,14 @@ var overviewBody = template.Must(template.New("overview").Parse(`{{.Links}}
 {{if .Next.Href}}<p><a class="button primary" href="{{.Next.Href}}">{{.Next.Label}}</a></p>{{end}}{{with .Next.Who}}<p class="mut">{{.}}</p>{{end}}
 {{if .Next.Also}}<p class="row">{{range .Next.Also}}<a href="{{.Href}}">{{.Label}}</a> {{end}}</p>{{end}}</div>
 <div class="card"><h2>{{.V.T "Stages" "阶段"}}</h2>
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));gap:.75rem">
-{{range .Stages}}<div class="card" style="margin:0{{if .Now}};border-color:var(--accent);box-shadow:0 0 0 1px var(--accent){{end}}{{if .Off}};opacity:.55{{end}}">
-<h3 style="margin:0 0 .4rem">{{if .Href}}<a href="{{.Href}}">{{.Title}}</a>{{else}}{{.Title}}{{end}}</h3>
-{{range .Lines}}<div class="mut">{{.}}</div>{{end}}</div>
+<div class="stages">
+{{range .Stages}}<div class="card{{if .Now}} now{{end}}{{if .Off}} off{{end}}">
+<h3>{{if .Href}}<a href="{{.Href}}">{{.Title}}</a>{{else}}{{.Title}}{{end}}</h3>
+{{range .Lines}}<div class="mut wrap">{{.}}</div>{{end}}</div>
 {{end}}</div></div>
 <div class="card"><h2>{{.V.T "What this deployment can do" "当前部署的能力"}}</h2>
-<table class="rows">{{range .Caps}}<tr><td>{{.Name}}</td><td>{{if not .Known}}<span class="mut">{{$.V.T "not checked yet" "尚未检查"}}</span>{{else if .Ready}}{{$.V.T "available" "可用"}}{{else}}<b>{{$.V.T "not available" "不可用"}}</b>{{end}}</td>
-<td class="mut">{{with .Why}}{{.}}. {{end}}{{if .Missing}}{{$.V.T "Missing:" "缺少："}} {{range .Missing}}<code>{{.}}</code> {{end}}{{end}}{{if or .Why .Missing}}{{$.V.T "Whoever runs this deployment sets it." "请由部署管理员设置。"}}{{end}}</td></tr>{{end}}</table>
+<table class="stack">{{range .Caps}}<tr><td>{{.Name}}</td><td class="nowrap">{{if not .Known}}<span class="badge unknown">{{$.V.T "not checked yet" "尚未检查"}}</span>{{else if .Ready}}<span class="badge ok">{{$.V.T "available" "可用"}}</span>{{else}}<span class="badge bad">{{$.V.T "not available" "不可用"}}</span>{{end}}</td>
+<td class="mut">{{with .Why}}{{.}}. {{end}}{{if .Missing}}{{$.V.T "Missing:" "缺少："}} {{range $i, $m := .Missing}}{{if $i}}, {{end}}<code>{{$m}}</code>{{end}}. {{end}}{{if or .Why .Missing}}{{$.V.T "Whoever runs this deployment sets it." "请由部署管理员设置。"}}{{end}}</td></tr>{{end}}</table>
 <p class="mut">{{with .Checked}}{{$.V.T "Model access checked" "模型访问检查于"}} {{.}}. {{end}}{{$.V.T "The worker checks without spending money." "工作进程的检查不会产生费用。"}}</p></div>
 <div class="card"><h2>{{.V.T "Happening now" "进行中"}}</h2>
 {{if .Unfinished}}<table class="rows"><tr><th>{{.V.T "Job" "作业"}}</th><th>{{.V.T "State" "状态"}}</th><th>{{.V.T "Started by" "启动人"}}</th></tr>
@@ -55,23 +57,32 @@ func (s *Server) overviewPage(w http.ResponseWriter, r *http.Request) {
 	type jobRow struct{ ID, Title, State, By string }
 	var unfinished []jobRow
 	for _, j := range st.unfinished() {
-		unfinished = append(unfinished, jobRow{j.ID, jobTitle(v, j.Kind), jobStateLabel(v, j.State), j.StartedBy})
+		unfinished = append(unfinished, jobRow{j.ID, jobTitle(v, j.Kind), jobStateLabel(v, j.State), st.name(j.StartedBy)})
 	}
 	stages := st.cards(v, q.Caller.TenantID, base)
 	caps, checked := sc.capabilities(v)
-	// The Train stage names providers of the project's run settings that can't be used.
+	// When none of the project's run settings can train here, the Train stage says why. A
+	// provider that isn't ready while another is goes only on the deployment card.
 	if all, err := sc.allRunSettings(); err == nil {
-		seen := map[string]bool{}
+		var notReady []string
+		ready := false
 		for _, rs := range all {
 			_, top, err := parseYAML(rs.YAML)
 			if err != nil {
 				continue
 			}
 			p := scalar(child(top, "provider"))
-			if missing, _ := sc.providerMissing(p); len(missing) > 0 && !seen[p] {
-				seen[p] = true
-				stages[4].Lines = append(stages[4].Lines, fmt.Sprintf(v.T("%s not ready: missing %s", "%s 未就绪：缺少 %s"), p, strings.Join(missing, ", ")))
+			if missing, known := sc.providerMissing(p); len(missing) > 0 {
+				line := fmt.Sprintf(v.T("%s not ready: missing %s", "%s 未就绪：缺少 %s"), p, strings.Join(missing, ", "))
+				if !slices.Contains(notReady, line) {
+					notReady = append(notReady, line)
+				}
+			} else if known {
+				ready = true
 			}
+		}
+		if !ready {
+			stages[4].Lines = append(stages[4].Lines, notReady...)
 		}
 	}
 	for i := range stages {
@@ -101,7 +112,7 @@ func (st projectState) cards(v module.View, tenant, base string) []stageCard {
 	if j := st.pending("quality.run", ""); j != nil {
 		check.Lines = append(check.Lines, v.T("Checks ", "检查")+jobStateLabel(v, j.State))
 	} else if st.LastCheck != nil {
-		check.Lines = append(check.Lines, v.T("Last checked ", "上次检查 ")+st.LastCheck.FinishedAt.Format("2006-01-02 15:04"))
+		check.Lines = append(check.Lines, v.T("Last checked ", "上次检查 ")+stamp(st.LastCheck.FinishedAt))
 	} else {
 		check.Lines = append(check.Lines, v.T("Not checked yet", "尚未检查"))
 	}
@@ -130,3 +141,6 @@ func (st projectState) cards(v module.View, tenant, base string) []stageCard {
 	deploy := stageCard{Title: v.T("Deploy", "部署"), Off: true, Lines: []string{v.T("Not available yet", "暂不可用")}}
 	return []stageCard{data, check, review, dataset, train, evaluate, deploy}
 }
+
+// stamp is how the module's newer pages show a time: in UTC, saying so.
+func stamp(t time.Time) string { return t.UTC().Format("2006-01-02 15:04") + " UTC" }

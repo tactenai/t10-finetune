@@ -85,7 +85,7 @@ func (e *e2e) finish(id string) string {
 		e.f.runOne()
 		_, _, page = e.do("GET", e.at+"/jobs/"+id, e.operator, nil)
 	}
-	if !strings.Contains(page, "· succeeded</h2>") {
+	if !regexp.MustCompile(`· succeeded <span class="mut">\([a-z.]+\)</span></h2>`).MatchString(page) {
 		main := regexp.MustCompile(`(?s)<div class="card">\s*<h2>.*`).FindString(page)
 		e.t.Fatalf("job %s didn't succeed:\n%s", id, main)
 	}
@@ -352,7 +352,7 @@ func TestGuidedFromABlankProject(t *testing.T) {
 	if added == 0 {
 		t.Fatal("no generated records reached review")
 	}
-	next(fmt.Sprintf("%d approved records aren't in a dataset version yet.", added), "/start/dataset.build")
+	next(fmt.Sprintf(": %d newly approved. Build a new version", added), "/start/dataset.build")
 	e.form("/start/dataset.build", url.Values{"train": {"0.5"}, "val": {"0.1"}, "test": {"0.4"}, "seed": {"3"}})
 	again := next("is newer than", "/start/run.submit?dataset=")
 	if !strings.Contains(again, "settings=example-fake") {

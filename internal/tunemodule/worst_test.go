@@ -155,7 +155,7 @@ func TestNextStepAfterAVerdict(t *testing.T) {
 	if !contains(p, "Run "+run+" passed the gate. Deploying it isn't available yet.") || !contains(p, `href="`+salesPages+`/uploads">Add data`) {
 		t.Fatal("the promoted step")
 	}
-	if !regexp.MustCompile(`(?s)Deploy</h3>\s*<div class="mut">Not available yet`).MatchString(p) {
+	if !regexp.MustCompile(`(?s)Deploy</h3>\s*<div class="mut wrap">Not available yet`).MatchString(p) {
 		t.Fatal("the Deploy stage isn't marked not available")
 	}
 }

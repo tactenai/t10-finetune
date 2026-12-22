@@ -95,6 +95,25 @@ func (s *Store) StateCounts(ctx context.Context) (map[State]int, error) {
 	return out, rows.Err()
 }
 
+// ApprovedRevisions returns each approved record's current revision, by record ID.
+func (s *Store) ApprovedRevisions(ctx context.Context) (map[string]int64, error) {
+	rows, err := s.db.QueryContext(ctx, `SELECT id, current_rev FROM records WHERE @scope AND state = ?`, StateApproved)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := map[string]int64{}
+	for rows.Next() {
+		var id string
+		var rev int64
+		if err := rows.Scan(&id, &rev); err != nil {
+			return nil, err
+		}
+		out[id] = rev
+	}
+	return out, rows.Err()
+}
+
 // CopyStore writes a consistent copy of the store at src to dst (which must not exist),
 // without migrating or otherwise changing src.
 func CopyStore(ctx context.Context, src, dst string) error {

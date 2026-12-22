@@ -191,14 +191,14 @@ Assistant: Yes, until the order ships."></textarea></label>
 <button class="btn primary">{{.V.T "Save and preview" "保存并预览"}}</button></form></div>{{end}}
 <div class="card"><h2>{{.V.T "Uploads" "已上传"}}</h2>
 {{if .Uploads}}<table class="rows"><tr><th>{{.V.T "File" "文件"}}</th><th>{{.V.T "Size" "大小"}}</th><th>{{.V.T "Uploaded" "上传时间"}}</th><th>{{.V.T "By" "上传人"}}</th><th>{{.V.T "Last import" "最近导入"}}</th></tr>
-{{range .Uploads}}<tr><td>{{if $.Operator}}<a href="{{$.Base}}/uploads/{{.ID}}">{{.Name}}</a>{{else}}{{.Name}}{{end}}</td><td>{{size .Size}}</td><td class="mut">{{.At.Format "2006-01-02 15:04"}}</td><td>{{.By}}</td>
+{{range .Uploads}}<tr><td>{{if $.Operator}}<a href="{{$.Base}}/uploads/{{.ID}}">{{.Name}}</a>{{else}}{{.Name}}{{end}}</td><td>{{size .Size}}</td><td class="mut">{{.At.Format "2006-01-02 15:04"}}</td><td>{{call $.Who .By}}</td>
 <td>{{with .LastImport}}{{.At.Format "2006-01-02 15:04"}} · {{if .Done}}{{.Added}} {{$.V.T "records" "条记录"}}{{else}}{{$.V.T "not finished" "未完成"}}{{end}}{{end}}</td></tr>{{end}}</table>
 {{else}}<p class="mut">{{.V.T "Nothing uploaded yet." "还没有上传文件。"}}</p>{{end}}</div>`))
 
 var uploadBody = template.Must(template.New("upload").Funcs(uploadFuncs).Parse(`
 {{define "pick"}}<select name="{{.Name}}"><option value="">{{.None}}</option>{{range .Options}}<option{{if eq . $.Value}} selected{{end}}>{{.}}</option>{{end}}</select>{{end}}
 <p><a href="{{.Base}}/uploads">{{.V.T "All uploads" "所有上传"}}</a></p>
-<p class="mut">{{size .U.Size}} · {{.V.T "uploaded by" "上传人"}} {{.U.By}} · {{.U.At.Format "2006-01-02 15:04"}}</p>
+<p class="mut">{{size .U.Size}} · {{.V.T "uploaded by" "上传人"}} {{call .Who .U.By}} · {{.U.At.Format "2006-01-02 15:04"}}</p>
 {{with .U.LastImport}}<div class="notice warn">{{if .Done}}{{$.V.T "Imported on" "已导入于"}} {{.At.Format "2006-01-02 15:04"}}: {{.Added}} {{$.V.T "records added." "条记录已添加。"}}{{else}}{{$.V.T "An import started on" "一次导入始于"}} {{.At.Format "2006-01-02 15:04"}} {{$.V.T "and didn't finish. It may have added some records." "且未完成，可能已添加部分记录。"}}{{end}}</div>{{end}}
 <div class="card"><h2>{{.V.T "Import as conversations" "作为对话导入"}}</h2>
 <form method="get" action="{{.Base}}/uploads/{{.U.ID}}">
@@ -233,6 +233,7 @@ var uploadBody = template.Must(template.New("upload").Funcs(uploadFuncs).Parse(`
 
 // uploadData is what an upload's page shows.
 type uploadData struct {
+	Who      func(string) string // names a person
 	V        module.View
 	Base     string
 	U        *uploads.Upload
@@ -320,7 +321,7 @@ func (s *Server) uploadsPage(w http.ResponseWriter, r *http.Request) {
 	var b bytes.Buffer
 	base := jobsBase(q.Caller.TenantID, q.Project.Name)
 	if err == nil {
-		err = uploadsBody.Execute(&b, map[string]any{"V": v, "Base": base, "Links": links(v, base), "Uploads": us, "Operator": q.Roles.Operate, "PasteKinds": pasteChoices(v), "Demo": s.demoOffer(v, q, sc)})
+		err = uploadsBody.Execute(&b, map[string]any{"V": v, "Base": base, "Links": links(v, base), "Uploads": us, "Who": s.whoIs(r.Context(), q.Caller.TenantID), "Operator": q.Roles.Operate, "PasteKinds": pasteChoices(v), "Demo": s.demoOffer(v, q, sc)})
 	}
 	if err != nil {
 		page.Error = err.Error()
@@ -358,7 +359,7 @@ func (s *Server) uploadPage(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	query := r.URL.Query()
-	d := uploadData{V: v, Base: jobsBase(q.Caller.TenantID, q.Project.Name), U: u, In: importForm(u.ID, query), Document: isDocument(u.Name)}
+	d := uploadData{V: v, Base: jobsBase(q.Caller.TenantID, q.Project.Name), U: u, In: importForm(u.ID, query), Document: isDocument(u.Name), Who: s.whoIs(r.Context(), q.Caller.TenantID)}
 	for _, f := range [][3]string{{"csv", "CSV", "CSV"}, {"jsonl", "JSONL", "JSONL"}, {"transcript", "Plain-text transcript", "纯文本对话记录"},
 		{"openai-tools", "Agent sessions (OpenAI tools)", "智能体会话（OpenAI 工具格式）"}, {"anthropic", "Agent sessions (Anthropic)", "智能体会话（Anthropic 格式）"}} {
 		d.Formats = append(d.Formats, struct{ Key, Label string }{f[0], v.T(f[1], f[2])})

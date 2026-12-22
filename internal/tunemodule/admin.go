@@ -14,6 +14,8 @@ import (
 	"slices"
 	"sort"
 	"strings"
+	"sync"
+	"time"
 
 	"github.com/xiant10/t10-modkit/httpjson"
 	"github.com/xiant10/t10-modkit/module"
@@ -107,6 +109,54 @@ func (s *Server) people(ctx context.Context, tenant string) ([]module.Member, er
 	}
 	sort.Slice(out, func(i, j int) bool { return strings.ToLower(out[i].Name) < strings.ToLower(out[j].Name) })
 	return out, nil
+}
+
+// nameCache holds tenants' people's names, each read at most once a minute.
+type nameCache struct {
+	mu   sync.Mutex
+	byID map[string]namesAt
+}
+
+type namesAt struct {
+	names map[string]string
+	at    time.Time
+}
+
+// NamesFor is how long a tenant's names are reused; NamesWait how long a page waits for them.
+var (
+	NamesFor  = time.Minute
+	NamesWait = 1500 * time.Millisecond
+)
+
+// whoIs names a tenant's people: their display name, or their user ID when it isn't known or
+// the member list can't be read in time.
+func (s *Server) whoIs(ctx context.Context, tenant string) func(string) string {
+	s.names.mu.Lock()
+	cached, ok := s.names.byID[tenant]
+	s.names.mu.Unlock()
+	names := cached.names
+	if !ok || time.Since(cached.at) > NamesFor {
+		ctx, cancel := context.WithTimeout(ctx, NamesWait)
+		defer cancel()
+		if ms, err := s.people(ctx, tenant); err == nil {
+			names = map[string]string{}
+			for _, m := range ms {
+				names[m.UserID] = m.Name
+			}
+			s.names.mu.Lock()
+			if s.names.byID == nil {
+				s.names.byID = map[string]namesAt{}
+			}
+			s.names.byID[tenant] = namesAt{names, time.Now()}
+			s.names.mu.Unlock()
+		}
+	}
+	return func(id string) string {
+		if n := names[id]; n != "" {
+			return n
+		}
+		return id
+	}
 }
 
 // setMembers replaces a project's reviewer and operator lists. Each must be an active person in

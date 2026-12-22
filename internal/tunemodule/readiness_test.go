@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"t10-finetune/internal/curation"
+	"t10-finetune/internal/httpx"
 	"t10-finetune/internal/llm"
 	"t10-finetune/internal/projectcfg"
 )
@@ -168,13 +169,17 @@ func TestReadinessIsShownBeforeStarting(t *testing.T) {
 	f.access(llm.AccessNotConfigured, "TUNE_LLM_URL")
 	p := f.page("", asOperator)
 	for _, want := range []string{"Model access (judge, generation, evaluation)", "no model endpoint is set up: the worker has no TUNE_LLM_URL",
-		"Training on river", "<code>RIVER_API_KEY</code>", "Training on fake", "Model access checked", "river not ready: missing RIVER_API_KEY"} {
+		"Training on river", "<code>RIVER_API_KEY</code>", "Training on fake", "Model access checked"} {
 		if !contains(p, want) {
 			t.Errorf("the overview lacks %q", want)
 		}
 	}
-	if !regexp.MustCompile(`Training on fake</td><td>available`).MatchString(p) {
+	if !regexp.MustCompile(`Training on fake</td><td class="nowrap"><span class="badge ok">available`).MatchString(p) {
 		t.Error("the fake provider isn't shown as available")
+	}
+	// The project's fake settings can train, so the Train stage doesn't warn about river.
+	if contains(p, "river not ready") {
+		t.Error("the Train stage warns about river while fake can train")
 	}
 	// Forms that would call a model say so; the free checks' form explains the way round.
 	if p := f.page("/start/evaluation.run", asOperator); !contains(p, "Without the dry run, this job can't start: no model endpoint is set up") {
@@ -232,5 +237,30 @@ func TestAutomaticEvaluationWaitsForModelAccess(t *testing.T) {
 	f.access(llm.AccessAvailable)
 	if p := f.page("", asOperator); !contains(p, `href="`+salesPages+`/start/evaluation.run?run_id=`+run+`"`) {
 		t.Fatal("evaluating isn't offered once access works")
+	}
+}
+
+// With FT_LLM_PROBE=off the probe's refusal doesn't stand, while a real call's does.
+func TestProbeCanBeTurnedOff(t *testing.T) {
+	var allowed atomic.Bool
+	t.Setenv("TUNE_LLM_URL", gateway(t, &allowed))
+	t.Setenv("FT_LLM_BASE_URL", "")
+	t.Setenv("FT_LLM_API_KEY", "")
+	f := newWorkerFixture(t, nil)
+	w := &Worker{Root: f.root, Files: f.w.Files, ID: "w-probe", Tokens: func(context.Context) (string, error) { return "svc-token", nil }}
+	w.defaults()
+	w.probeModels(t.Context())
+	if r, _ := readModelAccess(w.Files.Root); r.State != llm.AccessRefused || r.FromCall {
+		t.Fatalf("the probe: %+v", r)
+	}
+	t.Setenv("FT_LLM_PROBE", "off")
+	w.probeModels(t.Context())
+	if _, known := readModelAccess(w.Files.Root); known {
+		t.Fatal("the probe's refusal still stands with the probe off")
+	}
+	w.noteAccess(&httpx.Error{Status: 403})
+	w.probeModels(t.Context())
+	if r, known := readModelAccess(w.Files.Root); !known || r.State != llm.AccessRefused || !r.FromCall {
+		t.Fatalf("a real call's refusal was dropped: %+v %v", r, known)
 	}
 }

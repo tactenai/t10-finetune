@@ -295,13 +295,15 @@ var jobsBody = template.Must(template.New("jobs").Parse(`
 {{.Demo}}
 <div class="card"><h2>{{.V.T "Jobs" "作业"}}</h2>
 {{if .Jobs}}<table class="rows"><tr><th>{{.V.T "Job" "作业"}}</th><th>{{.V.T "Kind" "类型"}}</th><th>{{.V.T "State" "状态"}}</th><th>{{.V.T "Progress" "进度"}}</th><th>{{.V.T "Cost" "费用"}}</th><th></th></tr>
-{{range .Jobs}}<tr><td><a href="{{$.Base}}/jobs/{{.ID}}">{{.ID}}</a></td><td>{{.Kind}}</td><td>{{.State}}</td><td class="mut">{{.Progress}}</td><td>${{printf "%.4f" .CostUSD}}</td><td class="mut">{{with .After}}{{$.V.T "queued after" "排在之后："}} <a href="{{$.Base}}/jobs/{{.}}">{{.}}</a>{{end}}</td></tr>{{end}}</table>
+{{range .Jobs}}<tr><td class="nowrap"><a href="{{$.Base}}/jobs/{{.ID}}">{{.ID}}</a></td><td>{{.Title}}</td><td>{{.State}}</td><td class="mut">{{.Progress}}</td><td>${{printf "%.4f" .CostUSD}}</td><td class="mut">{{with .After}}{{$.V.T "queued after" "排在之后："}} <a href="{{$.Base}}/jobs/{{.}}">{{.}}</a>{{end}}</td></tr>{{end}}</table>
 {{else}}<p class="mut">{{.V.T "No jobs yet." "还没有作业。"}}</p>{{end}}</div>`))
 
-var jobBody = template.Must(template.New("job").Parse(`<div class="card">
-<h2>{{.J.Kind}} · {{.J.State}}</h2>
-<p>{{.V.T "Started by" "启动人"}} {{.J.StartedBy}} · ${{printf "%.4f" .J.CostUSD}}{{if .J.Error}} · <b>{{.J.Error}}</b>{{end}}</p>
-{{range .Next}}<p>{{$.V.T "The module queued next:" "模块随后排队："}} <a href="{{$.Base}}/jobs/{{.ID}}">{{.Kind}}</a> · {{.State}}</p>{{end}}
+var jobBody = template.Must(template.New("job").Parse(`{{.Links}}
+<div class="card">
+<h2>{{.Title}} · {{.State}} <span class="mut">({{.J.Kind}})</span></h2>
+<p>{{.V.T "Started by" "启动人"}} {{call .Who .J.StartedBy}} · ${{printf "%.4f" .J.CostUSD}}{{if .J.Error}} · <b>{{.J.Error}}</b>{{end}}</p>
+{{with .Made}}<p><a class="button primary" href="{{.Href}}">{{.Label}}</a></p>{{end}}
+{{range .Next}}<p>{{$.V.T "The module queued next:" "模块随后排队："}} <a href="{{$.Base}}/jobs/{{.ID}}">{{.Title}}</a> · {{.State}}</p>{{end}}
 {{with .J.After}}<p class="mut">{{$.V.T "Queued by the module after job" "由模块在此作业之后排队："}} <a href="{{$.Base}}/jobs/{{.}}">{{.}}</a>{{$.V.T ", on behalf of whoever started that one." "，代表该作业的启动人。"}}</p>{{end}}
 {{if .Estimate}}<div class="notice"><p>{{.V.T "Estimate" "估算"}}: <b>${{printf "%.4f" .Estimate.USD}}</b> — {{.Estimate.What}}{{if .Estimate.LimitUSD}} ({{.V.T "spend limit" "花费上限"}} ${{printf "%.2f" .Estimate.LimitUSD}}){{end}}</p>
 {{if .Expired}}<p>{{.V.T "This estimate expired. Cancel this job and start it again for a new one." "估算已过期。请取消此作业并重新启动，以获得新的估算。"}}</p>{{end}}
@@ -310,6 +312,44 @@ var jobBody = template.Must(template.New("job").Parse(`<div class="card">
 {{if and .Operator (or (eq (print .J.State) "queued") (eq (print .J.State) "running") (eq (print .J.State) "awaiting_confirmation"))}}
 <form method="post" action="{{.Base}}/jobs/{{.J.ID}}/cancel"><button class="btn">{{.V.T "Cancel" "取消"}}</button></form>{{end}}
 <pre class="log">{{.J.Log}}</pre></div>`))
+
+// jobLine is a job as the pages list it: its title and state in the viewer's language.
+type jobLine struct {
+	*curation.Job
+	Title, State string
+}
+
+func lineOf(v module.View, j *curation.Job) jobLine {
+	return jobLine{j, jobTitle(v, j.Kind), jobStateLabel(v, j.State)}
+}
+
+// made is the link to what a job that succeeded made: the records it added (to review), the
+// dataset version it built, the run it submitted or checked, the evaluation it ran.
+func made(v module.View, tenant, project string, j *curation.Job) *link {
+	base := jobsBase(tenant, project)
+	if j.State != curation.JobSucceeded {
+		return nil
+	}
+	var res struct {
+		RunID   string `json:"run_id"`
+		Version string `json:"version"`
+	}
+	json.Unmarshal(j.Result, &res)
+	switch {
+	case addsDrafts(j.Kind) || j.Kind == "source.distill":
+		// New records are drafts until the checks queue them for review.
+		return &link{base + "/review/queue?state=draft", v.T("See the drafts", "查看草稿")}
+	case j.Kind == "quality.run":
+		return &link{base + "/review/queue", v.T("Open Review", "打开审核")}
+	case j.Kind == "dataset.build" && res.Version != "":
+		return &link{fineTuneLink(tenant, project, res.Version), fmt.Sprintf(v.T("Fine-tune on version %s", "用版本 %s 微调"), shortVersion(res.Version))}
+	case (j.Kind == "run.submit" || j.Kind == "run.refresh" || j.Kind == "run.cancel") && res.RunID != "":
+		return &link{base + "/runs/" + url.PathEscape(res.RunID), fmt.Sprintf(v.T("Open run %s", "打开任务 %s"), res.RunID)}
+	case j.Kind == "evaluation.run" && res.RunID != "":
+		return &link{base + "/evaluations/" + url.PathEscape(res.RunID), fmt.Sprintf(v.T("See the evaluation of %s", "查看 %s 的评估"), res.RunID)}
+	}
+	return nil
+}
 
 func jobsBase(tenant, project string) string {
 	return "/t/" + url.PathEscape(tenant) + "/p/" + url.PathEscape(project)
@@ -355,11 +395,15 @@ func (s *Server) jobsPage(w http.ResponseWriter, r *http.Request) {
 			demo = s.demoOffer(v, q, sc)
 		}
 	}
+	var lines []jobLine
+	for _, j := range js {
+		lines = append(lines, lineOf(v, j))
+	}
 	base := jobsBase(q.Caller.TenantID, q.Project.Name)
 	page := module.Page{Title: v.T("Jobs", "作业") + " · " + q.Project.Name, Section: "jobs", Notice: r.URL.Query().Get("notice"), Error: r.URL.Query().Get("error")}
 	var b bytes.Buffer
 	if err == nil {
-		err = jobsBody.Execute(&b, map[string]any{"V": v, "Base": base, "Links": links(v, base), "Jobs": js, "Start": start, "Demo": demo, "Operator": q.Roles.Operate})
+		err = jobsBody.Execute(&b, map[string]any{"V": v, "Base": base, "Links": links(v, base), "Jobs": lines, "Start": start, "Demo": demo, "Operator": q.Roles.Operate})
 	}
 	if err != nil {
 		page.Error = err.Error()
@@ -378,16 +422,22 @@ func (s *Server) jobPage(w http.ResponseWriter, r *http.Request) {
 		http.NotFound(w, r)
 		return
 	}
-	data := map[string]any{"V": v, "Base": jobsBase(q.Caller.TenantID, q.Project.Name), "J": j, "Operator": q.Roles.Operate}
-	var next []*curation.Job
+	base := jobsBase(q.Caller.TenantID, q.Project.Name)
+	data := map[string]any{"V": v, "Base": base, "Links": links(v, base), "J": j, "Who": s.whoIs(r.Context(), q.Caller.TenantID), "Operator": q.Roles.Operate,
+		"Title": jobTitle(v, j.Kind), "State": jobStateLabel(v, j.State), "Made": made(v, q.Caller.TenantID, q.Project.Name, j)}
+	var next []jobLine
 	if js, err := q.Store.Jobs(r.Context(), 200); err == nil {
 		for _, o := range js {
 			if o.After == j.ID {
-				next = append(next, o)
+				next = append(next, lineOf(v, o))
 			}
 		}
 	}
 	data["Next"] = next
+	// Only offer what the viewer may open: the fine-tune form is an operator's, Review a reviewer's.
+	if m, _ := data["Made"].(*link); m != nil && ((j.Kind == "dataset.build" && !q.Roles.Operate) || (strings.Contains(m.Href, "/review/queue") && !q.Roles.Review)) {
+		data["Made"] = nil
+	}
 	if j.State == curation.JobAwaiting {
 		var est curation.JobEstimate
 		json.Unmarshal(j.Estimate, &est)
@@ -398,7 +448,7 @@ func (s *Server) jobPage(w http.ResponseWriter, r *http.Request) {
 			data["Token"] = estimateToken(j, est)
 		}
 	}
-	page := module.Page{Title: j.Kind, Section: "jobs", Notice: r.URL.Query().Get("notice"), Error: r.URL.Query().Get("error")}
+	page := module.Page{Title: jobTitle(v, j.Kind) + " · " + q.Project.Name, Section: "jobs", Notice: r.URL.Query().Get("notice"), Error: r.URL.Query().Get("error")}
 	var b bytes.Buffer
 	if err := jobBody.Execute(&b, data); err != nil {
 		page.Error = err.Error()
@@ -433,7 +483,13 @@ func (s *Server) jobCancel(w http.ResponseWriter, r *http.Request) {
 	redirect(w, r, back, "notice", v.T("Cancelling.", "正在取消。"))
 }
 
-// tenantJobs is the Jobs section: each project's jobs page.
+var tenantJobsBody = template.Must(template.New("tenantJobs").Parse(`<div class="card"><h2>{{.V.T "Each project's jobs" "各项目的作业"}}</h2>
+{{if .Rows}}<table class="rows"><tr><th>{{.V.T "Project" "项目"}}</th><th>{{.V.T "Queued or running" "排队或运行中"}}</th><th>{{.V.T "Waiting for you" "等待你确认"}}</th><th>{{.V.T "Latest job" "最近的作业"}}</th></tr>
+{{range .Rows}}<tr><td><a href="{{.Href}}">{{.Name}}</a></td><td>{{.Going}}</td><td>{{if .Waiting}}<span class="badge bad">{{.Waiting}}</span>{{else}}0{{end}}</td><td class="mut">{{with .Latest}}{{.}}{{else}}{{$.V.T "No jobs yet" "还没有作业"}}{{end}}</td></tr>{{end}}</table>
+{{else}}<p class="mut">{{.V.T "No projects you can see yet." "还没有你可以查看的项目。"}}</p>{{end}}</div>`))
+
+// tenantJobs is the Jobs section: each project's jobs, what is going and what waits for the
+// viewer, linking to its jobs page.
 func (s *Server) tenantJobs(w http.ResponseWriter, r *http.Request) {
 	c, ok := s.personPage(w, r)
 	if !ok {
@@ -441,12 +497,33 @@ func (s *Server) tenantJobs(w http.ResponseWriter, r *http.Request) {
 	}
 	v := s.View(r, c)
 	ps, err := s.visibleProjects(r.Context(), c)
-	var b strings.Builder
-	b.WriteString(`<div class="card"><table class="rows">`)
-	for _, p := range ps {
-		fmt.Fprintf(&b, `<tr><td><a href="%s/jobs">%s</a></td></tr>`, template.HTMLEscapeString(jobsBase(c.TenantID, p.Name)), template.HTMLEscapeString(p.Name))
+	type row struct {
+		Name, Href, Latest string
+		Going, Waiting     int
 	}
-	b.WriteString(`</table></div>`)
+	var rows []row
+	for _, p := range ps {
+		st := s.Root.For(curation.Scope{Tenant: c.TenantID, Project: p.Name})
+		rw := row{Name: p.Name, Href: jobsBase(c.TenantID, p.Name) + "/jobs"}
+		if js, err := st.Jobs(r.Context(), 100); err == nil {
+			for _, j := range js {
+				if !j.State.Done() {
+					rw.Going++
+				}
+				if j.State == curation.JobAwaiting && j.StartedBy == c.UserID {
+					rw.Waiting++
+				}
+			}
+			if len(js) > 0 {
+				rw.Latest = jobTitle(v, js[0].Kind) + " · " + jobStateLabel(v, js[0].State)
+			}
+		}
+		rows = append(rows, rw)
+	}
+	var b bytes.Buffer
+	if terr := tenantJobsBody.Execute(&b, map[string]any{"V": v, "Rows": rows}); terr != nil && err == nil {
+		err = terr
+	}
 	page := module.Page{Title: v.T("Jobs", "作业"), Section: "jobs", Body: template.HTML(b.String())}
 	if err != nil {
 		page.Error = err.Error()

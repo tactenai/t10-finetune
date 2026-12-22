@@ -20,12 +20,12 @@ import (
 )
 
 // projectLinks are the links between a project's operating pages.
-var projectLinks = template.Must(template.New("links").Parse(`<p class="row"><a href="{{.Base}}">{{.V.T "Overview" "概览"}}</a>
+var projectLinks = template.Must(template.New("links").Parse(`<nav class="tabs"><a href="{{.Base}}">{{.V.T "Overview" "概览"}}</a>
 <a href="{{.Base}}/jobs">{{.V.T "Jobs" "作业"}}</a>
 <a href="{{.Base}}/uploads">{{.V.T "Uploads and imports" "上传与导入"}}</a>
 <a href="{{.Base}}/run-settings">{{.V.T "Run settings" "任务设置"}}</a>
 <a href="{{.Base}}/compare">{{.V.T "Runs compared" "任务对比"}}</a>
-<a href="{{.Base}}/model-settings">{{.V.T "Model settings" "模型设置"}}</a></p>`))
+<a href="{{.Base}}/model-settings">{{.V.T "Model settings" "模型设置"}}</a></nav>`))
 
 func links(v module.View, base string) template.HTML {
 	var b bytes.Buffer

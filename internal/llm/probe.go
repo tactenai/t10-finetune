@@ -33,6 +33,8 @@ type ProbeResult struct {
 	Mode    string    `json:"mode"`
 	Missing []string  `json:"missing,omitempty"` // settings that aren't set, by name
 	At      time.Time `json:"checked_at"`
+	// FromCall is set when a real call, not the probe, found the state.
+	FromCall bool `json:"from_call,omitempty"`
 }
 
 // ProbeTimeout is how long a probe waits for an answer.

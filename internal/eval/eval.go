@@ -435,10 +435,10 @@ func Decide(res *Results, g Gate) Decision {
 		d.Reasons = append(d.Reasons, fmt.Sprintf("no %s results on the test split", g.Metric))
 	} else if t.Delta() < g.MinImprovement-1e-9 {
 		d.Promote = false
-		d.Reasons = append(d.Reasons, fmt.Sprintf("%s: tuned %.3f vs base %.3f (+%.3f) is short of the required +%.3f by %.3f",
+		d.Reasons = append(d.Reasons, fmt.Sprintf("%s: tuned %.3f vs base %.3f (%+.3f) is short of the required +%.3f by %.3f",
 			g.Metric, t.Tuned, t.Base, t.Delta(), g.MinImprovement, g.MinImprovement-t.Delta()))
 	} else {
-		d.Reasons = append(d.Reasons, fmt.Sprintf("%s: tuned %.3f vs base %.3f (+%.3f, required +%.3f)", g.Metric, t.Tuned, t.Base, t.Delta(), g.MinImprovement))
+		d.Reasons = append(d.Reasons, fmt.Sprintf("%s: tuned %.3f vs base %.3f (%+.3f, required +%.3f)", g.Metric, t.Tuned, t.Base, t.Delta(), g.MinImprovement))
 	}
 	if len(res.Sanity) == 0 {
 		d.Promote = false

@@ -125,6 +125,14 @@ func (sc jobScope) modelAccess() (llm.ProbeResult, bool) {
 
 // probeModels records whether model access works.
 func (w *Worker) probeModels(ctx context.Context) {
+	if os.Getenv("FT_LLM_PROBE") == "off" {
+		// An endpoint that refuses to list models may still serve them: then only real calls
+		// say whether model access works, and a refusal from the probe must not stand.
+		if last, known := readModelAccess(w.Files.Root); known && last.State != llm.AccessAvailable && !last.FromCall {
+			os.Remove(filepath.Join(w.Files.Root, modelsFile))
+		}
+		return
+	}
 	r := llm.Probe(ctx, w.Tokens)
 	if err := writeModelAccess(w.Files.Root, r); err != nil {
 		w.Logf("worker: model access wasn't recorded: %v", err)
@@ -151,7 +159,7 @@ func (w *Worker) noteAccess(err error) {
 	if os.Getenv("FT_LLM_BASE_URL") != "" || os.Getenv("FT_LLM_API_KEY") != "" {
 		mode = llm.ModeDirect
 	}
-	if err := writeModelAccess(w.Files.Root, llm.ProbeResult{State: state, Mode: mode, At: time.Now().UTC()}); err != nil && w.Logf != nil {
+	if err := writeModelAccess(w.Files.Root, llm.ProbeResult{State: state, Mode: mode, At: time.Now().UTC(), FromCall: true}); err != nil && w.Logf != nil {
 		w.Logf("worker: model access wasn't recorded: %v", err)
 	}
 }
@@ -306,7 +314,7 @@ func (sc jobScope) capabilities(v module.View) (caps []capability, checked strin
 		m.Why, m.Missing = accessWhy(v, r, known), r.Missing
 	}
 	if known {
-		checked = r.At.Local().Format("2006-01-02 15:04")
+		checked = stamp(r.At)
 	}
 	caps = append(caps, m)
 	ps, pk := sc.allProviders()

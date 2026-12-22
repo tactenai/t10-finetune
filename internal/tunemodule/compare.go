@@ -43,14 +43,14 @@ type compareRow struct {
 var compareBody = template.Must(template.New("compare").Parse(`{{.Links}}
 <div class="card"><h2>{{.V.T "Runs compared" "任务对比"}}</h2>
 {{if .Rows}}<p class="mut">{{.V.T "Each change is the tuned model's score minus its base model's. Each run is measured on its own dataset version's test split, so changes compare runs only roughly; the sanity set is the same for every run." "每个变化是微调模型得分减去基座模型得分。每个任务都在其数据集版本自己的测试集上评估，因此只能粗略比较；所有任务使用相同的健全性测试集。"}}</p>
-<table class="rows"><tr><th>{{.V.T "Run" "任务"}}</th><th>{{.V.T "Started" "启动时间"}}</th><th>{{.V.T "Dataset version" "数据集版本"}}</th><th>{{.V.T "Base model" "基座模型"}}</th><th>{{.V.T "Settings" "设置"}}</th><th>{{.V.T "Status" "状态"}}</th><th>{{.V.T "Verdict" "结论"}}</th>
-{{range .Metrics}}<th>{{.}}</th>{{end}}<th>{{.V.T "Sanity" "健全性"}}</th><th></th></tr>
-{{range .Rows}}<tr><td><a href="{{$.Base}}/runs/{{.ID}}">{{.ID}}</a></td><td class="mut">{{.Started}}</td>
+<div class="scroll"><table class="rows"><tr><th>{{.V.T "Run" "任务"}}</th><th>{{.V.T "Started" "启动时间"}}</th><th>{{.V.T "Dataset version" "数据集版本"}}</th><th>{{.V.T "Base model" "基座模型"}}</th><th>{{.V.T "Settings" "设置"}}</th><th>{{.V.T "Status" "状态"}}</th><th>{{.V.T "Verdict" "结论"}}</th>
+{{range .Metrics}}<th>{{.}}</th>{{end}}<th>{{.V.T "Sanity" "健全性"}}</th><th>{{.V.T "Trend" "趋势"}}</th></tr>
+{{range .Rows}}<tr><td class="nowrap"><a href="{{$.Base}}/runs/{{.ID}}">{{.ID}}</a></td><td class="mut">{{.Started}}</td>
 <td>{{if .Dataset}}<code title="{{.Dataset}}">{{.DatasetShort}}</code>{{if .HasCounts}} <span class="mut">{{.Train}}/{{.Val}}/{{.Test}}</span>{{end}}{{end}}</td>
 <td>{{.BaseModel}}</td><td>{{.Settings}}</td><td>{{.Status}}</td>
 <td>{{if .Evaluated}}<a href="{{$.Base}}/evaluations/{{.ID}}">{{.Verdict}}</a>{{else}}<span class="mut">{{$.V.T "not evaluated" "未评估"}}</span>{{end}}</td>
-{{range .Changes}}<td>{{.}}</td>{{end}}<td>{{.Sanity}}</td>
-<td>{{if eq .Trend "better"}}<b>{{$.V.T "better than the one before" "优于上一个"}}</b>{{else if eq .Trend "worse"}}{{$.V.T "worse than the one before" "不如上一个"}}{{end}}</td></tr>{{end}}</table>
+{{range .Changes}}<td class="nowrap">{{.}}</td>{{end}}<td class="nowrap">{{.Sanity}}</td>
+<td>{{if eq .Trend "better"}}<span class="badge ok">{{$.V.T "better" "更好"}}</span>{{else if eq .Trend "worse"}}<span class="badge bad">{{$.V.T "worse" "更差"}}</span>{{end}}</td></tr>{{end}}</table></div>
 <p class="mut">{{.V.T "Dataset counts are train/validation/test." "数据集数量依次为训练/验证/测试。"}}</p>
 {{else}}<p class="mut">{{.V.T "No runs yet." "还没有任务。"}}</p>
 <p>{{.Next.Text}} {{if .Next.Href}}<a class="button primary" href="{{.Next.Href}}">{{.Next.Label}}</a>{{else}}<span class="mut">{{.Next.Who}}</span>{{end}}</p>{{end}}</div>`))
@@ -109,7 +109,7 @@ func compareRuns(ctx context.Context, v module.View, q *Req, sc jobScope) ([]com
 	for _, e := range es {
 		var sm map[string]any
 		json.Unmarshal(e.Summary, &sm)
-		row := compareRow{ID: e.Key, Started: e.CreatedAt.Format("2006-01-02 15:04"), Dataset: strOf(sm["dataset_version"]),
+		row := compareRow{ID: e.Key, Started: stamp(e.CreatedAt), Dataset: strOf(sm["dataset_version"]),
 			BaseModel: strOf(sm["base_model"]), Status: strOf(sm["status"]), Settings: settings[e.Key]}
 		if m, err := runs.Load(runsDir, e.Key); err == nil {
 			row.Status, row.Dataset, row.BaseModel = string(m.Job.Status), m.DatasetVersion, m.Config.BaseModel

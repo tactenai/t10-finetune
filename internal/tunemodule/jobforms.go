@@ -498,6 +498,19 @@ func (s *Server) jobFormView(v module.View, d formData, f jobForm, vals url.Valu
 		"Fields": fields, "Problems": len(problems) > 0 || len(general) > 0, "General": general,
 		"Unavailable": d.unavailable(v, f.Kind), "Approvals": d.Approvals}
 	out["Readiness"] = modelNotice(v, f.Kind, d.Access, d.AccessKnown)
+	if out["Readiness"] != template.HTML("") {
+		// What works without model access comes first, beside the notice that says so.
+		first := func(fv formFieldView) bool { return fv.Key == "fake" || fv.Key == "no_judge" }
+		slices.SortStableFunc(fields, func(a, b formFieldView) int {
+			switch {
+			case first(a) && !first(b):
+				return -1
+			case first(b) && !first(a):
+				return 1
+			}
+			return 0
+		})
+	}
 	if f.Kind == "run.submit" {
 		for _, fv := range fields {
 			if p, ok := d.Providers[fv.Value]; fv.Key == "settings" && ok {

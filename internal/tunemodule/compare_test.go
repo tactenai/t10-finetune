@@ -63,10 +63,10 @@ func TestRunsCompared(t *testing.T) {
 		t.Fatalf("not newest first: %v", order)
 	}
 	rowOf := func(id string) string {
-		return regexp.MustCompile(`(?s)<tr><td><a href="[^"]*/runs/` + id + `">.*?</tr>`).FindString(p)
+		return regexp.MustCompile(`(?s)<tr><td class="nowrap"><a href="[^"]*/runs/` + id + `">.*?</tr>`).FindString(p)
 	}
 	second, older, going := rowOf("run-second00001"), rowOf(first), rowOf("run-going000001")
-	for _, want := range []string{"Promoted", "+0.100", "+0.100", "exact -0.020", "better than the one before", "returns-assistant-v1", ">" + v2[:12] + "<"} {
+	for _, want := range []string{"Promoted", "+0.100", "+0.100", "exact -0.020", `<span class="badge ok">better</span>`, "returns-assistant-v1", ">" + v2[:12] + "<"} {
 		if !contains(second, want) {
 			t.Errorf("the second run's row lacks %q:\n%s", want, second)
 		}
@@ -85,7 +85,7 @@ func TestRunsCompared(t *testing.T) {
 	if !contains(p, "Each run is measured on its own dataset version's test split") {
 		t.Error("no note about per-version test splits")
 	}
-	if zh := f.pageIn("/compare", asReviewer, "zh-CN"); !contains(zh, "任务对比") || !contains(zh, "优于上一个") {
+	if zh := f.pageIn("/compare", asReviewer, "zh-CN"); !contains(zh, "任务对比") || !contains(zh, "更好") {
 		t.Error("the page in Chinese")
 	}
 	// Another tenant's project of the same name doesn't show these runs.
@@ -112,5 +112,29 @@ func TestComparisonIsLinked(t *testing.T) {
 	}
 	if p := f.page("", asReviewer); !contains(p, link+`>Runs compared</a>`) || !contains(p, "passed the gate") {
 		t.Error("the passed step doesn't link to the comparison")
+	}
+}
+
+// A project's pages, its results included, carry its tabs with the current one marked.
+func TestProjectTabs(t *testing.T) {
+	f := newWorkerFixture(t, nil)
+	run := f.finishedRun()
+	f.verdict(run, true)
+	for page, tab := range map[string]string{"": "Overview", "/compare": "Runs compared", "/start/dataset.build": "Jobs", "/uploads": "Uploads and imports", "/evaluations/" + run: ""} {
+		p := f.page(page, asOperator)
+		if !contains(p, `<nav class="tabs">`) {
+			t.Errorf("%q has no project tabs", page)
+		}
+		tabs := regexp.MustCompile(`(?s)<nav class="tabs">.*?</nav>`).FindString(p)
+		marked := regexp.MustCompile(`aria-current="page">([^<]*)<`).FindStringSubmatch(tabs)
+		switch {
+		case tab == "" && marked != nil:
+			t.Errorf("%q marks %q", page, marked[1])
+		case tab != "" && (marked == nil || marked[1] != tab):
+			t.Errorf("%q marks %v, want %q", page, marked, tab)
+		}
+	}
+	if p := f.page("/evaluations/"+run, asOperator); !contains(p, "<title>Evaluation "+run+" · ") {
+		t.Error("the evaluation's title doesn't name the project")
 	}
 }

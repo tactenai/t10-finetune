@@ -93,7 +93,8 @@ Once a run is evaluated, the next step loops back to the data:
   - Under 30 test answers, the step says the differences may be chance.
   - When the saved answers can't be read, the step gives the gate's reasons instead.
 - **Passed:** the step says so, and that deploying isn't available yet. It offers adding data to improve further.
-- **New approved records:** while queued checks are going through new drafts, the step says so. Once records approved since the newest version outnumber what it holds (counting those it left out on purpose), the step offers *Build a new version*. When the weakest category is *no category*, the buttons are *Generate more records* and the approved records without a category filter.
+- **New approved records:** while queued checks are going through new drafts, the step says so. Once the approved records differ from what the newest version holds, the step says how (newly approved, edited, no longer approved) and offers *Build a new version*. Edits and removals are found exactly, by each record's revision; new records are counted beyond those the version left out on purpose (duplicates, overlaps with evaluation data).
+- **A failed or cancelled run:** when the newest run failed or was cancelled after the newest that succeeded, the step says so first and opens the run, with *Fine-tune again* beside it. When the weakest category is *no category*, the buttons are *Generate more records* and the approved records without a category filter.
 - **A newer dataset version:** once a version newer than the one the latest run trained on exists, the step offers *Fine-tune on it*. The form opens with that version and the latest run's settings chosen, when known. This comes before the verdict, since rebuilding is acting on it. Rebuilding the same records with the same seed gives the same version, and doesn't count.
 - **Too little data:** with approved records but no version yet, when the build form's default shares would give fewer than 5 test examples (below 50 approved records at 80/10/10), the main button is *Add data* (Uploads: brief, paste, import). *Build anyway* sits beside it.
 
@@ -105,7 +106,7 @@ Once a run is evaluated, the next step loops back to the data:
 - its status and verdict
 - for evaluated runs, each test measure's tuned-minus-base change, and the sanity set's changes
 
-A run that did better than the previous evaluated run on the gate's measure is marked *better than the one before*. Each run is measured on its own version's test split, so this compares runs only roughly; the sanity set is the same for every run. The project links, the overview's Evaluate stage, each evaluation page and the verdict steps link to it.
+A run that did better than the previous evaluated run on the gate's measure is marked *better* (or *worse*) in the column *Trend*. Each run is measured on its own version's test split, so this compares runs only roughly; the sanity set is the same for every run. The project tabs, the overview's Evaluate stage, each evaluation page and the verdict steps link to it.
 
 ### What the deployment can do
 
@@ -122,6 +123,8 @@ Paid steps need keys that only the worker has, so the worker records what it can
 | `not_configured` | no endpoint: no `TUNE_LLM_URL`, or a direct endpoint missing its address or key | set them |
 
 A record older than an hour reads as unknown.
+
+An endpoint that refuses to list models but serves them would read as `refused` and block every model job. For one, set `FT_LLM_PROBE=off` in `t10-tune-worker.env`: the worker then stops probing and drops a refusal the probe recorded, and only real calls update the record.
 
 When model access isn't available, jobs that would call a real model are refused before they start, on the `fake` field, and their forms say so in advance:
 - quality with the judge

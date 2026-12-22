@@ -59,6 +59,11 @@ type projectState struct {
 	WorstErr error
 	// Submits are the run.submit jobs' inputs, by the run they made.
 	Submits map[string]submitInputs
+	// Approved is each approved record's current revision, read when there is a dataset
+	// version to compare it with; nil when not read.
+	Approved map[string]int64
+	// Who names a person by user ID; nil shows the ID.
+	Who func(string) string
 }
 
 type stageRun struct {
@@ -68,7 +73,7 @@ type stageRun struct {
 }
 
 func (s *Server) readProjectState(ctx context.Context, q *Req, sc jobScope) projectState {
-	st := projectState{Verdicts: map[string]string{}, Reasons: map[string][]string{}}
+	st := projectState{Verdicts: map[string]string{}, Reasons: map[string][]string{}, Who: s.whoIs(ctx, q.Caller.TenantID)}
 	st.Counts, _ = q.Store.StateCounts(ctx)
 	for _, n := range st.Counts {
 		st.Records += n
@@ -82,6 +87,11 @@ func (s *Server) readProjectState(ctx context.Context, q *Req, sc jobScope) proj
 	}
 	st.Datasets, _ = datasets.List(filepath.Join(sc.Dir, artifacts.Datasets.Rel()))
 	slices.SortFunc(st.Datasets, func(a, b *datasets.Version) int { return b.Manifest.CreatedAt.Compare(a.Manifest.CreatedAt) })
+	if len(st.Datasets) > 0 {
+		if a, err := q.Store.ApprovedRevisions(ctx); err == nil {
+			st.Approved = a
+		}
+	}
 	if all, err := sc.allRunSettings(); err == nil {
 		st.Settings = len(all)
 	}
@@ -98,9 +108,12 @@ func (s *Server) readProjectState(ctx context.Context, q *Req, sc jobScope) proj
 		var sm map[string]any
 		json.Unmarshal(e.Summary, &sm)
 		st.Verdicts[e.Key] = strOf(sm["verdict"])
-		st.Reasons[e.Key] = stringsIn(sm["reasons"])
+		st.Reasons[e.Key] = reasons(stringsIn(sm["reasons"]))
 	}
-	st.Jobs, _ = q.Store.Jobs(ctx, 100)
+	// The newest 100 jobs say what is happening; runs' submissions are looked up further back,
+	// so an older run still has its settings and whether it was a dry run.
+	all, _ := q.Store.Jobs(ctx, 1000)
+	st.Jobs = all[:min(len(all), 100)]
 	for _, j := range st.Jobs {
 		if j.Kind == "quality.run" && j.State == curation.JobSucceeded && st.LastCheck == nil {
 			st.LastCheck = j
@@ -109,7 +122,7 @@ func (s *Server) readProjectState(ctx context.Context, q *Req, sc jobScope) proj
 	st.Waiting, _ = q.Store.AwaitingJobs(ctx, q.Author.Name, 20)
 	st.Access, st.AccessKnown = sc.modelAccess()
 	st.Submits = map[string]submitInputs{}
-	for _, j := range st.Jobs {
+	for _, j := range all {
 		var res struct {
 			RunID string `json:"run_id"`
 		}
@@ -274,6 +287,21 @@ func (st projectState) next(v module.View, q *Req) step {
 			base+"/run-settings/new", v.T("New run settings", "新建任务设置"))
 	}
 	done, training := st.finishedRun()
+	if j := st.pending("run.submit", ""); j == nil && training == nil && len(st.Runs) > 0 {
+		// The newest run failed or was cancelled after the newest that succeeded: say so
+		// before offering anything that would hide it.
+		if last := st.Runs[0]; (last.Status == string(providers.StatusFailed) || last.Status == string(providers.StatusCancelled)) && (done == nil || st.newer(last.ID, done.ID)) {
+			text := fmt.Sprintf(v.T("Run %s failed. Its page says what the provider reported; fix that and fine-tune again.", "任务 %s 失败了。任务页面显示服务商报告的原因；处理后再次微调。"), last.ID)
+			if last.Status == string(providers.StatusCancelled) {
+				text = fmt.Sprintf(v.T("Run %s was cancelled. Fine-tune again when you're ready.", "任务 %s 已取消。准备好后可以再次微调。"), last.ID)
+			}
+			s := step{Stage: stageTrain, Text: text, Href: base + "/runs/" + url.PathEscape(last.ID), Label: v.T("Open the run", "打开任务")}
+			if last.Dataset != "" {
+				s = s.also(q.Roles.Operate, st.trainAgainLink(q, last.ID, st.Datasets[0].Manifest.Version), v.T("Fine-tune again", "再次微调"))
+			}
+			return s
+		}
+	}
 	switch {
 	case training != nil && (done == nil || st.newer(training.ID, done.ID)):
 		return step{Stage: stageTrain, Text: fmt.Sprintf(v.T("A run is training (%s). Its model appears when it finishes.", "有任务正在训练（%s），完成后会出现模型。"), training.Status),
@@ -296,11 +324,11 @@ func (st projectState) next(v module.View, q *Req) step {
 		}
 		return operate(step{Stage: stageTrain, Text: text}, st.trainAgainLink(q, done.ID, newest.Version), v.T("Fine-tune on it", "用它微调"))
 	}
-	if extra := approved - inVersion(st.Datasets[0].Manifest); extra > 0 {
+	if g := gapSince(st.Datasets[0].Manifest, st.Approved); g.any() {
 		if j := st.pending("dataset.build", ""); j != nil {
 			return running(stageDataset, j)
 		}
-		return operate(step{Stage: stageDataset, Text: fmt.Sprintf(v.T("%d approved records aren't in a dataset version yet. Build a new version to train on them.", "有 %d 条已通过的记录还不在任何数据集版本中。生成新版本，以便用它们训练。"), extra)},
+		return operate(step{Stage: stageDataset, Text: g.text(v, shortVersion(st.Datasets[0].Manifest.Version))},
 			base+"/start/dataset.build", v.T("Build a new version", "生成新版本"))
 	}
 	if verdict, ok := st.Verdicts[done.ID]; ok {
@@ -312,7 +340,7 @@ func (st projectState) next(v module.View, q *Req) step {
 	}
 	if j := st.pending("evaluation.run", done.ID); j != nil {
 		if j.State == curation.JobAwaiting {
-			return step{Stage: stageEvaluate, Text: fmt.Sprintf(v.T("The evaluation of run %s waits for %s to confirm its estimate.", "任务 %s 的评估正在等待 %s 确认费用估算。"), done.ID, j.StartedBy),
+			return step{Stage: stageEvaluate, Text: fmt.Sprintf(v.T("The evaluation of run %s waits for %s to confirm its estimate.", "任务 %s 的评估正在等待 %s 确认费用估算。"), done.ID, st.name(j.StartedBy)),
 				Href: base + "/jobs/" + j.ID, Label: v.T("Open the job", "打开作业")}
 		}
 		return running(stageEvaluate, j)
@@ -492,12 +520,65 @@ func (st projectState) trainAgainLink(q *Req, run, version string) string {
 	return link
 }
 
-// inVersion is how many approved records a dataset version took account of: those it holds
-// and those it left out on purpose.
-func inVersion(m datasets.Manifest) int {
-	n := len(m.Revisions)
-	for _, k := range m.Excluded {
-		n += k
+// versionGap is how the approved records differ from what a dataset version holds.
+type versionGap struct {
+	New     int // approved and not in the version, beyond those it left out on purpose
+	Edited  int // in the version at an older revision
+	Removed int // in the version and no longer approved
+}
+
+func (g versionGap) any() bool { return g.New+g.Edited+g.Removed > 0 }
+
+// gapSince compares approved (record → current revision) with version m. A version names the
+// records it holds; those it left out on purpose (duplicates, overlaps with evaluation data)
+// it only counts, so new records are counted beyond them. With approved unknown, no gap.
+func gapSince(m datasets.Manifest, approved map[string]int64) versionGap {
+	var g versionGap
+	if approved == nil {
+		return g
 	}
-	return n
+	leftOut := 0
+	for reason, n := range m.Excluded {
+		if !strings.HasPrefix(reason, "state:") {
+			leftOut += n
+		}
+	}
+	notIn := 0
+	for id, rev := range approved {
+		if held, ok := m.Revisions[id]; !ok {
+			notIn++
+		} else if held != rev {
+			g.Edited++
+		}
+	}
+	for id := range m.Revisions {
+		if _, ok := approved[id]; !ok {
+			g.Removed++
+		}
+	}
+	g.New = max(0, notIn-leftOut)
+	return g
+}
+
+// text says what changed since version, for the step that offers building a new one.
+func (g versionGap) text(v module.View, version string) string {
+	var parts []string
+	if g.New > 0 {
+		parts = append(parts, fmt.Sprintf(v.T("%d newly approved", "%d 条新通过"), g.New))
+	}
+	if g.Edited > 0 {
+		parts = append(parts, fmt.Sprintf(v.T("%d edited", "%d 条已修改"), g.Edited))
+	}
+	if g.Removed > 0 {
+		parts = append(parts, fmt.Sprintf(v.T("%d no longer approved", "%d 条不再通过"), g.Removed))
+	}
+	return fmt.Sprintf(v.T("The approved records changed since dataset version %s: %s. Build a new version to train on them.", "自数据集版本 %s 以来，已通过的记录有变化：%s。生成新版本，以便用它们训练。"), version, strings.Join(parts, v.T(", ", "，")))
+}
+
+// name is what the pages call the person with user ID id.
+func (st projectState) name(id string) string {
+	if st.Who == nil {
+		return id
+	}
+	return st.Who(id)
 }

@@ -7,6 +7,24 @@ sources → import / generate / distill → dedup + filters + judge → review q
         → frozen dataset version → provider upload → train → evaluate (base vs tuned, sanity set) → gate → registry
 ```
 
+## Tacten Tune: the same pipeline as a web app for teams
+
+![Tacten Tune: a project goes from pasted conversations through review, a dataset version, training and evaluation, then round two](docs/media/tacten-tune-demo.gif)
+
+On the t10 platform the pipeline runs as **Tacten Tune**, a module with its own pages, worker and database. A team works in projects; each project's overview shows the stages and the one next step, and says who can take it:
+
+- **Data:** upload or paste example conversations, documents or agent sessions, preview how they'll be read, then import; or generate drafts from a brief or from seed records.
+- **Check:** free quality checks run by themselves after every import (duplicates, length, leaked secrets, overlap with evaluation data); the judge model is optional and paid.
+- **Review:** reviewers read, edit, approve or reject each record, with every edit kept as a revision. With several reviewers, the waiting records are shared out among them.
+- **Dataset:** approved records are frozen into a versioned train, validation and test split.
+- **Train:** fine-tune on a version with saved run settings (River for real runs; a free dry run offline). Paid jobs show an estimate that a person confirms before anything is spent.
+- **Evaluate:** the module queues an evaluation of each finished run: the tuned model against the base model on held-out examples, with a promote or reject verdict, the reasons, and the worst answers first.
+- **Again:** after a verdict, the overview says what to improve; new or edited records lead to a new version and another run, and *Runs compared* shows whether it helped.
+
+The overview also shows what the project spent, and Workbench's bell tells each person what waits for them. Deployment isn't available yet. See [docs/t10-module.md](docs/t10-module.md).
+
+The GIF is a dry run on a local stack: the training and judge models are offline stand-ins, so the scores in it are made up.
+
 ## Try the review app with demo data
 
 ```sh
@@ -54,8 +72,8 @@ cd projects/order-management             # or pass --project order-management fr
 | The t10 module (Tacten Tune on the t10 platform) | [docs/t10-module.md](docs/t10-module.md) |
 | Evaluation and the promotion gate | [docs/evaluation.md](docs/evaluation.md) |
 
-Design and requirements: `openspec/changes/foundation-finetune-pipeline/`.
+Design and requirements are kept with [OpenSpec](https://github.com/Fission-AI/OpenSpec): what the system does in `openspec/specs/`, and changes in progress in `openspec/changes/` (archived ones under `openspec/changes/archive/`).
 
 ## Development
 
-`make test` runs all tests, including an offline end-to-end pipeline test. `make lint` runs `go vet`.
+`make test` runs all tests, including an offline end-to-end pipeline test. The store's and the t10 module's tests also need Postgres: set `TEST_DATABASE_URL` (for example to a local `postgres:17` container), or run `make image-test`, which starts one. Without it they're skipped. `make lint` runs `go vet`.

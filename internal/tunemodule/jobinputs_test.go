@@ -39,7 +39,7 @@ func (f *workerFixture) volume() string { return f.w.Files.Root }
 // finishedRun trains one run on the fake provider to its end and returns its ID.
 func (f *workerFixture) finishedRun() string {
 	f.t.Helper()
-	f.start("dataset.build", map[string]any{"seed": 1})
+	f.start("dataset.build", map[string]any{"seed": f.seedWithTest(0.8, 0.1, 0.1)})
 	f.runOne()
 	j := f.start("run.submit", map[string]any{"settings": "example-fake"})
 	f.runOne()
@@ -64,6 +64,7 @@ func TestEachKindTakesOnlyItsInputs(t *testing.T) {
 		"source.generate.docs":  `{"uploads":["` + doc + `"],"per_passage":1,"fake":true}`,
 		"source.generate.seeds": `{"seed_ids":["` + f.ids[0] + `"],"n":2,"seeds_per_call":1,"category":"returns","instructions":"short"}`,
 		"source.distill":        `{"limit":3,"fake":true}`,
+		"source.generate.brief": `{"brief":"An order-tracking assistant","topics":["late","address"],"examples":"User: Where is it?\nAssistant: On its way.","n":4,"category":"orders","instructions":"short","fake":true}`,
 		"quality.run":           `{"no_judge":true,"rescore":false,"spend_limit":1}`,
 		"dataset.build":         `{"seed":3,"train":0.7,"val":0.1,"test":0.2}`,
 		"run.submit":            `{"settings":"example-fake","dataset":"latest"}`,
@@ -90,6 +91,40 @@ func TestEachKindTakesOnlyItsInputs(t *testing.T) {
 			}
 			f.p.CancelJob(t.Context(), f.newest(kind).ID) // some kinds can't wait beside another
 		})
+	}
+}
+
+func TestBriefInputsAreBounded(t *testing.T) {
+	f := newWorkerFixture(t, nil)
+	long := func(n int) string { return strings.Repeat("x", n) }
+	topics := make([]string, 51)
+	for i := range topics {
+		topics[i] = "t"
+	}
+	many, _ := json.Marshal(topics)
+	for name, c := range map[string]struct{ in, field string }{
+		"no brief":       {`{"n":2}`, "brief"},
+		"blank brief":    {`{"brief":"  ","n":2}`, "brief"},
+		"long brief":     {`{"brief":"` + long(4001) + `","n":2}`, "brief"},
+		"none":           {`{"brief":"a","n":0}`, "n"},
+		"too many":       {`{"brief":"a","n":501}`, "n"},
+		"51 topics":      {`{"brief":"a","n":2,"topics":` + string(many) + `}`, "topics"},
+		"empty topic":    {`{"brief":"a","n":2,"topics":["ok"," "]}`, "topics"},
+		"long topic":     {`{"brief":"a","n":2,"topics":["` + long(201) + `"]}`, "topics"},
+		"long examples":  {`{"brief":"a","n":2,"examples":"User: ` + long(8000) + `"}`, "examples"},
+		"bad examples":   {`{"brief":"a","n":2,"examples":"Assistant: hi"}`, "examples"},
+		"spend too high": {`{"brief":"a","n":2,"spend_limit":1000}`, "spend_limit"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			before := f.count()
+			code, body := f.post("source.generate.brief", c.in)
+			if code != 400 || !strings.Contains(body, `"field":"`+c.field+`"`) || f.count() != before {
+				t.Fatalf("%d %s", code, body)
+			}
+		})
+	}
+	if code, body := f.post("source.generate.brief", `{"brief":"`+long(4000)+`","n":500,"fake":true}`); code != 202 {
+		t.Fatalf("at the limits: %d %s", code, body)
 	}
 }
 

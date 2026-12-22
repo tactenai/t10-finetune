@@ -31,7 +31,7 @@ const EstimateLife = 15 * time.Minute
 
 // jobLocks say what a kind may not run beside, in one project.
 var jobLocks = map[string]string{
-	"source.import": "import", "source.generate.seeds": "generate", "source.generate.docs": "generate", "source.distill": "generate",
+	"source.import": "import", "source.generate.seeds": "generate", "source.generate.docs": "generate", "source.generate.brief": "generate", "source.distill": "generate",
 	"quality.run": "quality", "dataset.build": "dataset", "evaluation.run": "eval",
 }
 
@@ -139,7 +139,11 @@ func jobError(w http.ResponseWriter, err error) {
 	case errors.Is(err, errTokenExpired), errors.Is(err, errTokenWrong), errors.Is(err, errInputsDiffer):
 		httpjson.Error(w, http.StatusConflict, "estimate_changed", err.Error())
 	case errors.Is(err, errInvalidInputs):
-		httpjson.Error(w, http.StatusBadRequest, "invalid_params", err.Error())
+		body := map[string]string{"error": "invalid_params", "message": err.Error()}
+		if fe := (*fieldError)(nil); errors.As(err, &fe) {
+			body["field"] = fe.field // the input the problem is with
+		}
+		httpjson.Write(w, http.StatusBadRequest, body)
 	default:
 		adminError(w, err)
 	}
@@ -152,7 +156,7 @@ func jobView(j *curation.Job, operator bool) map[string]any {
 	json.Unmarshal(j.Estimate, &est)
 	v := map[string]any{"id": j.ID, "kind": j.Kind, "state": j.State, "started_by": j.StartedBy, "progress": j.Progress,
 		"cost_usd": j.CostUSD, "error": j.Error, "inputs": j.Inputs, "result": j.Result, "created_at": j.CreatedAt,
-		"finished_at": j.FinishedAt, "cancel_requested": j.CancelRequested}
+		"finished_at": j.FinishedAt, "cancel_requested": j.CancelRequested, "after": j.After}
 	if j.State == curation.JobAwaiting {
 		v["estimate"] = est
 		if operator {
@@ -288,14 +292,17 @@ var jobsBody = template.Must(template.New("jobs").Parse(`
 <table class="rows">{{range .Start}}<tr><td>{{if .Unavailable}}{{.Title}}{{else}}<a href="{{$.Base}}/start/{{.Kind}}">{{.Title}}</a>{{end}}</td>
 <td class="mut">{{if .Unavailable}}{{.Unavailable}}{{else}}{{.About}}{{end}}</td></tr>{{end}}</table>
 <p class="mut">{{.V.T "Paid jobs first work out what they will cost; you confirm the estimate before anything is spent." "付费作业会先估算费用，你确认后才会开始花费。"}}</p></div>{{end}}
+{{.Demo}}
 <div class="card"><h2>{{.V.T "Jobs" "作业"}}</h2>
 {{if .Jobs}}<table class="rows"><tr><th>{{.V.T "Job" "作业"}}</th><th>{{.V.T "Kind" "类型"}}</th><th>{{.V.T "State" "状态"}}</th><th>{{.V.T "Progress" "进度"}}</th><th>{{.V.T "Cost" "费用"}}</th><th></th></tr>
-{{range .Jobs}}<tr><td><a href="{{$.Base}}/jobs/{{.ID}}">{{.ID}}</a></td><td>{{.Kind}}</td><td>{{.State}}</td><td class="mut">{{.Progress}}</td><td>${{printf "%.4f" .CostUSD}}</td><td></td></tr>{{end}}</table>
+{{range .Jobs}}<tr><td><a href="{{$.Base}}/jobs/{{.ID}}">{{.ID}}</a></td><td>{{.Kind}}</td><td>{{.State}}</td><td class="mut">{{.Progress}}</td><td>${{printf "%.4f" .CostUSD}}</td><td class="mut">{{with .After}}{{$.V.T "queued after" "排在之后："}} <a href="{{$.Base}}/jobs/{{.}}">{{.}}</a>{{end}}</td></tr>{{end}}</table>
 {{else}}<p class="mut">{{.V.T "No jobs yet." "还没有作业。"}}</p>{{end}}</div>`))
 
 var jobBody = template.Must(template.New("job").Parse(`<div class="card">
 <h2>{{.J.Kind}} · {{.J.State}}</h2>
 <p>{{.V.T "Started by" "启动人"}} {{.J.StartedBy}} · ${{printf "%.4f" .J.CostUSD}}{{if .J.Error}} · <b>{{.J.Error}}</b>{{end}}</p>
+{{range .Next}}<p>{{$.V.T "The module queued next:" "模块随后排队："}} <a href="{{$.Base}}/jobs/{{.ID}}">{{.Kind}}</a> · {{.State}}</p>{{end}}
+{{with .J.After}}<p class="mut">{{$.V.T "Queued by the module after job" "由模块在此作业之后排队："}} <a href="{{$.Base}}/jobs/{{.}}">{{.}}</a>{{$.V.T ", on behalf of whoever started that one." "，代表该作业的启动人。"}}</p>{{end}}
 {{if .Estimate}}<div class="notice"><p>{{.V.T "Estimate" "估算"}}: <b>${{printf "%.4f" .Estimate.USD}}</b> — {{.Estimate.What}}{{if .Estimate.LimitUSD}} ({{.V.T "spend limit" "花费上限"}} ${{printf "%.2f" .Estimate.LimitUSD}}){{end}}</p>
 {{if .Expired}}<p>{{.V.T "This estimate expired. Cancel this job and start it again for a new one." "估算已过期。请取消此作业并重新启动，以获得新的估算。"}}</p>{{end}}
 {{if .Token}}<form method="post" action="{{.Base}}/jobs/{{.J.ID}}/confirm"><input type="hidden" name="token" value="{{.Token}}">
@@ -338,19 +345,21 @@ func (s *Server) jobsPage(w http.ResponseWriter, r *http.Request) {
 	}
 	js, err := q.Store.Jobs(r.Context(), 100)
 	var start []map[string]string
+	var demo template.HTML
 	if q.Roles.Operate {
 		sc, serr := s.jobScope(q)
 		if serr != nil {
 			err = serr
 		} else {
 			start = startLinks(v, s.formData(r.Context(), q, sc))
+			demo = s.demoOffer(v, q, sc)
 		}
 	}
 	base := jobsBase(q.Caller.TenantID, q.Project.Name)
 	page := module.Page{Title: v.T("Jobs", "作业") + " · " + q.Project.Name, Section: "jobs", Notice: r.URL.Query().Get("notice"), Error: r.URL.Query().Get("error")}
 	var b bytes.Buffer
 	if err == nil {
-		err = jobsBody.Execute(&b, map[string]any{"V": v, "Base": base, "Links": links(v, base), "Jobs": js, "Start": start, "Operator": q.Roles.Operate})
+		err = jobsBody.Execute(&b, map[string]any{"V": v, "Base": base, "Links": links(v, base), "Jobs": js, "Start": start, "Demo": demo, "Operator": q.Roles.Operate})
 	}
 	if err != nil {
 		page.Error = err.Error()
@@ -370,6 +379,15 @@ func (s *Server) jobPage(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	data := map[string]any{"V": v, "Base": jobsBase(q.Caller.TenantID, q.Project.Name), "J": j, "Operator": q.Roles.Operate}
+	var next []*curation.Job
+	if js, err := q.Store.Jobs(r.Context(), 200); err == nil {
+		for _, o := range js {
+			if o.After == j.ID {
+				next = append(next, o)
+			}
+		}
+	}
+	data["Next"] = next
 	if j.State == curation.JobAwaiting {
 		var est curation.JobEstimate
 		json.Unmarshal(j.Estimate, &est)

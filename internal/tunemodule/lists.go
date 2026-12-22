@@ -8,25 +8,28 @@ import (
 	"sort"
 
 	"github.com/xiant10/t10-modkit/module"
+
+	"t10-finetune/internal/curation"
 )
 
 var projectsBody = template.Must(template.New("projects").Parse(`<div class="card">
 {{if .Rows}}<table class="rows"><tr><th>{{.V.T "Project" "项目"}}</th><th>{{.V.T "Template" "模板"}}</th><th>{{.V.T "Reviewers" "审核人"}}</th><th>{{.V.T "Operators" "操作员"}}</th><th></th></tr>
-{{range .Rows}}<tr><td><a href="{{.Link}}/queue">{{.Name}}</a></td><td>{{.Template}}</td><td>{{.Reviewers}}</td><td>{{.Operators}}</td>
-<td>{{if .Operate}}<a href="{{.Uploads}}">{{$.V.T "Import data" "导入数据"}}</a> {{end}}{{if $.Admin}}<a href="{{$.Base}}p/{{.Name}}/settings">{{$.V.T "Members" "成员"}}</a>{{end}}</td></tr>{{end}}</table>
+{{range .Rows}}<tr><td><a href="{{.Home}}">{{.Name}}</a></td><td>{{.Template}}</td><td>{{.Reviewers}}</td><td>{{.Operators}}</td>
+<td><a href="{{.Link}}/queue">{{$.V.T "Review" "审核"}}</a> {{if .Operate}}<a href="{{.Uploads}}">{{$.V.T "Import data" "导入数据"}}</a> {{end}}{{if $.Admin}}<a href="{{$.Base}}p/{{.Name}}/settings">{{$.V.T "Members" "成员"}}</a>{{end}}</td></tr>{{end}}</table>
 {{else if .Admin}}<p class="mut">{{.V.T "No projects yet. Make the first one with New project." "还没有项目。点击“新建项目”创建第一个。"}}</p>
 {{else}}<p class="mut">{{.V.T "No projects you can open yet. An administrator makes projects and chooses their reviewers and operators." "还没有你可以打开的项目。管理员负责创建项目并选择审核人和操作员。"}}</p>{{end}}
 {{if .Admin}}<p><a class="button primary" href="{{.Base}}admin#new-project">{{.V.T "New project" "新建项目"}}</a></p>{{end}}</div>`))
 
 var artifactsBody = template.Must(template.New("artifacts").Parse(`<div class="card">
 {{if .Rows}}<table class="rows"><tr><th>{{.V.T "Project" "项目"}}</th>{{range .Cols}}<th>{{index . 1}}</th>{{end}}<th>{{.V.T "Created" "创建时间"}}</th><th></th></tr>
-{{range .Rows}}<tr><td>{{.Project}}</td>{{range .Values}}<td>{{.}}</td>{{end}}<td class="mut">{{.Created}}</td><td>{{if .Action}}<a href="{{.Action}}">{{.ActionLabel}}</a>{{end}}</td></tr>{{end}}</table>
-{{else}}<p class="mut">{{.Empty}}</p>{{end}}</div>`))
+{{range .Rows}}<tr><td>{{.Project}}</td>{{range .Values}}<td>{{.}}</td>{{end}}<td class="mut">{{.Created}}</td><td>{{if .Note}}<span class="mut">{{.Note}}</span> {{end}}{{if .Action}}<a href="{{.Action}}">{{.ActionLabel}}</a>{{end}}</td></tr>{{end}}</table>
+{{else}}<p class="mut">{{.Empty}}</p>` + nextStepsTable + `{{end}}</div>`))
 
 type artifactLine struct {
 	Project, Created    string
 	Values              []string
 	Action, ActionLabel string // what an operator can do with it next
+	Note                string // a warning about it, such as a dataset version that can't be evaluated
 }
 
 // rowAction is a row's link for what can be done with it next, or "" when this person can't.
@@ -49,14 +52,14 @@ func (s *Server) projectsPage(w http.ResponseWriter, r *http.Request) {
 	v := s.View(r, c)
 	ps, err := s.visibleProjects(r.Context(), c)
 	type row struct {
-		Name, Template, Link string
-		Reviewers, Operators int
-		Uploads              string
-		Operate              bool
+		Name, Template, Link, Home string
+		Reviewers, Operators       int
+		Uploads                    string
+		Operate                    bool
 	}
 	var rows []row
 	for _, p := range ps {
-		rows = append(rows, row{p.Name, p.Template, reviewBase(c.TenantID, p.Name), len(p.Settings.Reviewers), len(p.Settings.Operators),
+		rows = append(rows, row{p.Name, p.Template, reviewBase(c.TenantID, p.Name), jobsBase(c.TenantID, p.Name), len(p.Settings.Reviewers), len(p.Settings.Operators),
 			jobsBase(c.TenantID, p.Name) + "/uploads", RolesIn(c, p).Operate})
 	}
 	s.drawList(w, r, v, "projects", v.T("Projects", "项目"), projectsBody, map[string]any{"V": v, "Rows": rows, "Admin": has(c, PermAdmin), "Base": base(c)}, err)
@@ -92,6 +95,9 @@ func (s *Server) artifactPage(kind, section, titleEn, titleZh string, cols []col
 				if action != nil {
 					l.Action, l.ActionLabel = action(v, q, e.Key)
 				}
+				if kind == curation.ArtifactDataset && num(f["test"]) == 0 {
+					l.Note = v.T("No test examples: can't be evaluated.", "没有测试示例：无法评估。")
+				}
 				lines = append(lines, l)
 			}
 			return err
@@ -105,7 +111,11 @@ func (s *Server) artifactPage(kind, section, titleEn, titleZh string, cols []col
 		for i, col := range cols {
 			heads[i] = [2]string{col.Key, v.T(col.En, col.Zh)}
 		}
-		s.drawList(w, r, v, section, v.T(titleEn, titleZh), artifactsBody, map[string]any{"V": v, "Cols": heads, "Rows": rows, "Empty": v.T(emptyEn, emptyZh)}, err)
+		data := map[string]any{"V": v, "Cols": heads, "Rows": rows, "Empty": v.T(emptyEn, emptyZh)}
+		if len(rows) == 0 {
+			data["Next"] = s.nextSteps(r.Context(), v, c, kind)
+		}
+		s.drawList(w, r, v, section, v.T(titleEn, titleZh), artifactsBody, data, err)
 	}
 }
 

@@ -20,6 +20,7 @@ func DowngradeForTest(t interface {
 }, s *Store, v int) {
 	t.Helper()
 	undo := map[int]string{
+		12: `ALTER TABLE jobs DROP COLUMN after_job;`,
 		11: `DROP TABLE jobs;`,
 		10: `ALTER TABLE revisions DROP COLUMN author_via; ALTER TABLE revisions DROP COLUMN author_display; ALTER TABLE state_changes DROP COLUMN author_via; ALTER TABLE state_changes DROP COLUMN author_display; ALTER TABLE proposals DROP COLUMN author_via; ALTER TABLE proposals DROP COLUMN author_display;`,
 		9:  `DROP TABLE artifact_index;`,

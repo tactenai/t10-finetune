@@ -95,8 +95,14 @@ func (s *Server) apiUpload(w http.ResponseWriter, r *http.Request) {
 		uploadError(w, err)
 		return
 	}
-	u, existed, err := receiveUpload(w, r, sc, q.Author.Name)
-	if err != nil {
+	var u *uploads.Upload
+	var existed bool
+	if isPaste(r) {
+		if u, existed, err = receivePaste(w, r, sc, q.Author.Name); err != nil {
+			pasteError(w, err)
+			return
+		}
+	} else if u, existed, err = receiveUpload(w, r, sc, q.Author.Name); err != nil {
 		uploadError(w, err)
 		return
 	}
@@ -166,11 +172,23 @@ var uploadFuncs = template.FuncMap{
 
 var uploadsBody = template.Must(template.New("uploads").Funcs(uploadFuncs).Parse(`
 {{.Links}}
+{{.Demo}}
 {{if .Operator}}<div class="card"><h2>{{.V.T "Upload a file" "上传文件"}}</h2>
 <form method="post" action="{{.Base}}/uploads" enctype="multipart/form-data">
 <label>{{.V.T "File" "文件"}} <input type="file" name="file" required accept=".csv,.jsonl,.ndjson,.txt,.md,.markdown,.json"></label>
 <p class="mut">{{.V.T "Example conversations (CSV, JSONL or a plain-text transcript), agent sessions and their tool definitions, or documents (Markdown or text). Up to 64 MB, as UTF-8 text. You see how it will be read before anything is added." "示例对话（CSV、JSONL 或纯文本对话记录）、智能体会话及其工具定义，或文档（Markdown 或文本）。最大 64 MB，须为 UTF-8 文本。在添加任何内容之前，你会先看到读取结果。"}}</p>
-<button class="btn primary">{{.V.T "Upload" "上传"}}</button></form></div>{{end}}
+<button class="btn primary">{{.V.T "Upload" "上传"}}</button></form></div>
+<div class="card"><h2>{{.V.T "Or paste text" "或粘贴文本"}}</h2>
+<form method="post" action="{{.Base}}/uploads/paste">
+<label>{{.V.T "What it is" "内容类型"}} <select name="kind">{{range .PasteKinds}}<option value="{{.Value}}">{{.Label}}</option>{{end}}</select></label>
+<label>{{.V.T "Text" "文本"}} <textarea name="text" rows="10" required placeholder="User: Where is my order?
+Assistant: Let me check. It left our warehouse yesterday.
+---
+User: Can I change the delivery address?
+Assistant: Yes, until the order ships."></textarea></label>
+<label>{{.V.T "Name (optional)" "名称（可选）"}} <input name="name" maxlength="80"></label>
+<p class="mut">{{.V.T "For text you have in an email or on a web page. Up to 1 MiB; it is kept like an uploaded file, and you see how it will be read before anything is added." "适合邮件或网页中的文本。最多 1 MiB，像上传的文件一样保存，在添加任何内容之前你会先看到读取结果。"}}</p>
+<button class="btn primary">{{.V.T "Save and preview" "保存并预览"}}</button></form></div>{{end}}
 <div class="card"><h2>{{.V.T "Uploads" "已上传"}}</h2>
 {{if .Uploads}}<table class="rows"><tr><th>{{.V.T "File" "文件"}}</th><th>{{.V.T "Size" "大小"}}</th><th>{{.V.T "Uploaded" "上传时间"}}</th><th>{{.V.T "By" "上传人"}}</th><th>{{.V.T "Last import" "最近导入"}}</th></tr>
 {{range .Uploads}}<tr><td>{{if $.Operator}}<a href="{{$.Base}}/uploads/{{.ID}}">{{.Name}}</a>{{else}}{{.Name}}{{end}}</td><td>{{size .Size}}</td><td class="mut">{{.At.Format "2006-01-02 15:04"}}</td><td>{{.By}}</td>
@@ -302,7 +320,7 @@ func (s *Server) uploadsPage(w http.ResponseWriter, r *http.Request) {
 	var b bytes.Buffer
 	base := jobsBase(q.Caller.TenantID, q.Project.Name)
 	if err == nil {
-		err = uploadsBody.Execute(&b, map[string]any{"V": v, "Base": base, "Links": links(v, base), "Uploads": us, "Operator": q.Roles.Operate})
+		err = uploadsBody.Execute(&b, map[string]any{"V": v, "Base": base, "Links": links(v, base), "Uploads": us, "Operator": q.Roles.Operate, "PasteKinds": pasteChoices(v), "Demo": s.demoOffer(v, q, sc)})
 	}
 	if err != nil {
 		page.Error = err.Error()

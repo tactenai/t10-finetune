@@ -33,7 +33,7 @@ Names are lower-case kebab-case. Templates:
 
 | Template | What you get |
 | --- | --- |
-| `blank` | `ft.yaml` and an empty quality config |
+| `blank` | `ft.yaml`, an empty quality config, and run settings to start from: `example-fake` (the offline provider, no keys or cost) and `example-river`, with a general sanity set in `configs/eval/` for evaluation |
 | `order-management` | the support demo: FAQ, refund policy, seeds, agent sessions, the curation sandbox and tasks |
 | `sales-extractor` | Chinese quality settings for the sales capture extractor (packs and worlds come with the sales change) |
 

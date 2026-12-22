@@ -7,6 +7,7 @@ Every sourced record enters the curation store as a **draft** and keeps its prov
 | Strategy | Command | Use when | Reviewer checks against |
 | --- | --- | --- | --- |
 | Import | `ft source import` | You already have Q&A, logs or transcripts | The source file and line |
+| From a brief | `ft source generate brief` | You have no data yet, only a clear idea of the assistant | The brief and topic it was written for |
 | Seed expansion | `ft source generate seeds` | Real data is scarce; experts can write 20–50 strong examples | The seeds it was linked to |
 | Document-grounded | `ft source generate docs` | Answers must be factual to policy, manuals or a knowledge base | The stored source passage |
 | Distillation | `ft source distill` | You have real questions but no answers, or weak ones | The question; the answer is marked model-generated |
@@ -47,6 +48,22 @@ ft source generate seeds --seed-file data/examples/seeds.jsonl --category return
 ```
 
 The seed file is imported as expert-written records and approved under your reviewer name once they pass the rule and evaluation-overlap checks. A flagged seed (for example one copied from the test set) stays a draft but is still used to guide generation. Each prompt shows 3 seeds (`--seeds-per-call`), and every draft links to the seeds it was shown. To reuse seeds that are already in the store, pass `--seeds id1,id2`. Replies that are not valid examples are counted as skipped, not stored.
+
+## From a brief
+
+```sh
+printf 'late delivery\nwrong address\n' > topics.txt
+ft source generate brief --brief "An order-tracking assistant for an online shop" --topics-file topics.txt -n 4 --fake --yes
+```
+
+Output:
+
+```
+generate 4 drafts from a brief across 2 topics: estimated cost up to $0.0090 (spend limit $5.00; the job stops there and keeps what it made)
+created 4 draft records, skipped 0 unusable replies, spent $0.0011
+```
+
+This needs no records and no files, so it's a way to start a new project. Describe the assistant with `--brief`, or put a longer description in a file and pass `--brief-file`. The drafts are spread across the topics in `--topics-file` (one per line) in turn, and each draft's provenance says `brief: <topic>`. To show the tone and format you want, put two or three conversations in `--examples-file`, written as a transcript (see Import above). Examples guide the model only and don't become records; import them if you want them as records too. Brief drafts are a starting point: approve the good ones, then use them as seeds.
 
 ## Document-grounded generation
 

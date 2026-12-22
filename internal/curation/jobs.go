@@ -37,6 +37,9 @@ type Job struct {
 	Worker                             string
 	HeartbeatAt, CreatedAt             time.Time
 	StartedAt, FinishedAt              time.Time
+	// After is the job this one was queued after, by the module itself; "" for one a person
+	// started.
+	After string
 }
 
 // ErrJobConflict is returned for a job whose lock another queued or running job holds.
@@ -45,14 +48,14 @@ var ErrJobConflict = errors.New("a job of this kind is already queued or running
 // MaxJobLog is how many log lines a job keeps (the newest).
 const MaxJobLog = 5000
 
-const jobCols = `tenant_id, project_id, id, kind, lock_key, inputs, estimate, started_by, state, progress, cost_usd, log, result, error, cancel_requested, worker, heartbeat_at, created_at, started_at, finished_at`
+const jobCols = `tenant_id, project_id, id, kind, lock_key, inputs, estimate, started_by, state, progress, cost_usd, log, result, error, cancel_requested, worker, heartbeat_at, created_at, started_at, finished_at, after_job`
 
 func scanJob(sc interface{ Scan(...any) error }) (*Job, error) {
 	var j Job
 	var inputs, estimate, result, hb, created, started, finished string
 	var cancel int
 	if err := sc.Scan(&j.Tenant, &j.Project, &j.ID, &j.Kind, &j.LockKey, &inputs, &estimate, &j.StartedBy, &j.State, &j.Progress, &j.CostUSD,
-		&j.Log, &result, &j.Error, &cancel, &j.Worker, &hb, &created, &started, &finished); err != nil {
+		&j.Log, &result, &j.Error, &cancel, &j.Worker, &hb, &created, &started, &finished, &j.After); err != nil {
 		return nil, err
 	}
 	j.Inputs, j.Estimate, j.Result = json.RawMessage(inputs), json.RawMessage(estimate), json.RawMessage(result)
@@ -65,6 +68,11 @@ func scanJob(sc interface{ Scan(...any) error }) (*Job, error) {
 // (such as one dataset build per project): a queued or running job holding it answers
 // ErrJobConflict, naming that job.
 func (s *Store) CreateJob(ctx context.Context, kind, lock string, inputs, estimate any, by Author) (*Job, error) {
+	return s.CreateJobAfter(ctx, kind, lock, inputs, estimate, by, "")
+}
+
+// CreateJobAfter queues a job as CreateJob does, recording the job it follows.
+func (s *Store) CreateJobAfter(ctx context.Context, kind, lock string, inputs, estimate any, by Author, after string) (*Job, error) {
 	id := newID("job_")
 	err := s.inTx(ctx, func(tx *Tx) error {
 		var other string
@@ -75,8 +83,8 @@ func (s *Store) CreateJob(ctx context.Context, kind, lock string, inputs, estima
 		if !errors.Is(err, sql.ErrNoRows) {
 			return err
 		}
-		_, err = tx.ExecContext(ctx, `INSERT INTO jobs (@scols, id, kind, lock_key, inputs, estimate, started_by, state, created_at) VALUES (@svals, ?, ?, ?, ?, ?, ?, ?, ?)`,
-			id, kind, lock, mustJSON(inputs), mustJSON(estimate), by.Name, JobQueued, s.ts())
+		_, err = tx.ExecContext(ctx, `INSERT INTO jobs (@scols, id, kind, lock_key, inputs, estimate, started_by, state, created_at, after_job) VALUES (@svals, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+			id, kind, lock, mustJSON(inputs), mustJSON(estimate), by.Name, JobQueued, s.ts(), after)
 		if err != nil && strings.Contains(strings.ToLower(err.Error()), "unique") {
 			return fmt.Errorf("%w (%s)", ErrJobConflict, kind)
 		}

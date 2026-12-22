@@ -100,7 +100,7 @@ func (s *Server) drawResult(w http.ResponseWriter, r *http.Request, v module.Vie
 var resultsListBody = template.Must(template.New("resultsList").Funcs(resultFuncs).Parse(`<div class="card">
 {{if .Rows}}<table class="rows"><tr><th>{{.V.T "Project" "项目"}}</th>{{range .Heads}}<th>{{.}}</th>{{end}}<th>{{.V.T "Date" "日期"}}</th></tr>
 {{range .Rows}}<tr><td>{{.Project}}</td><td><a href="{{.Link}}">{{.Name}}</a></td>{{range .Values}}<td>{{.}}</td>{{end}}<td class="mut">{{.Date}}</td></tr>{{end}}</table>
-{{else}}<p class="mut">{{.Empty}}</p>{{end}}</div>`))
+{{else}}<p class="mut">{{.Empty}}</p>` + nextStepsTable + `{{end}}</div>`))
 
 type resultLine struct {
 	Project, Name, Link, Date, at string
@@ -152,6 +152,9 @@ func (s *Server) resultsList(kind string) http.HandlerFunc {
 			data["Heads"] = []string{v.T("Model", "模型"), v.T("ID at the provider", "服务商处的 ID"), v.T("Base model", "基座模型"), v.T("Verdict", "结论")}
 			data["Empty"] = v.T("No models yet. A run that finishes training adds its model here.", "还没有模型。训练完成的任务会把模型添加到这里。")
 		}
+		if len(lines) == 0 {
+			data["Next"] = s.nextSteps(r.Context(), v, c, kind)
+		}
 		s.drawList(w, r, v, section, title, resultsListBody, data, err)
 	}
 }
@@ -178,6 +181,7 @@ var runBody = template.Must(template.New("run").Funcs(resultFuncs).Parse(`<div c
 </table>
 <p class="row">{{if .Evaluation}}<a href="{{.Base}}/evaluations/{{esc .ID}}">{{.V.T "Evaluation" "评估结果"}}</a>{{end}}
 {{if .Model}}<a href="{{.Base}}/models/{{esc .ID}}">{{.V.T "Model" "模型"}}</a>{{end}}</p>
+{{if .NoTest}}<p class="notice">{{.V.T "Not evaluated: its dataset version has no test examples to evaluate on. Approve more records and build a new version, then fine-tune on it." "未评估：它的数据集版本没有可用于评估的测试示例。请通过更多记录并生成新版本，再用它微调。"}}</p>{{end}}
 {{if .Operator}}<div class="row">
 {{if .CanEvaluate}}<form method="post" action="{{.Base}}/start/evaluation.run"><input type="hidden" name="run_id" value="{{.ID}}"><button class="btn primary">{{.V.T "Evaluate" "评估"}}</button></form>{{end}}
 {{if .CanCancel}}<form method="post" action="{{.Base}}/start/run.cancel"><input type="hidden" name="run_id" value="{{.ID}}"><button class="btn">{{.V.T "Cancel" "取消"}}</button></form>{{end}}
@@ -222,6 +226,9 @@ func (s *Server) runPage(w http.ResponseWriter, r *http.Request) {
 	}
 	st := strOf(d["Status"])
 	d["CanEvaluate"], d["CanCancel"] = st == string(providers.StatusSucceeded), unfinished(st)
+	if d["CanEvaluate"] == true && !evaluated && testCount(sc.Dir, strOf(d["Dataset"])) == 0 {
+		d["CanEvaluate"], d["NoTest"] = false, true
+	}
 	s.drawResult(w, r, v, "runs", v.T("Run", "任务")+" "+id, runBody, d)
 }
 
@@ -253,6 +260,7 @@ var evaluationBody = template.Must(template.New("evaluation").Funcs(resultFuncs)
 {{range .Rows}}<tr><td>{{.Name}}</td><td>{{f3 .Base}}</td><td>{{f3 .Tuned}}</td><td>{{signed .Diff}}</td><td>{{.N}}</td></tr>{{end}}</table>{{end}}
 <div class="card"><h2 class="verdict" style="font-size:1.5rem;margin:0 0 .4rem">{{.Verdict}}</h2>
 {{if .Reasons}}<ul>{{range .Reasons}}<li>{{.}}</li>{{end}}</ul>{{end}}
+<p><a href="{{.Base}}/compare">{{.V.T "Compare with the project's other runs" "与该项目的其他任务对比"}}</a></p>
 {{if .Missing}}<div class="notice warn">{{.V.T "The results file can't be read, so the detailed scores are unavailable. The verdict and reasons above are from the list." "无法读取结果文件，详细分数不可用。上面的结论和原因来自列表。"}}</div>{{end}}
 {{if .Small}}<div class="notice warn">{{.V.T "Only" "仅比较了"}} {{.Small}} {{.V.T "test examples were compared, so small differences may be chance." "个测试样本，较小的差异可能只是偶然。"}}</div>{{end}}
 <table class="rows">

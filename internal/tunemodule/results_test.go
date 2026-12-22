@@ -30,7 +30,7 @@ import (
 // depends on the records' IDs; results says.
 func (f *workerFixture) evaluatedRun() string {
 	f.t.Helper()
-	f.start("dataset.build", map[string]any{"seed": 1, "train": 0.5, "val": 0.1, "test": 0.4})
+	f.start("dataset.build", map[string]any{"seed": f.seedWithTest(0.5, 0.1, 0.4), "train": 0.5, "val": 0.1, "test": 0.4})
 	f.runOne()
 	j := f.start("run.submit", map[string]any{"settings": "example-fake"})
 	f.runOne()

@@ -76,6 +76,42 @@ func GenerateSeeds(ctx context.Context, e *Env, in SeedsInput) (*sourcing.GenRep
 	return rep, reportGen(e, rep, err, "created")
 }
 
+// BriefInput writes drafts from a description of the assistant (ft source generate brief).
+type BriefInput struct {
+	Brief        string   `json:"brief"`
+	Topics       []string `json:"topics,omitempty"`
+	Examples     string   `json:"examples,omitempty"`
+	N            int      `json:"n"`
+	Category     string   `json:"category,omitempty"`
+	Instructions string   `json:"instructions,omitempty"`
+}
+
+// GenerateBrief writes N drafts from a brief, spread across its topics.
+func GenerateBrief(ctx context.Context, e *Env, in BriefInput) (*sourcing.GenReport, error) {
+	if strings.TrimSpace(in.Brief) == "" {
+		return nil, fmt.Errorf("describe the assistant")
+	}
+	examples, err := sourcing.ParseExamples(in.Examples)
+	if err != nil {
+		return nil, fmt.Errorf("examples: %w", err)
+	}
+	c, err := e.Client("llm")
+	if err != nil {
+		return nil, err
+	}
+	est := c.EstimateJob(in.N, len(in.Brief)+len(in.Examples)+800)
+	what := fmt.Sprintf("generate %d drafts from a brief", in.N)
+	if len(in.Topics) > 0 {
+		what += fmt.Sprintf(" across %d topics", len(in.Topics))
+	}
+	if err := e.Confirm(what, est, c.Budget.LimitUSD); err != nil {
+		return nil, err
+	}
+	g := &sourcing.Generator{Store: e.Store, Client: c, Instructions: in.Instructions}
+	rep, err := g.FromBrief(ctx, sourcing.BriefOptions{Brief: in.Brief, Topics: in.Topics, Examples: examples, N: in.N, Category: in.Category})
+	return rep, reportGen(e, rep, err, "created")
+}
+
 // DocsInput generates question-and-answer drafts grounded in documents (ft source generate docs).
 type DocsInput struct {
 	Paths []string `json:"paths"`

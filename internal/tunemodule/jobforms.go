@@ -2,6 +2,7 @@ package tunemodule
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
@@ -19,6 +20,7 @@ import (
 	"t10-finetune/internal/artifacts"
 	"t10-finetune/internal/curation"
 	"t10-finetune/internal/datasets"
+	"t10-finetune/internal/llm"
 	"t10-finetune/internal/providers"
 	"t10-finetune/internal/uploads"
 )
@@ -35,7 +37,8 @@ const (
 	formInt     formKind = "int"
 	formNumber  formKind = "number"
 	formText    formKind = "text"
-	formLong    formKind = "long" // several lines of text
+	formLong    formKind = "long"  // several lines of text
+	formLines   formKind = "lines" // a list, one item per line
 	formBool    formKind = "bool"
 	formChoice  formKind = "choice"
 	formChoices formKind = "choices" // several of a list
@@ -46,6 +49,7 @@ type formField struct {
 	En, Zh         string
 	HintEn, HintZh string
 	Kind           formKind
+	Rows           int // a long field's height in lines (default 3)
 }
 
 // jobForm is one kind's form.
@@ -75,6 +79,22 @@ var jobForms = []jobForm{
 			{Key: "n", En: "Drafts to generate", Zh: "生成草稿数", Kind: formInt},
 			{Key: "seeds_per_call", En: "Seeds shown in each prompt", Zh: "每次提示展示的种子数", Kind: formInt},
 			{Key: "category", En: "Category of the drafts", Zh: "草稿类别", HintEn: "Empty keeps each seed's own.", HintZh: "留空则沿用种子的类别。", Kind: formText},
+			{Key: "instructions", En: "Instructions for the model", Zh: "给模型的说明", Kind: formLong},
+		}},
+	{Kind: "source.generate.brief", En: "Generate drafts from a brief", Zh: "根据描述生成草稿", Paid: true,
+		AboutEn: "Describe the assistant you want, and the generation model writes conversations it would have. Needs no file and no approved records, so it's a way to start a new project. They arrive as drafts for review.",
+		AboutZh: "描述你想要的助手，生成模型会写出它可能进行的对话。不需要文件或已通过的记录，适合新项目起步。生成的对话以草稿形式进入审核。",
+		Fields: []formField{
+			{Key: "brief", En: "The assistant", Zh: "助手描述", Kind: formLong, Rows: 5,
+				HintEn: "What it's for, who asks it, how it answers and what it must not do. For example: Answers customers of an online shop about their orders: where an order is, changing the address, late deliveries. Short, friendly replies; never promises refunds.",
+				HintZh: "它的用途、提问的人、回答方式以及不能做的事。例如：为网店顾客解答订单问题——订单位置、修改地址、延迟送达。回答简短友好，从不承诺退款。"},
+			{Key: "topics", En: "Topics to cover", Zh: "要覆盖的话题", Kind: formLines, Rows: 5,
+				HintEn: "One per line. The drafts are spread across them in turn. Empty lets the model choose.", HintZh: "每行一个，草稿会依次分配到各话题。留空则由模型决定。"},
+			{Key: "examples", En: "Example conversations (optional)", Zh: "示例对话（可选）", Kind: formLong, Rows: 8,
+				HintEn: "Two or three conversations showing the tone and format you want, as User: and Assistant: turns, with a line of --- between conversations. They guide the model and don't become records.",
+				HintZh: "两三段体现你想要的语气和格式的对话，用 User: 和 Assistant: 开头标出每轮，对话之间用一行 --- 分隔。它们只用来引导模型，不会成为记录。"},
+			{Key: "n", En: "Drafts to generate", Zh: "生成草稿数", HintEn: "At most 500.", HintZh: "最多 500。", Kind: formInt},
+			{Key: "category", En: "Category of the drafts", Zh: "草稿类别", Kind: formText},
 			{Key: "instructions", En: "Instructions for the model", Zh: "给模型的说明", Kind: formLong},
 		}},
 	{Kind: "source.generate.docs", En: "Generate questions from documents", Zh: "根据文档生成问答", Paid: true,
@@ -151,6 +171,13 @@ type formData struct {
 	Datasets  []*datasets.Version
 	Runs      []runLine
 	Approvals int // approved records
+	// Providers are the run settings' providers, by settings name; Missing what each
+	// provider lacks, and Access the worker's model access record.
+	Providers   map[string]string
+	Missing     map[string][]string
+	KnownReady  map[string]bool
+	Access      llm.ProbeResult
+	AccessKnown bool
 }
 
 // maxSeedChoices bounds how many approved records the seeds list offers.
@@ -165,9 +192,16 @@ func (s *Server) formData(ctx context.Context, q *Req, sc jobScope) formData {
 		d.Approved = d.Approved[len(d.Approved)-maxSeedChoices:] // the newest
 	}
 	all, _ := sc.allRunSettings()
+	d.Providers, d.Missing, d.KnownReady = map[string]string{}, map[string][]string{}, map[string]bool{}
 	for _, rs := range all {
 		d.Settings = append(d.Settings, rs.Name)
+		if _, top, err := parseYAML(rs.YAML); err == nil {
+			p := scalar(child(top, "provider"))
+			d.Providers[rs.Name] = p
+			d.Missing[p], d.KnownReady[p] = sc.providerMissing(p)
+		}
 	}
+	d.Access, d.AccessKnown = sc.modelAccess()
 	d.Datasets, _ = datasets.List(filepath.Join(sc.Dir, artifacts.Datasets.Rel()))
 	slices.SortFunc(d.Datasets, func(a, b *datasets.Version) int { return b.Manifest.CreatedAt.Compare(a.Manifest.CreatedAt) })
 	es, _ := q.Store.Artifacts(ctx, curation.ArtifactRun)
@@ -346,6 +380,16 @@ func (f jobForm) inputs(v module.View, vals url.Values) (map[string]any, map[str
 			if len(picked) > 0 {
 				in[fl.Key] = picked
 			}
+		case formLines:
+			var items []string
+			for _, l := range strings.Split(vals.Get(fl.Key), "\n") {
+				if l = strings.TrimSpace(l); l != "" {
+					items = append(items, l)
+				}
+			}
+			if len(items) > 0 {
+				in[fl.Key] = items
+			}
 		case formInt:
 			if t == "" {
 				continue
@@ -390,15 +434,18 @@ func problemOf(err error) (field, text string) {
 var jobFormBody = template.Must(template.New("jobForm").Parse(`{{.Links}}
 <div class="card"><h2>{{.Title}}</h2><p class="mut">{{.About}}</p>
 {{if .Unavailable}}<div class="notice warn">{{.Unavailable}}</div>{{end}}
+{{.Readiness}}
 {{if .Problems}}<div class="error">{{.V.T "Not started. Fix these and try again." "未启动。请修正以下问题后重试。"}}{{range .General}}<br>{{.}}{{end}}</div>{{end}}
-{{if .Kind}}{{if eq .Kind "dataset.build"}}<p>{{.V.T "Approved records" "已通过的记录"}}: <b>{{.Approvals}}</b></p>{{end}}{{end}}
+{{if .Kind}}{{if eq .Kind "dataset.build"}}<p>{{.V.T "Approved records" "已通过的记录"}}: <b>{{.Approvals}}</b></p>
+{{with .Guess}}<p class="mut">{{printf ($.V.T "At these shares, about %d training, %d validation and %d test examples." "按这些比例，约 %d 条训练、%d 条验证和 %d 条测试示例。") .Train .Val .Test}}</p>
+{{if .Few}}<div class="notice warn">{{if .Enough}}{{printf ($.V.T "Few test examples: the tuned model is judged on the test split, and fewer than %d says little. At these shares, %d approved records give %d. You can still build it." "测试示例太少：微调模型在测试集上评估，少于 %d 条说明不了什么。按这些比例，%d 条已通过的记录才能得到 %d 条。你仍然可以生成。") .MinTest .Enough .MinTest}}{{else}}{{$.V.T "No test share: a version without test examples can't be evaluated. You can still build it and fine-tune on it." "测试比例为 0：没有测试示例的版本无法评估。你仍然可以生成并用它微调。"}}{{end}}</div>{{end}}{{end}}{{end}}{{end}}
 <form method="post" action="{{.Base}}/start/{{.Kind}}">
 <fieldset{{if .Unavailable}} disabled{{end}} style="border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:.85rem;min-width:0">
 {{range .Fields}}<div><label>{{if eq .Kind "bool"}}<input type="checkbox" name="{{.Key}}"{{if .Value}} checked{{end}}> {{.Label}}
 {{else}}{{.Label}}
 {{if eq .Kind "choice"}}<select name="{{.Key}}">{{range .Options}}<option value="{{.Value}}"{{if .Selected}} selected{{end}}>{{.Label}}</option>{{end}}</select>
 {{else if eq .Kind "choices"}}<select name="{{.Key}}" multiple size="8">{{range .Options}}<option value="{{.Value}}"{{if .Selected}} selected{{end}}>{{.Label}}</option>{{end}}</select>
-{{else if eq .Kind "long"}}<textarea name="{{.Key}}" rows="3">{{.Value}}</textarea>
+{{else if or (eq .Kind "long") (eq .Kind "lines")}}<textarea name="{{.Key}}" rows="{{.Rows}}">{{.Value}}</textarea>
 {{else}}<input name="{{.Key}}" value="{{.Value}}"{{if ne .Kind "text"}} inputmode="decimal"{{end}}>{{end}}{{end}}</label>
 {{range .Problems}}<div class="error">{{.}}</div>{{end}}{{if .Hint}}<p class="mut">{{.Hint}}</p>{{end}}</div>{{end}}
 {{if .Paid}}<p class="mut">{{.V.T "This job first works out what it will cost; you confirm the estimate before anything is spent." "此作业会先估算费用，你确认后才会开始花费。"}}</p>{{end}}
@@ -408,6 +455,7 @@ var jobFormBody = template.Must(template.New("jobForm").Parse(`{{.Links}}
 type formFieldView struct {
 	Key, Label, Hint, Value string
 	Kind                    formKind
+	Rows                    int
 	Options                 []option
 	Problems                []string
 }
@@ -417,7 +465,7 @@ func (s *Server) jobFormView(v module.View, d formData, f jobForm, vals url.Valu
 	k := JobKinds[f.Kind]
 	var fields []formFieldView
 	for _, fl := range f.fields() {
-		fv := formFieldView{Key: fl.Key, Label: v.T(fl.En, fl.Zh), Hint: v.T(fl.HintEn, fl.HintZh), Kind: fl.Kind, Problems: problems[fl.Key]}
+		fv := formFieldView{Key: fl.Key, Label: v.T(fl.En, fl.Zh), Hint: v.T(fl.HintEn, fl.HintZh), Kind: fl.Kind, Rows: cmp.Or(fl.Rows, 3), Problems: problems[fl.Key]}
 		given, ok := vals[fl.Key]
 		var current []string
 		switch {
@@ -446,9 +494,25 @@ func (s *Server) jobFormView(v module.View, d formData, f jobForm, vals url.Valu
 		}
 		fields = append(fields, fv)
 	}
-	return map[string]any{"V": v, "Kind": f.Kind, "Title": v.T(f.En, f.Zh), "About": v.T(f.AboutEn, f.AboutZh), "Paid": f.Paid,
+	out := map[string]any{"V": v, "Kind": f.Kind, "Title": v.T(f.En, f.Zh), "About": v.T(f.AboutEn, f.AboutZh), "Paid": f.Paid,
 		"Fields": fields, "Problems": len(problems) > 0 || len(general) > 0, "General": general,
 		"Unavailable": d.unavailable(v, f.Kind), "Approvals": d.Approvals}
+	out["Readiness"] = modelNotice(v, f.Kind, d.Access, d.AccessKnown)
+	if f.Kind == "run.submit" {
+		for _, fv := range fields {
+			if p, ok := d.Providers[fv.Value]; fv.Key == "settings" && ok {
+				out["Readiness"] = providerNotice(v, d.Missing[p], d.KnownReady[p])
+			}
+		}
+	}
+	if f.Kind == "dataset.build" && d.Approvals > 0 {
+		share := map[string]float64{}
+		for _, fv := range fields {
+			share[fv.Key], _ = strconv.ParseFloat(strings.TrimSpace(fv.Value), 64)
+		}
+		out["Guess"] = guessSplits(d.Approvals, share["train"], share["val"], share["test"])
+	}
+	return out
 }
 
 func (s *Server) drawJobForm(w http.ResponseWriter, r *http.Request, q *Req, v module.View, data map[string]any, status int) {

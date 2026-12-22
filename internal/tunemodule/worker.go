@@ -43,9 +43,15 @@ type Worker struct {
 	// marked interrupted (60s); RefreshEvery how often unfinished runs are polled (1m).
 	Heartbeat, Poll, Stale, RefreshEvery time.Duration
 	Logf                                 func(string, ...any)
+	// NoFollowUps stops the worker queueing jobs by itself when one ends (followups.go).
+	// Tests of single jobs set it, so the job they mean to run next is the one that runs.
+	NoFollowUps bool
 
 	mu sync.Mutex // one job at a time: jobs change the working directory
 }
+
+// ProbeEvery is how often the worker checks model access.
+var ProbeEvery = 10 * time.Minute
 
 // errAwait ends a job's estimate pass at its first cost.
 var errAwait = errors.New("waiting for a person to confirm the estimate")
@@ -76,10 +82,11 @@ func (w *Worker) Run(ctx context.Context) error {
 	if err := writeReadiness(w.Files.Root); err != nil {
 		w.Logf("worker: which providers are ready wasn't recorded: %v", err)
 	}
+	w.probeModels(ctx)
 	if err := w.sweep(ctx); err != nil {
 		return err
 	}
-	lastSweep, lastRefresh := time.Now(), time.Time{}
+	lastSweep, lastRefresh, lastProbe := time.Now(), time.Time{}, time.Now()
 	for ctx.Err() == nil {
 		if time.Since(lastSweep) >= w.Stale/2 {
 			if err := w.sweep(ctx); err != nil {
@@ -90,6 +97,10 @@ func (w *Worker) Run(ctx context.Context) error {
 		ran, err := w.RunOnce(ctx)
 		if err != nil {
 			w.Logf("worker: %v", err)
+		}
+		if time.Since(lastProbe) >= ProbeEvery {
+			w.probeModels(ctx)
+			lastProbe = time.Now()
 		}
 		if time.Since(lastRefresh) >= w.RefreshEvery {
 			w.RefreshRuns(ctx)
@@ -175,6 +186,8 @@ func (w *Worker) run(parent context.Context, j *curation.Job) {
 	case err != nil:
 		w.Root.FinishJob(parent, j.ID, curation.JobFailed, result, err.Error(), total)
 	default:
+		w.followUps(parent, j, result, out)
+		out.flush(parent, total)
 		w.Root.FinishJob(parent, j.ID, curation.JobSucceeded, result, "", total)
 	}
 }
@@ -289,7 +302,7 @@ func (w *Worker) client(s projectcfg.Settings, role string, fake bool, limit flo
 		if err != nil {
 			return nil, err
 		}
-		mdl = m
+		mdl = watched{Model: m, note: w.noteAccess}
 	}
 	return &llm.Client{Model: mdl, Pricing: lc.Pricing, MaxTokens: lc.MaxTokens, Temperature: lc.Temperature, Budget: &llm.Budget{LimitUSD: limit}}, nil
 }
@@ -298,6 +311,7 @@ func (w *Worker) client(s projectcfg.Settings, role string, fake bool, limit flo
 // before the worker restarted keeps its provider job and its status keeps moving; it never
 // submits anything.
 func (w *Worker) RefreshRuns(ctx context.Context) {
+	w.defaults()
 	ps, err := w.Root.AllOpenProjects(ctx)
 	if err != nil {
 		w.Logf("refresh runs: %v", err)
@@ -322,8 +336,15 @@ func (w *Worker) RefreshRuns(ctx context.Context) {
 				Estimate: json.RawMessage(`{"confirmed":true}`)}
 			var buf bytes.Buffer
 			log := &jobLog{discard: &buf}
-			if _, _, err := w.execute(ctx, j, log, func(float64) {}); err != nil {
+			result, _, err := w.execute(ctx, j, log, func(float64) {})
+			if err != nil {
 				w.Logf("refresh %s/%s run %s: %v", p.Tenant, p.Name, m.RunID, err)
+				continue
+			}
+			var notes bytes.Buffer
+			w.followUps(ctx, j, result, &notes)
+			if notes.Len() > 0 {
+				w.Logf("refresh %s/%s run %s: %s", p.Tenant, p.Name, m.RunID, strings.TrimSpace(notes.String()))
 			}
 		}
 	}

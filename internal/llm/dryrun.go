@@ -98,6 +98,11 @@ func firstSeedUser(s string) string {
 			return strings.TrimPrefix(line, "user: ")
 		}
 	}
+	for _, line := range strings.Split(s, "\n") {
+		if strings.HasPrefix(line, "Topic: ") {
+			return "A question about " + strings.TrimPrefix(line, "Topic: ")
+		}
+	}
 	return "a new question"
 }
 

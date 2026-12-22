@@ -35,7 +35,7 @@ make secrets-init                     # TUNE_DB_PASSWORD, TUNE_SESSION_KEY and t
 make up && make check && make smoke
 ```
 
-`RIVER_API_KEY` (for River fine-tuning runs) and `TUNE_LLM_API_KEY` are optional secrets from the pack; paste them into `site/secrets/<env>.env` when you use them. A tenant administrator then gives people the role templates `viewer`, `reviewer`, `operator` or `admin` (Tacten Tune), and makes projects on the app's **Set up** page, choosing each project's reviewers and operators there.
+`RIVER_API_KEY` (for River fine-tuning runs) and `TUNE_LLM_API_KEY` are optional secrets from the pack; paste them into `site/secrets/<env>.env` when you use them. A tenant administrator then gives people the role templates `viewer`, `reviewer`, `operator` or `admin` (Tacten Tune), and makes projects on the app's **Set up** page, or with **New project** on Projects. Whoever makes a project becomes its reviewer and operator, so they can start at once; they add others, or take themselves off, on the project's **Members**.
 
 To work on the module's code from the project: `make clone` checks this repo out into `modules/tune/src/`, and `DEV=1 make up` builds it from there.
 
@@ -68,21 +68,107 @@ Run settings also say whether their provider can be used: the worker records at 
 | 3. Integrated | a project | `make up && make smoke` |
 | 4. Server | a project | `make release`-style pin of the published image, `make check ENV=<env>`, `make deploy`, `make smoke ENV=<env>` |
 
+## A project's overview
+
+A project's name on **Projects** opens its overview, `/t/<tenant>/p/<project>`, and every project page links back to it as **Overview**. It shows the stages from data to a judged model:
+
+- **Data:** its records, and uploads not yet imported
+- **Check:** drafts, and when the checks last ran
+- **Review:** records waiting, and records approved
+- **Dataset:** the latest version and its split counts
+- **Train:** the latest run and its status
+- **Evaluate:** the latest verdict
+- **Deploy:** shown as not available yet
+
+Above them is the one next step. It's the earliest thing the project needs, such as importing an upload, reviewing waiting records, building a dataset, fine-tuning on it, or evaluating the run. A job waiting for you to confirm its estimate comes first. People who can take the step get its button; others are told who can. Below the stages, **Happening now** lists queued, running and waiting jobs, so nothing is started twice. Empty **Datasets**, **Runs**, **Evaluations** and **Models** pages show the same step for each project you operate.
+
+### After a verdict: improve and train again
+
+Once a run is evaluated, the next step loops back to the data:
+
+- **Rejected:** the step names the categories where the tuned model did worst against the base model, at most 3, each with its mean change and its number of test answers. It works this out from the answers the evaluation saved, scored as on *Read the answers*: tuned minus base on the gate's measure. Answers whose record has no category, or no longer exists, count as *no category*.
+  - Operators get *Generate more in <category>*, the brief form with that category filled in.
+  - Reviewers get that category's approved records on Review.
+  - Everyone gets *Read the worst answers*.
+  - Under 30 test answers, the step says the differences may be chance.
+  - When the saved answers can't be read, the step gives the gate's reasons instead.
+- **Passed:** the step says so, and that deploying isn't available yet. It offers adding data to improve further.
+- **New approved records:** while queued checks are going through new drafts, the step says so. Once records approved since the newest version outnumber what it holds (counting those it left out on purpose), the step offers *Build a new version*. When the weakest category is *no category*, the buttons are *Generate more records* and the approved records without a category filter.
+- **A newer dataset version:** once a version newer than the one the latest run trained on exists, the step offers *Fine-tune on it*. The form opens with that version and the latest run's settings chosen, when known. This comes before the verdict, since rebuilding is acting on it. Rebuilding the same records with the same seed gives the same version, and doesn't count.
+- **Too little data:** with approved records but no version yet, when the build form's default shares would give fewer than 5 test examples (below 50 approved records at 80/10/10), the main button is *Add data* (Uploads: brief, paste, import). *Build anyway* sits beside it.
+
+### Runs compared
+
+**Runs compared** (`/t/<tenant>/p/<project>/compare`) lists a project's newest 50 runs side by side. Each row shows:
+- when the run started, and its dataset version with train/validation/test counts
+- its base model and settings name: the one it was submitted with, or the settings file's own `name` for runs submitted outside the module
+- its status and verdict
+- for evaluated runs, each test measure's tuned-minus-base change, and the sanity set's changes
+
+A run that did better than the previous evaluated run on the gate's measure is marked *better than the one before*. Each run is measured on its own version's test split, so this compares runs only roughly; the sanity set is the same for every run. The project links, the overview's Evaluate stage, each evaluation page and the verdict steps link to it.
+
+### What the deployment can do
+
+Paid steps need keys that only the worker has, so the worker records what it can do, at the root of the artifact volume, and the service reads it. Neither file ever holds a key or an address.
+
+- **Training providers** (`.providers.json`): the names of each provider's missing settings, written when the worker starts.
+- **Model access** (`.models.json`): the worker asks the endpoint jobs use for its model list (`GET …/models`), which costs nothing, when it starts and every 10 minutes. Real model calls update the record too. It records the mode (`direct` or `gateway`), the time, and one state:
+
+| State | Meaning | What to do |
+| --- | --- | --- |
+| `available` | the endpoint answered (an endpoint without a model list counts too) | nothing |
+| `refused` | 401 or 403 | in gateway mode this is the upstream gap below; set a direct endpoint: `FT_LLM_BASE_URL` in `t10-tune-worker.env` and the secret `TUNE_LLM_API_KEY`, which reaches the worker as `FT_LLM_API_KEY`. In direct mode, check the key |
+| `unreachable` | no answer within 5 seconds | check the address and the network |
+| `not_configured` | no endpoint: no `TUNE_LLM_URL`, or a direct endpoint missing its address or key | set them |
+
+A record older than an hour reads as unknown.
+
+When model access isn't available, jobs that would call a real model are refused before they start, on the `fake` field, and their forms say so in advance:
+- quality with the judge
+- every generation
+- evaluation
+
+The dry run, and quality without the judge, still work. When it's unknown (no worker has checked yet), they start as before. A finished run that wasn't a dry run isn't evaluated automatically then: its log says why, and the overview says the run needs model access, offering the evaluation once access works.
+
+The overview's **What this deployment can do** card shows model access and each training provider, available or not, naming missing settings and when model access was last checked. The Train stage names providers of the project's run settings that aren't ready. The Fine-tune form says when the chosen settings' provider can't be used. Starting a run on it is refused, as before.
+
 ## Jobs
 
-Operators start jobs from a project's **Jobs** page, which has a form for each kind with choices from the project (its uploads, approved records, run settings, dataset versions and runs) and says when a form can't be used yet, such as evaluation without a finished run. A dataset version's row on **Datasets** has *Fine-tune on it*, which opens the fine-tuning form with that version chosen. Jobs can also be started with `POST /v1/projects/<project>/jobs` or the ontology's `dataset.build`, `run.submit`, `run.cancel` and `evaluation.run` actions. The kinds are `source.import`, `dataset.build`, `quality.run`, `source.generate.seeds`, `source.generate.docs`, `source.distill`, `run.submit`, `run.refresh`, `run.cancel` and `evaluation.run`. Each runs the same operation as the CLI command of that name (`internal/ops`), in the project's folder on the volume.
+Operators start jobs from a project's **Jobs** page, which has a form for each kind with choices from the project (its uploads, approved records, run settings, dataset versions and runs) and says when a form can't be used yet, such as evaluation without a finished run. A dataset version's row on **Datasets** has *Fine-tune on it*, which opens the fine-tuning form with that version chosen. Jobs can also be started with `POST /v1/projects/<project>/jobs` or the ontology's `dataset.build`, `run.submit`, `run.cancel` and `evaluation.run` actions. The kinds are `source.import`, `dataset.build`, `quality.run`, `source.generate.seeds`, `source.generate.docs`, `source.generate.brief`, `source.distill`, `run.submit`, `run.refresh`, `run.cancel` and `evaluation.run`. Each runs the same operation as the CLI command of that name (`internal/ops`), in the project's folder on the volume.
 
 A paid job runs twice. Its first pass stops at its first cost and shows the estimate and the spend limit; an operator confirms it (a token bound to the job, its inputs and that estimate, good for 15 minutes and once), and the job runs, refusing if the estimate has grown. Free jobs, such as a dataset build, just run. Jobs can be cancelled; a job whose worker stops is marked interrupted and never run again unless someone starts it again. Between jobs the worker polls unfinished fine-tuning runs, so a run submitted before a restart keeps its provider job.
 
+### Building a dataset version
+
+The **Build a dataset version** form shows the number of approved records and about how many examples each split will get at the shares in the form. A tuned model is judged on its test split. When fewer than 5 test examples are likely, the form warns and says how many approved records would give 5 at those shares: 50 at the default 80/10/10. You can still build. On **Datasets**, a version with no test examples is marked as unable to be evaluated. You can still fine-tune on it.
+
+### Jobs the module queues by itself
+
+When some jobs end, the module queues the next one, so a project moves on without someone starting each step:
+
+| When | It queues | Cost |
+|---|---|---|
+| An import (`source.import`) or a generation (`source.generate.seeds`, `source.generate.docs`, `source.generate.brief`) succeeds and adds records | `quality.run` with `no_judge: true`: the rule checks and near-duplicate detection, no judge model | Free. Drafts that pass go to review. |
+| A run moves to succeeded, either in a `run.refresh` job or in the worker's background polling | `evaluation.run` for that run, with `fake: true` if the run was submitted with it | Waits for its estimate to be confirmed, like any evaluation. The person who submitted the run is notified. |
+
+A follow-up is an ordinary job. It's started on behalf of whoever started the job that led to it, and it takes the same input checks and locks as one started by hand. **Jobs** says what it was queued after, and the two jobs' pages link to each other. When background polling, not a job, saw the run finish, an evaluation is queued after the run's `run.submit` job. The earlier job's log says what was queued, or why nothing was. To stop one, cancel it on its page.
+
+The module skips a follow-up when:
+- **Checks:** the job added nothing, or a quality job is already queued or running. That job checks every draft, new ones included.
+- **Evaluation:** the run has an evaluation, or one was ever queued for it, including one somebody cancelled. It's also skipped when the run's dataset version has no test examples. The run page then says so instead of offering **Evaluate**; approve more records, build a new version and fine-tune on that.
+
+Running the judge on drafts is never automatic, because it costs money. Start `quality.run` without `no_judge` when you want it.
+
 ### What a job takes
 
-A job runs with the worker's rights, beside every tenant's files and the deployment's keys, so its inputs can only name things in its own project. Any other field is refused with `400 invalid_params`, and a name the project doesn't have with `404 not_found`; no job is made. The worker checks again before it runs one.
+A job runs with the worker's rights, beside every tenant's files and the deployment's keys, so its inputs can only name things in its own project. Any other field is refused with `400 invalid_params`, and a name the project doesn't have with `404 not_found`; no job is made. When the problem is with one input, the error's `field` names it. The worker checks again before it runs one.
 
 | Kind | Inputs |
 | --- | --- |
 | `source.generate.seeds` | `seed_ids` (records in the project), `n`, `seeds_per_call`, `category`, `instructions` |
 | `source.import` | `upload` (an uploaded file's ID), `format`, `system_field`, `user_field`, `assistant_field`, `category_field`, `category`; for agent sessions `tools_upload`, `harness`, `harness_version`; `again` to import a file a second time |
 | `source.generate.docs` | `uploads` (IDs of Markdown or text files), `per_passage`, `max_passages`, `chunk_chars`, `category`, `instructions` |
+| `source.generate.brief` | `brief` (the description, up to 4,000 characters), `topics` (up to 50, each up to 200 characters), `examples` (`User:`/`Assistant:` conversations, up to 8,000 characters), `n` (1 to 500), `category`, `instructions` |
 | `source.distill` | `limit` |
 | `quality.run` | `no_judge`, `rescore` |
 | `dataset.build` | `seed`, `train`, `val`, `test` |
@@ -93,6 +179,18 @@ A run's job also shows `fixed`, the settings and dataset version it keeps; only 
 
 These stay CLI-only, where they run with your own rights on your own machine: file paths (`--seed-file`, `--config`, `--root`), and `ft eval run`'s `--endpoint`, `--tuned-model` and `--key-env`, which would let an operator send any of the worker's keys to any address. An evaluation in the module uses the endpoint its provider gave.
 
+### Starting without data
+
+A new project needs no file. On its Jobs page, *Generate drafts from a brief* asks for:
+
+- a description of the assistant: what it's for, who asks it, how it answers and what it must not do;
+- topics to cover, one per line, which the drafts are spread across in turn;
+- two or three example conversations, if you have them, as `User:` and `Assistant:` turns with a line of `---` between conversations.
+
+The generation model then writes the number of drafts asked for, up to 500. Each draft's provenance names the topic it was written for. The examples only show the model the tone and format you want and don't become records. Like the other generators, it shows its estimate and waits for you to confirm; tick *Dry run with the offline model* to try it without a model or cost. The drafts go through *Check quality* and review like any others. Approve the good ones, and they can be seeds for *Generate drafts from seed records*.
+
+A project made from a template that carries demo conversations offers **Load demo data** on its Uploads and Jobs pages. order-management has 30, in `data/examples/demo/support.jsonl`; blank and sales-extractor have none. Loading stores them as the upload `demo-support.jsonl` and imports them as drafts, so each record's provenance reads `demo-support.jsonl:<line>` and reviewers can tell demo data from the project's own. Nothing is approved on the way in. Once loaded, the card says when, and loading again needs a tick, as for any upload imported twice. Deleting the upload leaves its records, as for any file; to be rid of them, reject them in review. A template offers demo data by putting JSONL files in its `data/examples/demo/` folder.
+
 ### Uploading and importing data
 
 An operator opens **Projects → Import data** (or **Uploads and imports** on a project's Jobs page):
@@ -101,9 +199,11 @@ An operator opens **Projects → Import data** (or **Uploads and imports** on a 
 2. **Preview** the first 20 rows as they will be read. For CSV and JSONL, choose the columns with the user's turn and the reply; a row with an empty reply is marked as skipped. Without a reply column, questions are added on their own for `source.distill` to answer.
 3. **Import**. It runs as a job that adds each usable row as a draft naming the file and line, and lists the first 1,000 lines it skipped with the reason. Importing the same file again needs a tick, because it adds the records again.
 
+Text you have only in an email or on a web page can be pasted instead, under **Or paste text** on Uploads, up to 1 MiB. Say what it is: *Conversations* (`User:` and `Assistant:` turns with a line of `---` between conversations, read as a transcript), *CSV* with a header row, *JSONL* with one conversation per line, or a *Document* to generate questions from. It is kept as an upload named after the name you give, or `pasted-<date>-<time>`, with the extension of what it is, and goes on to the same preview and import.
+
 Agent sessions also need the tool definitions they were made with: upload that JSON file too, and choose it. From a Markdown or text file you can instead generate questions and answers; that is a paid job, so it shows its cost first.
 
-Over the API: `POST /v1/projects/<project>/uploads` (a form with a `file` part) answers the upload's `id` for the job's inputs, `GET` lists them, and `DELETE /v1/projects/<project>/uploads/<id>` removes one. Files are kept in `data/sources/` in the project's folder on the volume until someone deletes them; records imported from them stay.
+Over the API: `POST /v1/projects/<project>/uploads` (a form with a `file` part, or JSON `{"name", "kind", "text"}` for pasted text, with `kind` one of `conversations`, `csv`, `jsonl` and `document`) answers the upload's `id` for the job's inputs, `GET` lists them, and `DELETE /v1/projects/<project>/uploads/<id>` removes one. Files are kept in `data/sources/` in the project's folder on the volume until someone deletes them; records imported from them stay.
 
 ## Results
 

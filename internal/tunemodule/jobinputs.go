@@ -17,6 +17,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"unicode/utf8"
 
 	"t10-finetune/internal/artifacts"
 	"t10-finetune/internal/curation"
@@ -24,6 +25,7 @@ import (
 	"t10-finetune/internal/ops"
 	"t10-finetune/internal/projectcfg"
 	"t10-finetune/internal/runs"
+	"t10-finetune/internal/sourcing"
 )
 
 // What a job may be given in the module. The operations in internal/ops take file paths,
@@ -46,6 +48,55 @@ type seedsInputs struct {
 	SeedsPerCall int      `json:"seeds_per_call"`
 	Category     string   `json:"category"`
 	Instructions string   `json:"instructions"`
+}
+
+type briefInputs struct {
+	JobInputs
+	Brief        string   `json:"brief"`
+	Topics       []string `json:"topics"`
+	Examples     string   `json:"examples"`
+	N            int      `json:"n"`
+	Category     string   `json:"category"`
+	Instructions string   `json:"instructions"`
+}
+
+// Limits on a brief job's text: each call carries all of it.
+const (
+	briefMaxN        = 500
+	briefMaxChars    = 4000
+	briefMaxExamples = 8000
+	briefMaxTopics   = 50
+	briefMaxTopic    = 200
+)
+
+func checkBrief(_ context.Context, sc jobScope, x briefInputs) error {
+	switch n := utf8.RuneCountInString(x.Brief); {
+	case strings.TrimSpace(x.Brief) == "":
+		return invalid("brief", "describe the assistant: what it's for, who asks it and how it answers")
+	case n > briefMaxChars:
+		return invalid("brief", "the description is %d characters; at most %d", n, briefMaxChars)
+	}
+	if x.N < 1 || x.N > briefMaxN {
+		return invalid("n", "ask for between 1 and %d drafts", briefMaxN)
+	}
+	if len(x.Topics) > briefMaxTopics {
+		return invalid("topics", "%d topics; at most %d", len(x.Topics), briefMaxTopics)
+	}
+	for i, t := range x.Topics {
+		if strings.TrimSpace(t) == "" {
+			return invalid("topics", "topic %d is empty", i+1)
+		}
+		if n := utf8.RuneCountInString(t); n > briefMaxTopic {
+			return invalid("topics", "topic %d is %d characters; at most %d", i+1, n, briefMaxTopic)
+		}
+	}
+	if n := utf8.RuneCountInString(x.Examples); n > briefMaxExamples {
+		return invalid("examples", "the examples are %d characters; at most %d", n, briefMaxExamples)
+	}
+	if _, err := sourcing.ParseExamples(x.Examples); err != nil {
+		return invalid("examples", "%v", err)
+	}
+	return sc.limit(x.JobInputs, "llm")
 }
 
 type docsInputs struct {
@@ -364,6 +415,14 @@ var JobKinds = map[string]jobKind{
 		},
 		func(ctx context.Context, _ jobScope, e *ops.Env, x seedsInputs) (any, error) {
 			return ops.GenerateSeeds(ctx, e, ops.SeedsInput{SeedIDs: x.SeedIDs, N: x.N, SeedsPerCall: x.SeedsPerCall, Category: x.Category, Instructions: x.Instructions})
+		}),
+	"source.generate.brief": newKind(briefInputs{N: 20}, checkBrief,
+		func(ctx context.Context, _ jobScope, e *ops.Env, x briefInputs) (any, error) {
+			topics := make([]string, len(x.Topics))
+			for i, t := range x.Topics {
+				topics[i] = strings.TrimSpace(t)
+			}
+			return ops.GenerateBrief(ctx, e, ops.BriefInput{Brief: x.Brief, Topics: topics, Examples: x.Examples, N: x.N, Category: x.Category, Instructions: x.Instructions})
 		}),
 	"source.generate.docs": newKind(docsInputs{PerPassage: 3, ChunkChars: 1500},
 		func(_ context.Context, sc jobScope, x docsInputs) error {

@@ -419,3 +419,23 @@ func keepCwd(t *testing.T) func() {
 		}
 	}
 }
+
+// TestGenerateFromBrief makes drafts in a new project from a description alone.
+func TestGenerateFromBrief(t *testing.T) {
+	work := scratchProject(t, "blank")
+	topics := filepath.Join(work, "topics.txt")
+	if err := os.WriteFile(topics, []byte("late delivery\n\nwrong address\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	out := ft(t, "source", "generate", "brief", "--brief", "A returns assistant", "-n", "3", "--fake", "--yes")
+	if !strings.Contains(out, "created 3 draft records") || !strings.Contains(out, "spent $") {
+		t.Fatalf("output:\n%s", out)
+	}
+	if got := ids(t, curation.StateDraft); len(got) != 3 {
+		t.Fatalf("%d drafts", len(got))
+	}
+	out = ft(t, "source", "generate", "brief", "--brief", "A returns assistant", "--topics-file", topics, "-n", "4", "--fake", "--yes")
+	if !strings.Contains(out, "across 2 topics") || len(ids(t, curation.StateDraft)) != 7 {
+		t.Fatalf("output:\n%s", out)
+	}
+}

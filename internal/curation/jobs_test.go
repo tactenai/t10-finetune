@@ -3,6 +3,7 @@ package curation
 import (
 	"errors"
 	"fmt"
+	"path/filepath"
 	"strings"
 	"sync"
 	"testing"
@@ -123,5 +124,32 @@ func TestTwoWorkersClaimOnce(t *testing.T) {
 		if n != 1 {
 			t.Fatalf("round %d: %d workers claimed the job", round, n)
 		}
+	}
+}
+
+func TestJobAfterSurvivesMigration(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "old.db")
+	s, err := Open(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	by := Author{Name: "alice", Kind: Human}
+	j, err := s.CreateJob(ctx, "dataset.build", "dataset", map[string]any{}, nil, by)
+	if err != nil {
+		t.Fatal(err)
+	}
+	DowngradeForTest(t, s, 11)
+	s.Close()
+	if s, err = Open(path); err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	old, err := s.Job(ctx, j.ID)
+	if err != nil || old.After != "" {
+		t.Fatalf("existing job after migrating: %+v %v", old, err)
+	}
+	next, err := s.CreateJobAfter(ctx, "quality.run", "quality", map[string]any{}, nil, by, j.ID)
+	if err != nil || next.After != j.ID {
+		t.Fatalf("%+v %v", next, err)
 	}
 }

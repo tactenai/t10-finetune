@@ -295,6 +295,8 @@ var migrations = []string{
 	);
 	CREATE UNIQUE INDEX jobs_one_active ON jobs (tenant_id, project_id, lock_key) WHERE state IN ('queued', 'running');
 	CREATE INDEX jobs_queue ON jobs (state, created_at);`,
+	// The job a follow-up was queued after, as in Postgres.
+	`ALTER TABLE jobs ADD COLUMN after_job TEXT NOT NULL DEFAULT '';`,
 }
 
 // scopedTables are the tables whose rows carry tenant_id and project_id (all but meta).

@@ -13,6 +13,7 @@ import (
 
 	"t10-finetune/internal/artifacts"
 	"t10-finetune/internal/curation"
+	"t10-finetune/internal/datasets"
 	"t10-finetune/internal/llm"
 	"t10-finetune/internal/projectcfg"
 )
@@ -54,7 +55,7 @@ func newWorkerFixture(t *testing.T, models func(projectcfg.Settings, string, boo
 		}
 		ids = append(ids, r.ID)
 	}
-	w := &Worker{Root: root, Files: vol, ID: "w-test", Models: models, Heartbeat: 50 * time.Millisecond, Poll: 10 * time.Millisecond}
+	w := &Worker{Root: root, Files: vol, ID: "w-test", Models: models, Heartbeat: 50 * time.Millisecond, Poll: 10 * time.Millisecond, NoFollowUps: true}
 	return &workerFixture{t: t, root: root, p: p, w: w, ids: ids}
 }
 
@@ -546,4 +547,21 @@ func TestQuickRestartFreesTheJob(t *testing.T) {
 		t.Fatalf("still %s", got.State)
 	}
 	f.start("dataset.build", map[string]any{"seed": 1}) // fails if the old job still holds the lock
+}
+
+// seedWithTest is a split seed that puts at least one of the fixture's approved records in the
+// test split at these shares. Record IDs are random, so a fixed seed's split varies between runs,
+// and a version with no test examples can't be evaluated.
+func (f *workerFixture) seedWithTest(train, val, test float64) int {
+	f.t.Helper()
+	r := datasets.Ratios{Train: train, Val: val, Test: test}
+	for seed := 1; seed < 1000; seed++ {
+		for _, id := range f.ids {
+			if datasets.SplitOf(id, int64(seed), r) == datasets.Test {
+				return seed
+			}
+		}
+	}
+	f.t.Fatal("no seed gives a test split")
+	return 0
 }

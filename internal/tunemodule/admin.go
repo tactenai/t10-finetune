@@ -27,7 +27,8 @@ import (
 // ---- What the pages and the API share ----
 
 // createProject makes a project in the person's tenant from a template: its settings from the
-// template's ft.yaml (without reviewers, which are user IDs here), and its other files (quality
+// template's ft.yaml (with its creator as reviewer and operator, since members are user IDs
+// here), and its other files (quality
 // and sandbox settings, examples) in the project's folder on the artifact volume.
 func (s *Server) createProject(ctx context.Context, c module.Caller, name, tmpl string) (*curation.ProjectRow, error) {
 	if tmpl == "" {
@@ -45,7 +46,12 @@ func (s *Server) createProject(ctx context.Context, c module.Caller, name, tmpl 
 	if err := projectcfg.Decode(raw, &settings, nil); err != nil {
 		return nil, fmt.Errorf("template %s: %w", tmpl, err)
 	}
+	// The person who makes it reviews and operates it, so they can start at once; they choose
+	// others, or leave, on Members.
 	settings.Reviewers, settings.Operators = nil, nil
+	if c.UserID != "" {
+		settings.Reviewers, settings.Operators = []string{c.UserID}, []string{c.UserID}
+	}
 	t := s.Root.For(curation.Scope{Tenant: c.TenantID})
 	p, err := t.CreateProject(ctx, author(c, ""), curation.ProjectRow{Name: name, Template: tmpl, Settings: settings})
 	if err != nil {

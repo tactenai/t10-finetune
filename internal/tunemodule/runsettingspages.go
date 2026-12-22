@@ -20,9 +20,11 @@ import (
 )
 
 // projectLinks are the links between a project's operating pages.
-var projectLinks = template.Must(template.New("links").Parse(`<p class="row"><a href="{{.Base}}/jobs">{{.V.T "Jobs" "作业"}}</a>
+var projectLinks = template.Must(template.New("links").Parse(`<p class="row"><a href="{{.Base}}">{{.V.T "Overview" "概览"}}</a>
+<a href="{{.Base}}/jobs">{{.V.T "Jobs" "作业"}}</a>
 <a href="{{.Base}}/uploads">{{.V.T "Uploads and imports" "上传与导入"}}</a>
 <a href="{{.Base}}/run-settings">{{.V.T "Run settings" "任务设置"}}</a>
+<a href="{{.Base}}/compare">{{.V.T "Runs compared" "任务对比"}}</a>
 <a href="{{.Base}}/model-settings">{{.V.T "Model settings" "模型设置"}}</a></p>`))
 
 func links(v module.View, base string) template.HTML {
@@ -47,8 +49,7 @@ var runSettingsForm = template.Must(template.New("runSettingsForm").Parse(`
 {{else}}<input name="{{.Key}}" value="{{.Value}}"{{if ne .Kind "text"}} inputmode="decimal"{{end}}>{{end}}</label>
 {{range .Problems}}<div class="error">{{.}}</div>{{end}}{{if .Hint}}<p class="mut">{{.Hint}}</p>{{end}}</div>{{end}}
 {{.Style}}{{.Links}}
-{{if .Missing}}<div class="notice warn">{{.V.T "Runs with these settings can't start yet. The worker is missing:" "使用这些设置的任务暂时无法启动。工作进程缺少："}} {{range .Missing}}<code>{{.}}</code> {{end}}{{.V.T "Whoever runs this deployment sets it." "请由部署管理员设置。"}}</div>
-{{else if .Unknown}}<div class="notice warn">{{.V.T "Whether this provider is ready isn't known: no worker has reported yet." "尚不清楚该服务商是否就绪：还没有工作进程上报。"}}</div>{{end}}
+{{.ProviderNotice}}
 {{if .Problems}}<div class="error">{{.V.T "Not saved. Fix these and save again." "未保存。请修正以下问题后重新保存。"}}{{range .General}}
 {{.}}{{end}}</div>{{end}}
 <form method="post" action="{{.Base}}/run-settings/{{if .New}}new{{else}}{{.Name}}{{end}}"><input type="hidden" name="hash" value="{{.Hash}}"><input type="hidden" name="from" value="{{.From}}">
@@ -200,7 +201,7 @@ func (s *Server) runSettingsView(sc jobScope, v module.View, b []byte, problems 
 		metrics = append(metrics, row)
 	}
 	missing, known := sc.providerMissing(scalar(lookup(top, "provider")))
-	return map[string]any{"V": v, "Sections": secs, "Metrics": metrics, "Problems": problems, "General": general, "Missing": missing, "Unknown": !known}, nil
+	return map[string]any{"V": v, "Sections": secs, "Metrics": metrics, "Problems": problems, "General": general, "ProviderNotice": providerNotice(v, missing, known)}, nil
 }
 
 func (s *Server) drawRunSettings(w http.ResponseWriter, r *http.Request, q *Req, v module.View, data map[string]any, title, errText string) {

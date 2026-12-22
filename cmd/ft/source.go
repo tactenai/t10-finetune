@@ -152,7 +152,65 @@ func newGenerateCmd() *cobra.Command {
 	docs.Flags().StringVar(&docInstructions, "instructions", "", "extra guidance for the generator")
 	addSpendFlags(docs)
 
-	gen.AddCommand(seeds, docs)
+	var brief, briefFile, topicsFile, examplesFile, briefCategory, briefInstructions string
+	var briefN int
+	fromBrief := &cobra.Command{
+		Use:   "brief",
+		Short: "Write drafts from a description of the assistant, with no seeds or files",
+		Long: `Write drafts from a description of the assistant you want. Give topics (one per line in
+--topics-file) to spread the drafts across them, and example conversations (User:/Assistant:
+turns, "---" between conversations, in --examples-file) to show the tone and format wanted.
+Examples guide the model only; they don't become records.`,
+		RunE: func(cmd *cobra.Command, _ []string) error {
+			if (brief == "") == (briefFile == "") {
+				return fmt.Errorf("give the description with --brief or --brief-file")
+			}
+			text := brief
+			if briefFile != "" {
+				b, err := os.ReadFile(briefFile)
+				if err != nil {
+					return err
+				}
+				text = string(b)
+			}
+			var topics []string
+			if topicsFile != "" {
+				b, err := os.ReadFile(topicsFile)
+				if err != nil {
+					return err
+				}
+				for _, l := range strings.Split(string(b), "\n") {
+					if l = strings.TrimSpace(l); l != "" {
+						topics = append(topics, l)
+					}
+				}
+			}
+			var examples string
+			if examplesFile != "" {
+				b, err := os.ReadFile(examplesFile)
+				if err != nil {
+					return err
+				}
+				examples = string(b)
+			}
+			a, err := openApp(cmd)
+			if err != nil {
+				return err
+			}
+			_, err = ops.GenerateBrief(cmd.Context(), a.env(cmd), ops.BriefInput{Brief: text, Topics: topics, Examples: examples, N: briefN, Category: briefCategory, Instructions: briefInstructions})
+			return err
+		},
+	}
+	fromBrief.Flags().StringVar(&brief, "brief", "", "what the assistant is for, how it answers, who asks")
+	fromBrief.Flags().StringVar(&briefFile, "brief-file", "", "read the description from a file")
+	fromBrief.Flags().StringVar(&topicsFile, "topics-file", "", "topics to cover, one per line")
+	fromBrief.Flags().StringVar(&examplesFile, "examples-file", "", "example conversations showing the tone and format")
+	fromBrief.Flags().IntVarP(&briefN, "n", "n", 20, "number of drafts to generate")
+	fromBrief.Flags().StringVar(&briefCategory, "category", "", "category for generated records")
+	fromBrief.Flags().StringVar(&briefInstructions, "instructions", "", "extra guidance for the generator")
+	addSpendFlags(fromBrief)
+
+	gen.AddCommand(seeds, docs, fromBrief)
 	gen.AddCommand(newExtractionGenerateCmd())
 	return gen
 }

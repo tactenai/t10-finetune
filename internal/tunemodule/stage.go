@@ -340,7 +340,7 @@ func (st projectState) next(v module.View, q *Req) step {
 	}
 	if j := st.pending("evaluation.run", done.ID); j != nil {
 		if j.State == curation.JobAwaiting {
-			return step{Stage: stageEvaluate, Text: fmt.Sprintf(v.T("The evaluation of run %s waits for %s to confirm its estimate.", "任务 %s 的评估正在等待 %s 确认费用估算。"), done.ID, st.name(j.StartedBy)),
+			return step{Stage: stageEvaluate, Text: fmt.Sprintf(v.T("The evaluation of run %s waits for %s to confirm its estimate. Any operator of this project can confirm it.", "任务 %s 的评估正在等待 %s 确认费用估算。该项目的任何操作员都可以确认。"), done.ID, st.name(j.StartedBy)),
 				Href: base + "/jobs/" + j.ID, Label: v.T("Open the job", "打开作业")}
 		}
 		return running(stageEvaluate, j)

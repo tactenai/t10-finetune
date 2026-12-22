@@ -12,6 +12,7 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
+	"time"
 
 	"t10-finetune/internal/artifacts"
 	"t10-finetune/internal/curation"
@@ -48,7 +49,15 @@ func DatasetEntry(v *datasets.Version) curation.ArtifactEntry {
 func RunEntry(m *runs.Manifest) curation.ArtifactEntry {
 	return curation.ArtifactEntry{Kind: curation.ArtifactRun, Key: m.RunID, CreatedAt: m.SubmittedAt,
 		Summary: summary(map[string]any{"dataset_version": m.DatasetVersion, "provider": m.Provider, "status": m.Job.Status,
-			"base_model": m.Config.BaseModel, "job_id": m.Job.ID, "estimate_usd": m.Estimate.USD})}
+			"base_model": m.Config.BaseModel, "job_id": m.Job.ID, "estimate_usd": m.Estimate.USD, "finished_at": finishedAt(m)})}
+}
+
+// finishedAt is when a run finished, as its index shows it, or "" while it hasn't.
+func finishedAt(m *runs.Manifest) string {
+	if m.FinishedAt.IsZero() {
+		return ""
+	}
+	return m.FinishedAt.UTC().Format(time.RFC3339)
 }
 
 // EvaluationEntry is an evaluation's index entry, keyed by its run.

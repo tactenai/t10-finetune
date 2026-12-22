@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"time"
 )
 
 // Backup writes a consistent copy of the store to dir as curation-<UTC timestamp>.db and
@@ -93,6 +94,21 @@ func (s *Store) StateCounts(ctx context.Context) (map[State]int, error) {
 		out[st] = n
 	}
 	return out, rows.Err()
+}
+
+// WaitingForReview returns how many records wait for review and when the newest of them last
+// changed (zero with none).
+func (s *Store) WaitingForReview(ctx context.Context) (int, time.Time, error) {
+	var n int
+	var newest sql.NullString
+	if err := s.db.QueryRowContext(ctx, `SELECT COUNT(*), MAX(updated_at) FROM records WHERE @scope AND state = ?`, StateNeedsReview).Scan(&n, &newest); err != nil {
+		return 0, time.Time{}, err
+	}
+	var at time.Time
+	if newest.Valid {
+		at, _ = time.Parse(time.RFC3339Nano, newest.String)
+	}
+	return n, at, nil
 }
 
 // ApprovedRevisions returns each approved record's current revision, by record ID.

@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 	"time"
@@ -16,6 +17,7 @@ import (
 	"t10-finetune/internal/datasets"
 	"t10-finetune/internal/llm"
 	"t10-finetune/internal/projectcfg"
+	"t10-finetune/internal/providers"
 )
 
 // workerFixture is project sales on a volume (from the order-management template, so it has
@@ -347,7 +349,7 @@ func TestNotifications(t *testing.T) {
 	f.runOne()
 	op := "person@usr_o:tune:read,tune:operate"
 	_, body = call(t, h, "GET", "/v1/notifications", op, "")
-	if !strings.Contains(body, "dataset.build succeeded in sales") || !strings.Contains(body, "jobs/"+j.ID) || !strings.Contains(body, `"read_at":null`) {
+	if !strings.Contains(body, "Build a dataset version succeeded in sales") || !strings.Contains(body, "jobs/"+j.ID) || !strings.Contains(body, `"read_at":null`) {
 		t.Fatalf("operator's bell: %s", body)
 	}
 	if strings.Contains(body, "proposed edits") {
@@ -495,7 +497,7 @@ func TestAwaitingJobIsToldAndCancelled(t *testing.T) {
 	f := newWorkerFixture(t, nil)
 	op := f.operator()
 	j := f.awaiting()
-	if _, body := op("GET", "/v1/notifications", ""); !strings.Contains(body, "quality.run in sales waits for you to confirm $") || !strings.Contains(body, "jobs/"+j.ID) {
+	if _, body := op("GET", "/v1/notifications", ""); !strings.Contains(body, "Check quality in sales waits for you to confirm $") || !strings.Contains(body, "jobs/"+j.ID) {
 		t.Fatalf("bell: %s", body)
 	}
 	if code, body := op("POST", "/v1/projects/sales/jobs/"+j.ID+"/cancel", `{}`); code != 202 {
@@ -564,4 +566,50 @@ func (f *workerFixture) seedWithTest(train, val, test float64) int {
 	}
 	f.t.Fatal("no seed gives a test split")
 	return 0
+}
+
+// The bell tells reviewers of records waiting for review, and the project's reviewers and
+// operators of failed runs and verdicts, each told once and again only when it changes.
+func TestTeamNotifications(t *testing.T) {
+	f := newWorkerFixture(t, nil)
+	bell := func(as string) string {
+		_, body := call(t, f.handler(), "GET", "/v1/notifications", as, "")
+		return body
+	}
+	sys := curation.Author{Name: "checks", Kind: curation.System}
+	for _, id := range f.ids[:3] {
+		if err := f.p.SetState(t.Context(), sys, id, curation.StateNeedsReview, "checked"); err != nil {
+			t.Fatal(err)
+		}
+	}
+	first := bell(asReviewer)
+	if !strings.Contains(first, "3 records wait for review in sales") || !strings.Contains(first, `"to":"p/sales/review/queue"`) {
+		t.Fatalf("reviewer's bell: %s", first)
+	}
+	if strings.Contains(bell(asOperator), "wait for review") {
+		t.Fatal("an operator who doesn't review was told of the review queue")
+	}
+	id := regexp.MustCompile(`"id":"(review:sales:[^"]+)"`).FindStringSubmatch(first)[1]
+	if err := f.p.SetState(t.Context(), sys, f.ids[3], curation.StateNeedsReview, "checked"); err != nil {
+		t.Fatal(err)
+	}
+	if again := bell(asReviewer); strings.Contains(again, id) || !strings.Contains(again, "4 records wait for review") {
+		t.Fatalf("more records waiting aren't told again: %s", again)
+	}
+
+	run := f.finishedRun()
+	f.copyRun(run, "run-failed00001", "", providers.StatusFailed, time.Now())
+	f.verdict(run, false)
+	for _, as := range []string{asReviewer, asOperator} {
+		b := bell(as)
+		if !strings.Contains(b, "Run run-failed00001 failed in sales") || !strings.Contains(b, `"to":"p/sales/runs/run-failed00001"`) {
+			t.Errorf("%s: no failed run: %s", as, b)
+		}
+		if !strings.Contains(b, "Run "+run+" was rejected in sales") || !strings.Contains(b, `"to":"p/sales/evaluations/`+run+`"`) || !strings.Contains(b, `"kind":"evaluation.reject"`) {
+			t.Errorf("%s: no verdict: %s", as, b)
+		}
+	}
+	if b := bell("person@usr_x:tune:read"); strings.Contains(b, "was rejected") {
+		t.Errorf("someone outside the project was told: %s", b)
+	}
 }

@@ -236,7 +236,18 @@ For a chat evaluation, *Read the answers* lists the saved question, expected ans
 
 Each detail page first looks up its ID in that project's index, so an ID from another project or tenant, or one with `..` in it, is answered as not found, and nothing outside the project is ever opened. If the files behind a listed item are gone, the page shows what the index knows (the verdict and its reasons, a run's status) and says the details are unavailable.
 
-The bell's finished-job notifications go to what the job produced: the run's page for `run.submit`, `run.refresh` and `run.cancel`, and the evaluation's page for `evaluation.run`. Other jobs link to their job page.
+Workbench's bell tells a team of the work that waits for it, from the last 7 days:
+
+| Who | What | Leads to |
+| --- | --- | --- |
+| The project's reviewers | records waiting for review (`review.waiting`), told again when the waiting records change | the review queue |
+| The project's reviewers | a batch of proposed edits (`batch.waiting`) | the batch |
+| Whoever started a job | its estimate waiting for them, or expired (`job.awaiting_confirmation`) | the job |
+| Whoever started a job | the job finishing, failing or being interrupted (`job.<state>`) | what it produced: the run's page for `run.submit`, `run.refresh` and `run.cancel`, otherwise its job page |
+| The project's reviewers and operators | a run that failed or was cancelled at its provider (`run.failed`, `run.cancelled`) | the run |
+| The project's reviewers and operators | a run's verdict (`evaluation.promote`, `evaluation.reject`) | the evaluation |
+
+An evaluation job that succeeded isn't told by itself: its verdict is, to the whole team. Titles name jobs by their English titles, as the bell shows one language. An estimate waiting for one operator can be confirmed by any operator of the project, and the overview says so.
 
 To redraw these screenshots from a fake run (with Chrome installed and a Postgres for `TEST_DATABASE_URL`):
 

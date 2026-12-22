@@ -358,7 +358,7 @@ func TestNotificationsLinkResults(t *testing.T) {
 			t.Errorf("no notification links %s: %s", to, body)
 		}
 	}
-	if !strings.Contains(body, "dataset.build succeeded in sales") || !strings.Contains(body, "p/sales/jobs/") {
+	if !strings.Contains(body, "Build a dataset version succeeded in sales") || !strings.Contains(body, "p/sales/jobs/") {
 		t.Error("a job without a run or evaluation no longer links its job")
 	}
 }

@@ -64,6 +64,10 @@ type projectState struct {
 	Approved map[string]int64
 	// Who names a person by user ID; nil shows the ID.
 	Who func(string) string
+	// Shared is set when waiting records are shared out among reviewers, the viewer among
+	// them; Share is how many are theirs.
+	Shared bool
+	Share  int
 }
 
 type stageRun struct {
@@ -74,6 +78,7 @@ type stageRun struct {
 
 func (s *Server) readProjectState(ctx context.Context, q *Req, sc jobScope) projectState {
 	st := projectState{Verdicts: map[string]string{}, Reasons: map[string][]string{}, Who: s.whoIs(ctx, q.Caller.TenantID)}
+	st.Share, st.Shared = yourShare(ctx, q, q.Caller.UserID)
 	st.Counts, _ = q.Store.StateCounts(ctx)
 	for _, n := range st.Counts {
 		st.Records += n
@@ -251,6 +256,9 @@ func (st projectState) next(v module.View, q *Req) step {
 			base+"/uploads", v.T("Bring data in", "导入数据"))
 	case waiting > 0:
 		s := step{Stage: stageReview, Text: fmt.Sprintf(v.T("%d records wait for review.", "%d 条记录等待审核。"), waiting)}
+		if st.Shared {
+			s.Text += " " + fmt.Sprintf(v.T("They're shared out among the project's reviewers: %d are in your share.", "这些记录已分给项目的审核人：其中 %d 条属于你。"), st.Share)
+		}
 		if q.Roles.Review {
 			s.Href, s.Label = base+"/review/queue", v.T("Review", "审核")
 		} else {

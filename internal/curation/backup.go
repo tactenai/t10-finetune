@@ -111,6 +111,42 @@ func (s *Store) WaitingForReview(ctx context.Context) (int, time.Time, error) {
 	return n, at, nil
 }
 
+// IDsIn are the IDs of the records in state.
+func (s *Store) IDsIn(ctx context.Context, state State) ([]string, error) {
+	rows, err := s.db.QueryContext(ctx, `SELECT id FROM records WHERE @scope AND state = ? ORDER BY id`, state)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []string
+	for rows.Next() {
+		var id string
+		if err := rows.Scan(&id); err != nil {
+			return nil, err
+		}
+		out = append(out, id)
+	}
+	return out, rows.Err()
+}
+
+// Categories are the categories the project's records use, sorted.
+func (s *Store) Categories(ctx context.Context) ([]string, error) {
+	rows, err := s.db.QueryContext(ctx, `SELECT DISTINCT category FROM records WHERE @scope AND category <> '' ORDER BY category`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []string
+	for rows.Next() {
+		var c string
+		if err := rows.Scan(&c); err != nil {
+			return nil, err
+		}
+		out = append(out, c)
+	}
+	return out, rows.Err()
+}
+
 // ApprovedRevisions returns each approved record's current revision, by record ID.
 func (s *Store) ApprovedRevisions(ctx context.Context) (map[string]int64, error) {
 	rows, err := s.db.QueryContext(ctx, `SELECT id, current_rev FROM records WHERE @scope AND state = ?`, StateApproved)

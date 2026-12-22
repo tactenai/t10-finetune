@@ -11,6 +11,7 @@ import (
 	"io/fs"
 	"net/http"
 	"net/url"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -322,6 +323,20 @@ type queueData struct {
 	Items     []Item
 	Filter    QueueOptions
 	Low, High float64
+	// Split is set when the waiting records are shared out among reviewers; Mine when only the
+	// viewer's share is shown, of All waiting.
+	Split, Mine bool
+	All         int
+}
+
+// shared reports whether the queue for q is the viewer's share: records waiting for review in a
+// project with more than one reviewer, the viewer among them, unless they asked for all.
+func (s *Server) shared(r *http.Request, q url.Values, o QueueOptions) (split, mine bool) {
+	rs := s.Store.Reviewers()
+	if (o.State != "" && o.State != curation.StateNeedsReview) || len(rs) < 2 || !slices.Contains(rs, s.author(r).Name) {
+		return false, false
+	}
+	return true, q.Get("all") == ""
 }
 
 func (s *Server) queue(w http.ResponseWriter, r *http.Request) {
@@ -331,12 +346,20 @@ func (s *Server) queue(w http.ResponseWriter, r *http.Request) {
 		s.fail(w, err)
 		return
 	}
+	d := queueData{Filter: o, Low: s.Quality.LowScore, All: len(items)}
+	if d.Split, d.Mine = s.shared(r, r.URL.Query(), o); d.Mine {
+		items = ShareOf(items, s.author(r).Name, s.Store.Reviewers())
+	}
+	d.Items = items
 	flash := ""
 	if r.URL.Query().Get("done") != "" {
 		flash = "Queue is empty for this filter. Nice work."
+		if d.Mine && d.All > 0 {
+			flash = fmt.Sprintf("Your share is done. %d more wait in other reviewers' shares: show everyone's to help.", d.All)
+		}
 	}
 	s.render(w, r, "queue.html", page{Title: "Review queue", Flash: flash, Query: r.URL.RawQuery,
-		Data: queueData{Items: items, Filter: o, Low: s.Quality.LowScore}})
+		Data: d})
 }
 
 // next redirects to the first record in the (filtered) queue.
@@ -346,10 +369,15 @@ func (s *Server) next(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) redirectNext(w http.ResponseWriter, r *http.Request, q url.Values, skip string) {
 	q.Del("done")
-	items, err := Queue(r.Context(), s.Store, s.queueOptions(q))
+	o := s.queueOptions(q)
+	items, err := Queue(r.Context(), s.Store, o)
 	if err != nil {
 		s.fail(w, err)
 		return
+	}
+	if _, mine := s.shared(r, q, o); mine {
+		// Only the viewer's share: once it's done the queue says what waits in others'.
+		items = ShareOf(items, s.author(r).Name, s.Store.Reviewers())
 	}
 	for _, it := range items {
 		if it.Record.ID != skip {

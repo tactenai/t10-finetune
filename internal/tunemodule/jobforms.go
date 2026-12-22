@@ -165,12 +165,14 @@ type runLine struct{ ID, Status, Label string }
 
 // formData is what the project has to choose from, read once per page.
 type formData struct {
-	Uploads   []*uploads.Upload
-	Approved  []*curation.Record
-	Settings  []string
-	Datasets  []*datasets.Version
-	Runs      []runLine
-	Approvals int // approved records
+	// Categories are those the project's records use, suggested wherever a category is typed.
+	Categories []string
+	Uploads    []*uploads.Upload
+	Approved   []*curation.Record
+	Settings   []string
+	Datasets   []*datasets.Version
+	Runs       []runLine
+	Approvals  int // approved records
 	// Providers are the run settings' providers, by settings name; Missing what each
 	// provider lacks, and Access the worker's model access record.
 	Providers   map[string]string
@@ -185,6 +187,7 @@ const maxSeedChoices = 500
 
 func (s *Server) formData(ctx context.Context, q *Req, sc jobScope) formData {
 	var d formData
+	d.Categories, _ = q.Store.Categories(ctx)
 	d.Uploads, _ = sc.uploads().List()
 	d.Approved, _ = q.Store.List(ctx, curation.Filter{States: []curation.State{curation.StateApproved}})
 	d.Approvals = len(d.Approved)
@@ -431,7 +434,7 @@ func problemOf(err error) (field, text string) {
 
 // ---- Pages ----
 
-var jobFormBody = template.Must(template.New("jobForm").Parse(`{{.Links}}
+var jobFormBody = template.Must(template.New("jobForm").Parse(`{{define "suggest"}}{{if .Suggest}}<datalist id="suggest-{{.Key}}">{{range .Suggest}}<option value="{{.}}">{{end}}</datalist>{{end}}{{end}}{{.Links}}
 <div class="card"><h2>{{.Title}}</h2><p class="mut">{{.About}}</p>
 {{if .Unavailable}}<div class="notice warn">{{.Unavailable}}</div>{{end}}
 {{.Readiness}}
@@ -446,7 +449,7 @@ var jobFormBody = template.Must(template.New("jobForm").Parse(`{{.Links}}
 {{if eq .Kind "choice"}}<select name="{{.Key}}">{{range .Options}}<option value="{{.Value}}"{{if .Selected}} selected{{end}}>{{.Label}}</option>{{end}}</select>
 {{else if eq .Kind "choices"}}<select name="{{.Key}}" multiple size="8">{{range .Options}}<option value="{{.Value}}"{{if .Selected}} selected{{end}}>{{.Label}}</option>{{end}}</select>
 {{else if or (eq .Kind "long") (eq .Kind "lines")}}<textarea name="{{.Key}}" rows="{{.Rows}}">{{.Value}}</textarea>
-{{else}}<input name="{{.Key}}" value="{{.Value}}"{{if ne .Kind "text"}} inputmode="decimal"{{end}}>{{end}}{{end}}</label>
+{{else}}<input name="{{.Key}}" value="{{.Value}}"{{if ne .Kind "text"}} inputmode="decimal"{{end}}{{if .Suggest}} list="suggest-{{.Key}}" autocomplete="off"{{end}}>{{template "suggest" .}}{{end}}{{end}}</label>
 {{range .Problems}}<div class="error">{{.}}</div>{{end}}{{if .Hint}}<p class="mut">{{.Hint}}</p>{{end}}</div>{{end}}
 {{if .Paid}}<p class="mut">{{.V.T "This job first works out what it will cost; you confirm the estimate before anything is spent." "此作业会先估算费用，你确认后才会开始花费。"}}</p>{{end}}
 <div class="row"><button class="btn primary">{{if eq .Kind "source.import"}}{{.V.T "Next: check how it reads" "下一步：检查读取结果"}}{{else}}{{.V.T "Start" "启动"}}{{end}}</button>
@@ -458,6 +461,7 @@ type formFieldView struct {
 	Rows                    int
 	Options                 []option
 	Problems                []string
+	Suggest                 []string // values offered as the field is typed
 }
 
 // jobFormView is a kind's form filled with vals (or the kind's defaults where vals has none).
@@ -490,6 +494,12 @@ func (s *Server) jobFormView(v module.View, d formData, f jobForm, vals url.Valu
 			for _, o := range d.options(v, f.Kind, fl.Key) {
 				o.Selected = slices.Contains(current, o.Value)
 				fv.Options = append(fv.Options, o)
+			}
+		}
+		if fl.Key == "category" {
+			fv.Suggest = d.Categories
+			if len(d.Categories) > 0 && fv.Hint == "" {
+				fv.Hint = v.T("Choose one the project already uses to keep categories consistent, or type a new one.", "选择项目已有的类别以保持一致，或输入新类别。")
 			}
 		}
 		fields = append(fields, fv)

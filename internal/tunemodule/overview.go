@@ -41,6 +41,7 @@ var overviewBody = template.Must(template.New("overview").Parse(`{{.Links}}
 <table class="stack">{{range .Caps}}<tr><td>{{.Name}}</td><td class="nowrap">{{if not .Known}}<span class="badge unknown">{{$.V.T "not checked yet" "尚未检查"}}</span>{{else if .Ready}}<span class="badge ok">{{$.V.T "available" "可用"}}</span>{{else}}<span class="badge bad">{{$.V.T "not available" "不可用"}}</span>{{end}}</td>
 <td class="mut">{{with .Why}}{{.}}. {{end}}{{if .Missing}}{{$.V.T "Missing:" "缺少："}} {{range $i, $m := .Missing}}{{if $i}}, {{end}}<code>{{$m}}</code>{{end}}. {{end}}{{if or .Why .Missing}}{{$.V.T "Whoever runs this deployment sets it." "请由部署管理员设置。"}}{{end}}</td></tr>{{end}}</table>
 <p class="mut">{{with .Checked}}{{$.V.T "Model access checked" "模型访问检查于"}} {{.}}. {{end}}{{$.V.T "The worker checks without spending money." "工作进程的检查不会产生费用。"}}</p></div>
+{{.Spend}}
 <div class="card"><h2>{{.V.T "Happening now" "进行中"}}</h2>
 {{if .Unfinished}}<table class="rows"><tr><th>{{.V.T "Job" "作业"}}</th><th>{{.V.T "State" "状态"}}</th><th>{{.V.T "Started by" "启动人"}}</th></tr>
 {{range .Unfinished}}<tr><td><a href="{{$.Base}}/jobs/{{.ID}}">{{.Title}}</a></td><td>{{.State}}</td><td>{{.By}}</td></tr>{{end}}</table>
@@ -88,9 +89,13 @@ func (s *Server) overviewPage(w http.ResponseWriter, r *http.Request) {
 	for i := range stages {
 		stages[i].Now = stageOrder[i] == next.Stage
 	}
+	var spend template.HTML
+	if sv, err := s.spending(r.Context(), v, q, st.name); err == nil {
+		spend = spendHTML(v, sv)
+	}
 	page := module.Page{Title: q.Project.Name, Section: "projects", Notice: r.URL.Query().Get("notice"), Error: r.URL.Query().Get("error")}
 	var b bytes.Buffer
-	err := overviewBody.Execute(&b, map[string]any{"V": v, "Base": base, "Links": links(v, base), "Next": next, "Stages": stages, "Unfinished": unfinished, "Caps": caps, "Checked": checked})
+	err := overviewBody.Execute(&b, map[string]any{"V": v, "Base": base, "Links": links(v, base), "Next": next, "Stages": stages, "Unfinished": unfinished, "Caps": caps, "Checked": checked, "Spend": spend})
 	if err != nil {
 		page.Error = err.Error()
 	}

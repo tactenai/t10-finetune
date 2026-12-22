@@ -1,7 +1,7 @@
 {{template "head" .}}{{with .Data}}
 <div class="page-head">
   {{$s := .Filter.State}}<div><h1>{{if eq $s "needs_changes"}}Needs changes{{else if eq $s "draft"}}Drafts{{else if eq $s "approved"}}Approved{{else if eq $s "rejected"}}Rejected{{else}}Review queue{{end}}</h1>
-  <p>{{len .Items}} record{{if ne (len .Items) 1}}s{{end}} · {{if eq $s "draft"}}held back by automatic checks; override a flag to queue one{{else if eq $s "approved"}}ready for a dataset build{{else if eq $s "rejected"}}kept for the record, never exported{{else if eq $s "needs_changes"}}sent back by a reviewer{{else}}most in need of a human first{{end}}</p></div>
+  <p>{{len .Items}} record{{if ne (len .Items) 1}}s{{end}} · {{if eq $s "draft"}}held back by automatic checks; override a flag to queue one{{else if eq $s "approved"}}ready for a dataset build{{else if eq $s "rejected"}}kept for the record, never exported{{else if eq $s "needs_changes"}}sent back by a reviewer{{else}}most in need of a human first{{end}}{{if .Split}} · {{if .Mine}}your share of {{.All}} waiting, shared out among the project's reviewers · <a href="{{base}}/queue?{{$.Query}}&amp;all=1">Show everyone's</a>{{else}}everyone's · <a href="{{base}}/queue{{if .Filter.Category}}?category={{.Filter.Category}}{{end}}">Show only my share</a>{{end}}{{end}}</p></div>
   {{if .Items}}<a class="btn primary" href="{{base}}/next?{{$.Query}}">Start reviewing <span aria-hidden="true">→</span></a>{{end}}
 </div>
 
@@ -16,6 +16,7 @@
     <label class="field">Origin <input type="text" name="origin" value="{{.Filter.Origin}}" size="12" placeholder="Any"></label>
     <label class="field">Category <input type="text" name="category" value="{{.Filter.Category}}" size="12" placeholder="Any"></label>
     <label class="field">Flag <input type="text" name="flag" value="{{.Filter.Flag}}" size="14" placeholder="e.g. refusal"></label>
+    {{if and .Split (not .Mine)}}<input type="hidden" name="all" value="1">{{end}}
     <button>Apply filters</button>
     {{if or .Filter.Origin .Filter.Category .Filter.Flag}}<a class="btn ghost" href="{{base}}/queue{{if .Filter.State}}?state={{.Filter.State}}{{end}}">Clear</a>{{end}}
   </div>

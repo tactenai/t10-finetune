@@ -82,6 +82,18 @@ A project's name on **Projects** opens its overview, `/t/<tenant>/p/<project>`, 
 
 Above them is the one next step. It's the earliest thing the project needs, such as importing an upload, reviewing waiting records, building a dataset, fine-tuning on it, or evaluating the run. A job waiting for you to confirm its estimate comes first. People who can take the step get its button; others are told who can. Below the stages, **Happening now** lists queued, running and waiting jobs, so nothing is started twice. Empty **Datasets**, **Runs**, **Evaluations** and **Models** pages show the same step for each project you operate.
 
+### Spending
+
+The overview's *Spending* card shows what model calls cost (generation, checks with the judge, evaluation) in the last 30 days and in all, by job and by who started it, with the project's per-job limit. Training is shown apart: what each run on a real provider estimated when it was submitted, which the provider bills. Dry runs cost nothing and are only counted. Jobs record their model costs as they make them; a paid job still asks to confirm its estimate first.
+
+### Sharing out review
+
+When a project has more than one reviewer, the records waiting for review are shared out among them, so two reviewers don't open the same records. Each record goes to the same reviewer every time, decided from its ID (rendezvous hashing over the reviewer list), and when a reviewer is added or removed only that reviewer's records move. Nothing is stored. The review queue and *Start reviewing* show a reviewer their own share; *Show everyone's* shows all of them. When their share is done, the queue says how many wait in the others' shares. The overview's review step and the bell give each reviewer's share. Other states (drafts, approved, needs changes) aren't shared out.
+
+### Categories
+
+Wherever a category is typed (generating drafts from a brief, seeds or documents, importing an upload), the categories the project's records already use are offered as suggestions, so the weakest-category advice after a verdict isn't split by a typo.
+
 ### After a verdict: improve and train again
 
 Once a run is evaluated, the next step loops back to the data:

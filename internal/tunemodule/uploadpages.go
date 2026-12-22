@@ -211,7 +211,8 @@ var uploadBody = template.Must(template.New("upload").Funcs(uploadFuncs).Parse(`
 {{if .Sessions}}<label>{{.V.T "Tool definitions" "工具定义"}} <select name="tools_upload"><option value="">{{.V.T "Choose an uploaded file" "选择已上传的文件"}}</option>{{range .Others}}<option value="{{.ID}}"{{if eq .ID $.In.ToolsUpload}} selected{{end}}>{{.Name}}</option>{{end}}</select></label>
 <label>{{.V.T "Agent harness" "智能体框架"}} <input name="harness" value="{{.In.Harness}}"></label>
 <label>{{.V.T "Harness version" "框架版本"}} <input name="harness_version" value="{{.In.HarnessVersion}}"></label>{{end}}
-<label>{{.V.T "Category for rows without one" "未分类行的类别"}} <input name="category" value="{{.In.Category}}"></label>
+<label>{{.V.T "Category for rows without one" "未分类行的类别"}} <input name="category" value="{{.In.Category}}" list="categories" autocomplete="off"></label>
+{{if .Categories}}<datalist id="categories">{{range .Categories}}<option value="{{.}}">{{end}}</datalist><p class="mut">{{.V.T "Choose one the project already uses to keep categories consistent, or type a new one." "选择项目已有的类别以保持一致，或输入新类别。"}}</p>{{end}}
 {{if .U.LastImport}}<label><input type="checkbox" name="again" value="true" style="width:auto"> {{.V.T "Import it again: its records are added a second time" "再次导入：其记录会被重复添加"}}</label>{{end}}
 <div class="row"><button class="btn">{{.V.T "Preview" "预览"}}</button>
 <button class="btn primary" formmethod="post" formaction="{{.Base}}/uploads/{{.U.ID}}/import">{{.V.T "Import" "导入"}}</button></div></form></div>
@@ -224,7 +225,7 @@ var uploadBody = template.Must(template.New("upload").Funcs(uploadFuncs).Parse(`
 <form method="post" action="{{.Base}}/uploads/{{.U.ID}}/generate">
 <label>{{.V.T "Pairs per passage" "每段问答数"}} <input type="number" name="per_passage" value="3" min="1" max="20"></label>
 <label>{{.V.T "Passages at most (0 for all)" "最多段落数（0 为全部）"}} <input type="number" name="max_passages" value="0" min="0"></label>
-<label>{{.V.T "Category" "类别"}} <input name="category"></label>
+<label>{{.V.T "Category" "类别"}} <input name="category" list="categories" autocomplete="off"></label>
 <label>{{.V.T "Instructions for the model" "给模型的说明"}} <textarea name="instructions" rows="3"></textarea></label>
 <p class="mut">{{.V.T "It first works out what this will cost; you confirm before anything is spent." "会先估算费用，你确认后才会开始花费。"}}</p>
 <button class="btn primary">{{.V.T "Work out the cost" "估算费用"}}</button></form></div>{{end}}
@@ -233,18 +234,20 @@ var uploadBody = template.Must(template.New("upload").Funcs(uploadFuncs).Parse(`
 
 // uploadData is what an upload's page shows.
 type uploadData struct {
-	Who      func(string) string // names a person
-	V        module.View
-	Base     string
-	U        *uploads.Upload
-	In       importInputs
-	Formats  []struct{ Key, Label string }
-	Columns  []string
-	Sessions bool
-	Others   []*uploads.Upload
-	Document bool
-	Rows     []sourcing.PreviewRow
-	Problem  string
+	Who func(string) string // names a person
+	// Categories are those the project's records use, suggested for the category.
+	Categories []string
+	V          module.View
+	Base       string
+	U          *uploads.Upload
+	In         importInputs
+	Formats    []struct{ Key, Label string }
+	Columns    []string
+	Sessions   bool
+	Others     []*uploads.Upload
+	Document   bool
+	Rows       []sourcing.PreviewRow
+	Problem    string
 }
 
 type pick struct {
@@ -360,6 +363,7 @@ func (s *Server) uploadPage(w http.ResponseWriter, r *http.Request) {
 	}
 	query := r.URL.Query()
 	d := uploadData{V: v, Base: jobsBase(q.Caller.TenantID, q.Project.Name), U: u, In: importForm(u.ID, query), Document: isDocument(u.Name), Who: s.whoIs(r.Context(), q.Caller.TenantID)}
+	d.Categories, _ = q.Store.Categories(r.Context())
 	for _, f := range [][3]string{{"csv", "CSV", "CSV"}, {"jsonl", "JSONL", "JSONL"}, {"transcript", "Plain-text transcript", "纯文本对话记录"},
 		{"openai-tools", "Agent sessions (OpenAI tools)", "智能体会话（OpenAI 工具格式）"}, {"anthropic", "Agent sessions (Anthropic)", "智能体会话（Anthropic 格式）"}} {
 		d.Formats = append(d.Formats, struct{ Key, Label string }{f[0], v.T(f[1], f[2])})

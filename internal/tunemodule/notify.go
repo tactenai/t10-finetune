@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/url"
+	"slices"
 	"sort"
 	"time"
 
@@ -12,6 +13,7 @@ import (
 
 	"t10-finetune/internal/curation"
 	"t10-finetune/internal/providers"
+	"t10-finetune/internal/reviewapp"
 )
 
 // notifyWindow is how far back finished jobs are told.
@@ -66,8 +68,11 @@ func (n notifier) Notifications(ctx context.Context, c module.Caller, _ string, 
 				return err
 			} else if n > 0 {
 				// A new id when the waiting records change, so new work is told again.
-				add(fmt.Sprintf("review:%s:%d:%d", q.Project.Name, n, newest.UnixNano()), "p/"+p+"/review/queue",
-					fmt.Sprintf("%d records wait for review in %s", n, q.Project.Name), "review.waiting", newest)
+				title := fmt.Sprintf("%d records wait for review in %s", n, q.Project.Name)
+				if mine, ok := yourShare(ctx, q, c.UserID); ok {
+					title = fmt.Sprintf("%d records wait for review in %s, %d in your share", n, q.Project.Name, mine)
+				}
+				add(fmt.Sprintf("review:%s:%d:%d", q.Project.Name, n, newest.UnixNano()), "p/"+p+"/review/queue", title, "review.waiting", newest)
 			}
 			for b, k := range batches {
 				add("batch:"+q.Project.Name+":"+b, "p/"+p+"/review/batches/"+url.PathEscape(b),
@@ -185,3 +190,23 @@ func (n notifier) teamNews(ctx context.Context, q *Req, add func(id, to, title, 
 
 // enTitle is a job kind's English title: the bell's notifications have one language.
 func enTitle(kind string) string { return jobTitle(module.View{Lang: "en"}, kind) }
+
+// yourShare is how many waiting records are shared out to reviewer, when the project shares
+// them out (more than one reviewer, reviewer among them).
+func yourShare(ctx context.Context, q *Req, reviewer string) (int, bool) {
+	rs := q.Project.Settings.Reviewers
+	if len(rs) < 2 || !slices.Contains(rs, reviewer) {
+		return 0, false
+	}
+	ids, err := q.Store.IDsIn(ctx, curation.StateNeedsReview)
+	if err != nil {
+		return 0, false
+	}
+	n := 0
+	for _, id := range ids {
+		if reviewapp.Assignee(id, rs) == reviewer {
+			n++
+		}
+	}
+	return n, true
+}

@@ -299,3 +299,32 @@ func (s *Store) FinishedJobsSince(ctx context.Context, startedBy string, t time.
 	}
 	return out, rows.Err()
 }
+
+// Spend is what one person's jobs of one kind cost.
+type Spend struct {
+	Kind, StartedBy string
+	Jobs            int     // jobs that cost anything
+	TotalUSD        float64 // ever
+	RecentUSD       float64 // started since the time asked
+}
+
+// JobSpend is what the project's jobs cost, by kind and person: in all, and those started
+// since t. Jobs that cost nothing are left out, and so are dry runs (inputs with "fake":
+// true), whose made-up model calls report made-up costs.
+func (s *Store) JobSpend(ctx context.Context, t time.Time) ([]Spend, error) {
+	rows, err := s.db.QueryContext(ctx, `SELECT kind, started_by, COUNT(*), SUM(cost_usd), SUM(CASE WHEN created_at >= ? THEN cost_usd ELSE 0 END)
+		FROM jobs WHERE @scope AND cost_usd > 0 AND inputs NOT LIKE '%"fake":true%' GROUP BY kind, started_by ORDER BY kind, started_by`, t.UTC().Format(time.RFC3339Nano))
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []Spend
+	for rows.Next() {
+		var sp Spend
+		if err := rows.Scan(&sp.Kind, &sp.StartedBy, &sp.Jobs, &sp.TotalUSD, &sp.RecentUSD); err != nil {
+			return nil, err
+		}
+		out = append(out, sp)
+	}
+	return out, rows.Err()
+}

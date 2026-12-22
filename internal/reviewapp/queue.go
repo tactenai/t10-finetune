@@ -2,6 +2,8 @@ package reviewapp
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/binary"
 	"hash/fnv"
 	"sort"
 	"strings"
@@ -102,4 +104,29 @@ func sampled(id string, rate float64) bool {
 	h := fnv.New32a()
 	h.Write([]byte("audit:" + id))
 	return float64(h.Sum32())/float64(^uint32(0)) < rate
+}
+
+// Assignee is which of reviewers a waiting record is shared out to: the same one every time,
+// and when the list changes only the records of the reviewer added or removed move
+// (rendezvous hashing). With no reviewers it is "".
+func Assignee(id string, reviewers []string) string {
+	best, top := "", uint64(0)
+	for _, r := range reviewers {
+		sum := sha256.Sum256([]byte("assign:" + r + "\x00" + id))
+		if v := binary.BigEndian.Uint64(sum[:8]); best == "" || v > top {
+			best, top = r, v
+		}
+	}
+	return best
+}
+
+// ShareOf keeps the items shared out to reviewer among reviewers.
+func ShareOf(items []Item, reviewer string, reviewers []string) []Item {
+	var out []Item
+	for _, it := range items {
+		if Assignee(it.Record.ID, reviewers) == reviewer {
+			out = append(out, it)
+		}
+	}
+	return out
 }

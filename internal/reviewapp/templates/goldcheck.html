@@ -1,0 +1,9 @@
+{{template "head" .}}{{with .Data}}
+<div class="page-head"><div><a class="small" href="{{base}}/gold">← Gold files</a><h1>Check <code>{{.File}}</code></h1>
+<p>Each item against its pack and its world's snapshot: <code>ft data gold check</code>.</p></div></div>
+<div class="card"><div class="card-head"><b>{{with .Result}}{{if .Problems}}<span class="tag bad">{{len .Problems}} problems in {{.Total}} items</span>{{else}}<span class="tag good">{{.Total}} items pass</span>{{end}}{{else}}<span class="tag bad">couldn't be checked</span>{{end}}</b></div>
+{{with .Result}}{{if .Problems}}<div class="table-wrap"><table><thead><tr><th>Item</th><th>Problem</th></tr></thead><tbody>
+{{range .Problems}}<tr><td><code>{{.Item}}</code></td><td>{{.Problem}}</td></tr>{{end}}
+</tbody></table></div>{{end}}{{end}}
+<details class="card-foot"><summary class="small">What the command prints</summary><pre class="small">{{if .Result}}{{.Output}}{{end}}{{.Err}}</pre></details></div>
+{{end}}{{template "foot"}}

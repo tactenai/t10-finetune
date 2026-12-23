@@ -1,0 +1,22 @@
+{{template "head" .}}{{with .Data}}{{$r := .R}}
+<div class="page-head"><div><a class="small" href="{{base}}/registry">← Registry</a><h1>Model <code>{{$r.RunID}}</code></h1>
+<p>{{$r.Name}} · {{$r.BaseModel}} on {{$r.Provider}} · {{$r.Method}} · {{template "verdict" $r.Decision}} · <a href="{{base}}/runs/{{$r.RunID}}">run</a></p></div></div>
+<div class="card"><div class="card-head"><b>Lineage</b><span class="sub">from the model back to the people who approved its data</span></div><div class="card-body small">
+  <div>Model: {{with $r.ModelID}}<code>{{.}}</code>{{else}}<span class="muted">none yet</span>{{end}}{{with $r.ResultType}} ({{.}}){{end}}</div>
+  <div>Run <a href="{{base}}/runs/{{$r.RunID}}"><code>{{$r.RunID}}</code></a> · provider job <code>{{$r.JobID}}</code> on {{$r.Provider}} (adapter {{$r.AdapterVersion}}) · seed {{$r.Seed}}{{with $r.ReproducedFrom}} · reproduces <code>{{.}}</code>{{end}}</div>
+  <div>Dataset <a href="{{base}}/datasets/{{$r.DatasetVersion}}"><code>{{$r.DatasetVersion}}</code></a> · <a href="{{base}}/datasets/{{$r.DatasetVersion}}/runs">every run on it</a></div>
+  {{with .Lineage}}<div>Built {{.Dataset.CreatedAt.Local.Format "Jan 2, 2006 15:04"}} · {{range $.Data.Splits}}{{.Name}} {{.N}} · {{end}}approved by {{range $.Data.Approvers}}<span class="tag">{{.Name}} · {{.N}}</span> {{else}}<span class="muted">no approvals in this store</span>{{end}}</div>
+  {{range .Rounds}}<div>Round <a href="{{base}}/rounds/{{.ID}}"><code>{{.ID}}</code></a>: {{.Records}} records from {{.Model}} on {{.TaskSet}}, audited by {{range .Auditors}}{{.}} {{end}}</div>{{end}}{{end}}
+  {{with .Problem}}<div class="alert error">The lineage couldn't be traced: {{.}}</div>{{end}}
+</div></div>
+{{with .Extraction}}{{template "extraction" .}}{{end}}
+{{if $r.Test}}<div class="card"><div class="card-head"><b>Metrics</b></div><div class="table-wrap"><table><thead><tr><th>Set</th><th>Metric</th><th>Base</th><th>Tuned</th><th>Items</th></tr></thead><tbody>
+{{range $k, $c := $r.Test}}<tr><td class="small">test</td><td>{{$k}}</td><td>{{printf "%.3f" $c.Base}}</td><td>{{printf "%.3f" $c.Tuned}}</td><td class="small">{{$c.N}}</td></tr>{{end}}
+{{range $k, $c := $r.Sanity}}<tr><td class="small">sanity</td><td>{{$k}}</td><td>{{printf "%.3f" $c.Base}}</td><td>{{printf "%.3f" $c.Tuned}}</td><td class="small">{{$c.N}}</td></tr>{{end}}
+</tbody></table></div></div>{{end}}
+{{if .Checks}}<div class="card"><div class="card-head"><b>Gate</b><span class="sub">{{template "verdict" $r.Decision}}</span></div><div class="card-body"><ul class="checks">{{range .Checks}}<li>{{template "check" .}}</li>{{end}}</ul></div></div>{{end}}
+{{with .Lineage}}<div class="card"><div class="card-head"><b>Training records</b><span class="sub">{{len .Records}} in the uploaded splits, as approved</span></div>
+<div class="table-wrap"><table><thead><tr><th>Record</th><th>Split</th><th>Origin</th><th>Approved by</th><th>Guidelines</th><th>Revision</th></tr></thead><tbody>
+{{range $.Data.Shown}}<tr><td><a href="{{base}}/records/{{.ID}}"><code>{{.ID}}</code></a></td><td>{{.Split}}</td><td class="small">{{.Origin}}{{with .Round}} · round {{.}}{{end}}</td><td>{{.ApprovedBy}}</td><td class="small">v{{.Guideline}}</td><td class="small">{{.RevisionID}}</td></tr>{{end}}
+</tbody></table></div>{{if $.Data.More}}<div class="card-foot small muted">and {{$.Data.More}} more: <code>ft registry lineage {{$r.RunID}} --full</code> lists them all.</div>{{end}}</div>{{end}}
+{{end}}{{template "foot"}}

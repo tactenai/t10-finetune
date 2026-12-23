@@ -373,6 +373,10 @@ type PackF1 struct {
 	TunedF1 float64 `json:"tuned_f1"`
 }
 
+// SummarizeExtraction is an extraction evaluation's gold files and F1 per pack, held-out
+// packs marked, as the registry keeps it.
+func SummarizeExtraction(x *eval.ExtractionResults) *ExtractionSummary { return summarizeExtraction(x) }
+
 func summarizeExtraction(x *eval.ExtractionResults) *ExtractionSummary {
 	s := &ExtractionSummary{Gold: x.Gold,
 		Training:    PackF1{Pack: "training packs", Items: x.TrainingTuned.Items, BaseF1: x.TrainingBase.F1, TunedF1: x.TrainingTuned.F1},

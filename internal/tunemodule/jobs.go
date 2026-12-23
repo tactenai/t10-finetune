@@ -3,18 +3,12 @@ package tunemodule
 import (
 	"bytes"
 	"context"
-	"crypto/hmac"
-	"crypto/rand"
-	"crypto/sha256"
-	"encoding/base64"
-	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"html/template"
 	"net/http"
 	"net/url"
-	"os"
 	"strings"
 	"time"
 
@@ -24,39 +18,19 @@ import (
 
 	"t10-finetune/internal/artifacts"
 	"t10-finetune/internal/curation"
+	"t10-finetune/internal/jobs"
 )
 
 // EstimateLife is how long an estimate may be confirmed.
-const EstimateLife = 15 * time.Minute
-
-// jobLocks say what a kind may not run beside, in one project.
-var jobLocks = map[string]string{
-	"source.import": "import", "source.generate.seeds": "generate", "source.generate.docs": "generate", "source.generate.brief": "generate", "source.distill": "generate",
-	"quality.run": "quality", "dataset.build": "dataset", "evaluation.run": "eval",
-}
-
-// tokenKey signs estimate tokens: the module's session key, or a key of this process.
-var tokenKey = func() []byte {
-	if k, err := base64.StdEncoding.DecodeString(os.Getenv("TUNE_SESSION_KEY")); err == nil && len(k) >= 16 {
-		return k
-	}
-	k := make([]byte, 32)
-	rand.Read(k)
-	return k
-}()
+const EstimateLife = jobs.EstimateLife
 
 // estimateToken binds a confirmation to the job, its inputs and its estimate.
-func estimateToken(j *curation.Job, est curation.JobEstimate) string {
-	sum := sha256.Sum256(j.Inputs)
-	m := hmac.New(sha256.New, tokenKey)
-	fmt.Fprintf(m, "%s|%x|%.6f|%s", j.ID, sum, est.USD, est.At.UTC().Format(time.RFC3339Nano))
-	return hex.EncodeToString(m.Sum(nil))
-}
+func estimateToken(j *curation.Job, est curation.JobEstimate) string { return jobs.Token(j, est) }
 
 var (
-	errTokenExpired = errors.New("the estimate expired; start the job again for a new one")
-	errTokenWrong   = errors.New("this confirmation isn't for this job's current estimate")
-	errInputsDiffer = errors.New("the inputs changed since the estimate; start the job again for a new estimate")
+	errTokenExpired = jobs.ErrTokenExpired
+	errTokenWrong   = jobs.ErrTokenWrong
+	errInputsDiffer = jobs.ErrInputsDiffer
 )
 
 // startJob queues a job in a project for an operator.
@@ -95,41 +69,7 @@ func (s *Server) jobScope(q *Req) (jobScope, error) {
 
 // confirmJob queues an awaiting job again once its token and inputs match.
 func confirmJob(ctx context.Context, st *curation.Store, id, token string, inputs json.RawMessage) error {
-	j, err := st.Job(ctx, id)
-	if err != nil {
-		return err
-	}
-	if j.State != curation.JobAwaiting {
-		return fmt.Errorf("job %s is %s: %w", id, j.State, curation.ErrNotPending)
-	}
-	var est curation.JobEstimate
-	json.Unmarshal(j.Estimate, &est)
-	if len(inputs) > 0 {
-		// The person sends back what they gave, with or without what the job fixed.
-		given, err := withKey(j.Inputs, "fixed", nil)
-		if err != nil {
-			return err
-		}
-		if !sameJSONObject(inputs, j.Inputs) && !sameJSONObject(inputs, given) {
-			return errInputsDiffer
-		}
-	}
-	if time.Since(est.At) > EstimateLife {
-		return errTokenExpired
-	}
-	if !hmac.Equal([]byte(token), []byte(estimateToken(j, est))) {
-		return errTokenWrong
-	}
-	return st.ConfirmJob(ctx, id, est) // single-use: the job leaves awaiting
-}
-
-func sameJSONObject(a, b json.RawMessage) bool {
-	var x, y any
-	json.Unmarshal(a, &x)
-	json.Unmarshal(b, &y)
-	xa, _ := json.Marshal(x)
-	ya, _ := json.Marshal(y)
-	return string(xa) == string(ya)
+	return jobs.Confirm(ctx, st, id, token, inputs)
 }
 
 func jobError(w http.ResponseWriter, err error) {
@@ -141,7 +81,7 @@ func jobError(w http.ResponseWriter, err error) {
 	case errors.Is(err, errInvalidInputs):
 		body := map[string]string{"error": "invalid_params", "message": err.Error()}
 		if fe := (*fieldError)(nil); errors.As(err, &fe) {
-			body["field"] = fe.field // the input the problem is with
+			body["field"] = fe.Field // the input the problem is with
 		}
 		httpjson.Write(w, http.StatusBadRequest, body)
 	default:

@@ -10,6 +10,7 @@ import (
 
 	"t10-finetune/internal/artifacts"
 	"t10-finetune/internal/curation"
+	"t10-finetune/internal/harness"
 	"t10-finetune/internal/llm"
 	"t10-finetune/internal/providers"
 	"t10-finetune/internal/quality"
@@ -34,6 +35,9 @@ type Env struct {
 	Confirm func(what string, estUSD, limitUSD float64) error
 	// ConfirmRun is asked before a billed fine-tuning job; false submits nothing.
 	ConfirmRun func(plan *runs.Plan) (bool, error)
+	// AgentModel builds the configured model for agent steps (a round's teacher) with its
+	// spend limit.
+	AgentModel func(role string, limit float64) (harness.Model, *llm.Budget, error)
 	// Provider builds a fine-tuning provider by name.
 	Provider func(name string) (providers.Provider, error)
 	// Reviewer is the person running the operation, for what they decide (seeds they wrote).
@@ -44,6 +48,32 @@ type Env struct {
 	RunOptions runs.Options
 	// RegistryDir is where registry records are written.
 	RegistryDir string
+	// Progress, when set, is told after each item of a long operation how many of the total
+	// are done (records generated, records judged, outputs or gold items evaluated).
+	Progress func(done, total int)
+	// Spent, when set, is told the cost of model calls that don't go through Client (an
+	// evaluation's own base and tuned models), as they are made.
+	Spent func(usd float64)
+}
+
+// progress is Env.Progress, or a no-op.
+func (e *Env) progress() func(done, total int) {
+	if e.Progress == nil {
+		return func(int, int) {}
+	}
+	return e.Progress
+}
+
+// budgetProgress reports progress, and the budget's spending since the last report to Spent.
+func (e *Env) budgetProgress(b *llm.Budget) func(done, total int) {
+	last := b.Spent()
+	return func(done, total int) {
+		if now := b.Spent(); e.Spent != nil && now > last {
+			e.Spent(now - last)
+			last = now
+		}
+		e.progress()(done, total)
+	}
 }
 
 // DefaultQualityConfig is a project's quality settings file.

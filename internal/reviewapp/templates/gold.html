@@ -1,0 +1,6 @@
+{{template "head" .}}{{with .Data}}
+<div class="page-head"><div><h1>Gold files</h1><p>The project's gold sets for extraction evaluations. Check one against its world and pack with the label checks of <code>ft data gold check</code>.</p></div></div>
+<div class="card"><div class="table-wrap"><table><thead><tr><th>File</th><th>Items</th><th></th></tr></thead><tbody>
+{{range .Files}}<tr><td><code>{{.Name}}</code></td><td>{{if .Err}}<span class="tag bad">unreadable</span> {{.Err}}{{else}}{{.Items}}{{end}}</td><td><a href="{{base}}/gold/{{.Name}}/check">Check</a></td></tr>{{else}}<tr><td colspan="3" class="muted">No gold files yet: <code>ft gold export</code> writes them from approved eval-world records.</td></tr>{{end}}
+</tbody></table></div></div>
+{{end}}{{template "foot"}}

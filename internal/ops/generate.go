@@ -71,7 +71,7 @@ func GenerateSeeds(ctx context.Context, e *Env, in SeedsInput) (*sourcing.GenRep
 	if err := e.Confirm(fmt.Sprintf("generate %d drafts from %d seeds", in.N, len(ids)), est, c.Budget.LimitUSD); err != nil {
 		return nil, err
 	}
-	g := &sourcing.Generator{Store: e.Store, Client: c, Instructions: in.Instructions}
+	g := &sourcing.Generator{Store: e.Store, Client: c, Instructions: in.Instructions, Progress: e.Progress}
 	rep, err := g.ExpandSeeds(ctx, sourcing.SeedOptions{SeedIDs: ids, N: in.N, SeedsPerCall: in.SeedsPerCall, Category: in.Category})
 	return rep, reportGen(e, rep, err, "created")
 }
@@ -107,7 +107,7 @@ func GenerateBrief(ctx context.Context, e *Env, in BriefInput) (*sourcing.GenRep
 	if err := e.Confirm(what, est, c.Budget.LimitUSD); err != nil {
 		return nil, err
 	}
-	g := &sourcing.Generator{Store: e.Store, Client: c, Instructions: in.Instructions}
+	g := &sourcing.Generator{Store: e.Store, Client: c, Instructions: in.Instructions, Progress: e.Progress}
 	rep, err := g.FromBrief(ctx, sourcing.BriefOptions{Brief: in.Brief, Topics: in.Topics, Examples: examples, N: in.N, Category: in.Category})
 	return rep, reportGen(e, rep, err, "created")
 }
@@ -145,7 +145,7 @@ func GenerateDocs(ctx context.Context, e *Env, in DocsInput) (*sourcing.GenRepor
 	if err := e.Confirm(fmt.Sprintf("generate about %d Q&A drafts from %d passages", passages*in.PerPassage, passages), est, c.Budget.LimitUSD); err != nil {
 		return nil, err
 	}
-	g := &sourcing.Generator{Store: e.Store, Client: c, Instructions: in.Instructions}
+	g := &sourcing.Generator{Store: e.Store, Client: c, Instructions: in.Instructions, Progress: e.Progress}
 	rep, err := g.GenerateFromDocuments(ctx, sourcing.DocOptions{Paths: in.Paths, Names: in.Names, PerPassage: in.PerPassage, MaxPassages: in.MaxPassages, ChunkChars: in.ChunkChars, Category: in.Category})
 	return rep, reportGen(e, rep, err, "created")
 }
@@ -184,7 +184,7 @@ func Distill(ctx context.Context, e *Env, in DistillInput) (*sourcing.GenReport,
 	if err := e.Confirm(fmt.Sprintf("distill answers for %d records", todo), c.EstimateJob(todo, chars/max(todo, 1)+200), c.Budget.LimitUSD); err != nil {
 		return nil, err
 	}
-	g := &sourcing.Generator{Store: e.Store, Client: c}
+	g := &sourcing.Generator{Store: e.Store, Client: c, Progress: e.Progress}
 	rep, err := g.Distill(ctx, sourcing.DistillOptions{Limit: in.Limit})
 	return rep, reportGen(e, rep, err, "answered")
 }

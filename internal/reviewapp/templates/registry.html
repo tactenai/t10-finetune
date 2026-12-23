@@ -1,0 +1,8 @@
+{{template "head" .}}{{with .Data}}
+<div class="page-head"><div><h1>{{.Title}}</h1><p>{{.Intro}}</p>
+<p class="small"><a href="{{base}}/registry">All</a> · <a href="{{base}}/registry/promoted">Promoted</a></p></div></div>
+{{if .Records}}<div class="card"><div class="table-wrap"><table><thead><tr><th>Run</th><th>Name</th><th>Model</th><th>Dataset</th><th>Status</th><th>Gate</th><th>Submitted</th></tr></thead><tbody>
+{{range .Records}}<tr class="link" onclick="if(!event.target.closest('a'))location.href=this.querySelector('a').href"><td><a href="{{base}}/registry/{{.RunID}}"><code>{{.RunID}}</code></a></td><td>{{.Name}}</td><td class="small">{{.BaseModel}}{{with .ModelID}} → <code>{{.}}</code>{{end}}</td><td><a href="{{base}}/datasets/{{.DatasetVersion}}"><code class="small">{{short .DatasetVersion 18}}</code></a></td><td>{{template "jobstatus" .Status}}</td><td>{{template "verdict" .Decision}}</td><td class="small">{{.SubmittedAt.Local.Format "Jan 2, 2006 15:04"}}</td></tr>{{end}}
+</tbody></table></div></div>
+{{else}}<div class="card card-pad muted">{{.Empty}}</div>{{end}}
+{{end}}{{template "foot"}}

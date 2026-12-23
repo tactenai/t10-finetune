@@ -109,7 +109,14 @@ func (g *Generator) FromBrief(ctx context.Context, o BriefOptions) (*GenReport, 
 	}
 	rep := &GenReport{}
 	start := g.spent()
-	for i := 0; i < o.N; i++ {
+	defer func() { rep.CostUSD = g.spent() - start }()
+	i := 0
+	defer func() { g.tick(i, o.N) }()
+	for ; i < o.N; i++ {
+		g.tick(i, o.N)
+		if err := cancelled(ctx, rep); err != nil {
+			return rep, err
+		}
 		topic := TopicFor(o.Topics, i)
 		res, err := g.Client.Run(ctx, "brief-expand", BriefPrompt, map[string]any{
 			"Brief": o.Brief, "Topic": topic, "Examples": o.Examples, "N": i + 1, "Instructions": g.Instructions,

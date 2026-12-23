@@ -1,0 +1,9 @@
+{{template "head" .}}{{with .Data}}
+<div class="page-head"><div><h1>Jobs</h1><p>Long and paid work runs in the background, one job at a time, and the CLI's runs are listed here too (<code>ft job list</code>). {{if not .Runner}}This app runs no jobs: start it with <code>ft review serve</code> to start them here.{{else if .Fake}}<span class="tag warn">dry run</span> This app was started with --fake: every job runs on the offline dry-run model and costs nothing.{{end}}</p></div></div>
+<div class="card"><div class="card-head"><b>Recent jobs</b></div><div class="table-wrap"><table><thead><tr><th>Job</th><th>Kind</th><th>State</th><th>Progress</th><th>Started by</th><th>Cost</th><th>Created</th></tr></thead><tbody>
+{{range .Jobs}}<tr><td><a href="{{base}}/jobs/{{.ID}}"><code>{{.ID}}</code></a></td><td>{{.Kind}}</td><td>{{template "jobstatus" .State}}{{if .CancelRequested}} <span class="small muted">stopping</span>{{end}}</td><td class="small">{{.Progress}}</td><td>{{.StartedBy}}</td><td class="small">${{printf "%.2f" .CostUSD}}</td><td class="small">{{.CreatedAt.Format "Jan 2 15:04"}}</td></tr>{{else}}<tr><td colspan="7" class="muted">No jobs yet.</td></tr>{{end}}
+</tbody></table></div></div>
+{{if and $.Operator .Runner}}<div class="card"><div class="card-head"><b>Start a job</b><span class="sub">each is the same as its CLI command</span></div><div class="table-wrap"><table><tbody>
+{{range .Kinds}}<tr><td><a href="{{base}}/start/{{.Kind}}">{{.Title}}</a></td><td class="small muted">{{.About}}</td><td><code class="small">{{.Command}}</code></td></tr>{{end}}
+</tbody></table></div></div>{{end}}
+{{end}}{{template "foot"}}

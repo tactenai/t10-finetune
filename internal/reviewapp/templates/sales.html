@@ -1,0 +1,15 @@
+{{template "head" .}}{{with .Data}}
+<div class="page-head"><div><h1>Sales</h1><p>The intents the extractor proposes, this project's packs and its synthetic worlds. Same as <code>ft sales intents</code>, <code>ft sales pack check</code> and the files in the worlds folder. <a href="{{base}}/gold">Gold files and their checks</a>.</p></div></div>
+<div class="card" id="intents"><div class="card-head"><b>Intents</b><span class="sub">{{len .Intents}} intents and what the app does with each</span></div>
+<div class="table-wrap"><table><thead><tr><th>Intent</th><th>Tier</th><th>Example</th><th>Means</th></tr></thead><tbody>
+{{range .Intents}}<tr><td><code>{{.Name}}</code></td><td><span class="tag">{{.Tier}}</span></td><td>{{.Example}}</td><td class="small muted">{{.Means}}</td></tr>{{end}}
+</tbody></table></div></div>
+<div class="card" id="packs"><div class="card-head"><b>Packs</b><span class="sub">{{if .PackErr}}<span class="tag bad">{{.PackErr}}</span>{{else}}every pack checks out{{end}}</span></div>
+<div class="table-wrap"><table><thead><tr><th>File</th><th>Check</th><th>Held out of training</th></tr></thead><tbody>
+{{range .Packs}}<tr><td><code class="small">{{.Path}}</code></td><td>{{if .Problem}}<span class="tag bad">fail</span> {{.Problem}}{{else}}<span class="tag good">ok</span> {{.Summary}}{{end}}</td><td class="small">{{range .HeldOut}}<span class="tag warn">{{.}}</span> {{end}}</td></tr>{{else}}<tr><td colspan="3" class="muted">No pack files.</td></tr>{{end}}
+</tbody></table></div></div>
+<div class="card" id="worlds"><div class="card-head"><b>Worlds</b><span class="sub">synthetic sales histories; open one to see it as of any time</span></div>
+<div class="table-wrap"><table><thead><tr><th>World</th><th>Pack</th><th>Split</th><th>Seed</th><th>History</th><th>Accounts</th><th>People</th><th>Deals</th><th>Ledger</th><th>Collisions</th></tr></thead><tbody>
+{{range .Worlds}}<tr>{{if .Problem}}<td><code>{{.ID}}</code></td><td colspan="9"><span class="tag bad">unreadable</span> {{.Problem}}</td>{{else}}<td><a href="{{base}}/sales/worlds/{{.ID}}"><code>{{.ID}}</code></a></td><td>{{.Pack}}</td><td>{{.Split}}</td><td>{{.Seed}}</td><td class="small">{{.Days}} days from {{.Start}}</td><td>{{.Accounts}}</td><td>{{.People}}</td><td>{{.Deals}}</td><td>{{.Ledger}}</td><td>{{.Collisions}}</td>{{end}}</tr>{{else}}<tr><td colspan="10" class="muted">No worlds yet: <code>ft sales world --pack …</code></td></tr>{{end}}
+</tbody></table></div></div>
+{{end}}{{template "foot"}}

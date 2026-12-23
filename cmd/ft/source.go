@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"fmt"
 	"os"
 	"strings"
@@ -24,21 +25,8 @@ func newSourceCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			m.Project = project.Name
-			for _, f := range args {
-				rep, err := sourcing.ImportFile(cmd.Context(), a.store, f, m)
-				if err != nil {
-					return err
-				}
-				fmt.Fprintf(a.out, "%s: %d records imported, %d rows skipped\n", f, len(rep.Created), len(rep.Errors))
-				if len(rep.ToolSets) > 0 {
-					fmt.Fprintf(a.out, "  tool sets: %s\n", strings.Join(rep.ToolSets, ", "))
-				}
-				for _, e := range rep.Errors {
-					fmt.Fprintf(a.out, "  line %d: %s\n", e.Line, e.Reason)
-				}
-			}
-			return nil
+			_, err = ops.ImportFiles(cmd.Context(), a.env(cmd), args, m)
+			return err
 		},
 	}
 	imp.Flags().StringVar(&m.Format, "format", "", "jsonl, csv or transcript (default: from extension); openai-tools or anthropic for agent sessions; ft-records for records exported from another project")
@@ -118,7 +106,8 @@ func newGenerateCmd() *cobra.Command {
 			if seedIDs != "" {
 				ids = strings.Split(seedIDs, ",")
 			}
-			_, err = ops.GenerateSeeds(cmd.Context(), a.env(cmd), ops.SeedsInput{SeedIDs: ids, SeedFile: seedFile, N: n, SeedsPerCall: perCall, Category: category, Instructions: instructions})
+			in := ops.SeedsInput{SeedIDs: ids, SeedFile: seedFile, N: n, SeedsPerCall: perCall, Category: category, Instructions: instructions}
+			err = a.asJob(cmd, "source.generate.seeds", in, func(ctx context.Context, e *ops.Env) (any, error) { return ops.GenerateSeeds(ctx, e, in) })
 			return err
 		},
 	}
@@ -141,7 +130,8 @@ func newGenerateCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			_, err = ops.GenerateDocs(cmd.Context(), a.env(cmd), ops.DocsInput{Paths: args, PerPassage: perPassage, MaxPassages: maxPassages, ChunkChars: chunk, Category: docCategory, Instructions: docInstructions})
+			in := ops.DocsInput{Paths: args, PerPassage: perPassage, MaxPassages: maxPassages, ChunkChars: chunk, Category: docCategory, Instructions: docInstructions}
+			err = a.asJob(cmd, "source.generate.docs", in, func(ctx context.Context, e *ops.Env) (any, error) { return ops.GenerateDocs(ctx, e, in) })
 			return err
 		},
 	}
@@ -197,7 +187,8 @@ Examples guide the model only; they don't become records.`,
 			if err != nil {
 				return err
 			}
-			_, err = ops.GenerateBrief(cmd.Context(), a.env(cmd), ops.BriefInput{Brief: text, Topics: topics, Examples: examples, N: briefN, Category: briefCategory, Instructions: briefInstructions})
+			in := ops.BriefInput{Brief: text, Topics: topics, Examples: examples, N: briefN, Category: briefCategory, Instructions: briefInstructions}
+			err = a.asJob(cmd, "source.generate.brief", in, func(ctx context.Context, e *ops.Env) (any, error) { return ops.GenerateBrief(ctx, e, in) })
 			return err
 		},
 	}
@@ -225,7 +216,8 @@ func newDistillCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			_, err = ops.Distill(cmd.Context(), a.env(cmd), ops.DistillInput{Limit: limit})
+			in := ops.DistillInput{Limit: limit}
+			err = a.asJob(cmd, "source.distill", in, func(ctx context.Context, e *ops.Env) (any, error) { return ops.Distill(ctx, e, in) })
 			return err
 		},
 	}

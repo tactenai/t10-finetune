@@ -35,14 +35,14 @@ The system SHALL refuse to start a job whose target is already being changed by 
 - **THEN** it is refused naming the running job and who started it
 
 ### Requirement: Interrupted jobs
-When the app starts, every job recorded as `queued` or `running` whose process is gone SHALL be marked `interrupted` with what it had produced. Interrupted jobs SHALL NOT be resumed automatically; an operator MAY start a new job with the same inputs.
+When the app starts, and periodically while it runs, every job recorded as `running` whose process is gone (its heartbeat is older than the stale time, 60 seconds) SHALL be marked `interrupted` with what it had produced. Interrupted jobs SHALL NOT be resumed automatically; an operator MAY start a new job with the same inputs.
 
 #### Scenario: Server restart mid-job
 - **WHEN** the server stops while a generation job is running, and is started again
 - **THEN** the job shows `interrupted` with the records made before the stop, and no generation runs until an operator starts one
 
 ### Requirement: Two-step cost confirmation
-A job that may cost money SHALL start only after the operator has seen its estimate and spend limit and confirmed. The estimate SHALL come with a single-use token bound to the inputs, the estimate and the spend limit, valid for 15 minutes. Confirming with a token that was used, has expired, or doesn't match the submitted inputs SHALL be refused with no job started. The spend limit SHALL stop the job as it does in the CLI.
+A job that may cost money SHALL start only after the operator has seen its estimate and spend limit and confirmed. The estimate SHALL come with a single-use confirmation token bound to the job, its inputs and its estimate (the spend limit is stored with the estimate), valid for 15 minutes. Confirming with a token that was used, has expired, or doesn't match the submitted inputs SHALL be refused with no job started. The spend limit SHALL stop the job as it does in the CLI.
 
 #### Scenario: Inputs changed after the estimate
 - **WHEN** an operator gets an estimate for 20 records, then submits the confirmation with `n` changed to 200

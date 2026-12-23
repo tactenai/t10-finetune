@@ -36,7 +36,7 @@ func newRootCmd() *cobra.Command {
 	}
 	root.PersistentFlags().String("store", "data/curation.db", "path to the curation store (inside the project)")
 	root.PersistentFlags().String("project", "", "project to work on (default: FT_PROJECT, the project directory you are in, or the only project)")
-	root.AddCommand(newSourceCmd(), newQualityCmd(), newReviewCmd(), newAgentCmd(), newDataCmd(), newRunCmd(), newEvalCmd(), newRoundCmd(), newRegistryCmd(), newProjectCmd(), newSalesCmd(), newTenantCmd())
+	root.AddCommand(newSourceCmd(), newQualityCmd(), newReviewCmd(), newAgentCmd(), newDataCmd(), newRunCmd(), newEvalCmd(), newRoundCmd(), newRegistryCmd(), newProjectCmd(), newSalesCmd(), newTenantCmd(), newJobCmd())
 	return root
 }
 

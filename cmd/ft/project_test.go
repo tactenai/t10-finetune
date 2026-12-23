@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"net"
@@ -12,12 +13,14 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/spf13/cobra"
 
 	"t10-finetune/internal/curation"
 	"t10-finetune/internal/eval"
 	"t10-finetune/internal/harness"
+	"t10-finetune/internal/jobs"
 	"t10-finetune/internal/runs"
 	"t10-finetune/internal/workspace"
 	"t10-finetune/templates"
@@ -105,7 +108,40 @@ func TestProjectListAndShow(t *testing.T) {
 		t.Fatalf("sales line: %s", lines[1])
 	}
 	show := ft(t, "--project", "sales", "project", "show")
-	if !strings.Contains(show, "project:   sales") || !strings.Contains(show, "reviewers: anyone") {
+	if !strings.Contains(show, "project:   sales") || !strings.Contains(show, "reviewers: anyone") || !strings.Contains(show, "operators: none") {
+		t.Fatalf("%s", show)
+	}
+}
+
+// TestProjectOperators: a project with no operators: list has no operators; a listed name is
+// an operator for the review app, and only that name.
+func TestProjectOperators(t *testing.T) {
+	root := newScratchWorkspace(t)
+	ft(t, "project", "new", "sales", "--template", "sales-extractor")
+	cfg, err := loadConfigIn(filepath.Join(root, "projects", "sales"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(cfg.Operators) != 0 {
+		t.Fatalf("operators %v", cfg.Operators)
+	}
+	path := filepath.Join(root, "projects", "sales", "ft.yaml")
+	b, _ := os.ReadFile(path)
+	os.WriteFile(path, []byte(strings.Replace(string(b), "operators: []", "operators: [felix]", 1)), 0o644)
+	if cfg, err = loadConfigIn(filepath.Join(root, "projects", "sales")); err != nil {
+		t.Fatal(err)
+	}
+	s, err := curation.OpenProject(filepath.Join(t.TempDir(), "c.db"), "sales")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	s.SetOperators(cfg.Operators)
+	felix, bob := curation.Author{Name: "felix", Kind: curation.Human}, curation.Author{Name: "bob", Kind: curation.Human}
+	if !s.CanOperate(felix) || s.CanOperate(bob) {
+		t.Fatalf("operators %v", s.Operators())
+	}
+	if show := ft(t, "--project", "sales", "project", "show"); !strings.Contains(show, "operators: felix\n") {
 		t.Fatalf("%s", show)
 	}
 }
@@ -424,6 +460,7 @@ func TestReviewServeProjects(t *testing.T) {
 	old := serveReview
 	serveReview = func(ln net.Listener, h http.Handler) error {
 		ln.Close()
+		h = asLocalPage(h, ln.Addr())
 		for _, p := range []string{"/?all=1", "/p/sales/queue", "/p/order-management/queue", "/p/sales/datasets", "/p/order-management/report"} {
 			rec := httptest.NewRecorder()
 			h.ServeHTTP(rec, httptest.NewRequest("GET", p, nil))
@@ -647,3 +684,42 @@ type fakeAddr string
 
 func (a fakeAddr) Network() string { return "tcp" }
 func (a fakeAddr) String() string  { return string(a) }
+
+// TestReviewServeRunsJobs: `ft review serve` runs a project's queued jobs with the project's
+// own settings, as the CLI command would.
+func TestReviewServeRunsJobs(t *testing.T) {
+	root := newScratchWorkspace(t)
+	t.Setenv("FT_REVIEWER", "felix")
+	ft(t, "project", "new", "sales", "--template", "sales-extractor")
+	ft(t, "--project", "sales", "sales", "world", "--pack", "c74111", "--seed", "1")
+	st, err := curation.OpenProject(filepath.Join(root, "projects", "sales", "data", "curation.db"), "sales")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer st.Close()
+	in := json.RawMessage(`{"world":"train-c74111-1","n":4,"fake":true}`)
+	j, err := st.CreateJob(context.Background(), "source.generate.extraction", jobs.LockFor("source.generate.extraction", in), in, map[string]any{}, curation.Author{Name: "felix", Kind: curation.Human})
+	if err != nil {
+		t.Fatal(err)
+	}
+	old := serveReview
+	serveReview = func(ln net.Listener, h http.Handler) error {
+		ln.Close()
+		for end := time.Now().Add(20 * time.Second); time.Now().Before(end); time.Sleep(20 * time.Millisecond) {
+			if got, _ := st.Job(context.Background(), j.ID); got.State != curation.JobQueued && got.State != curation.JobRunning {
+				return nil
+			}
+		}
+		return errors.New("the job didn't finish")
+	}
+	defer func() { serveReview = old }()
+	ft(t, "review", "serve", "--addr", "127.0.0.1:0", "--no-agent")
+	got, _ := st.Job(context.Background(), j.ID)
+	if got.State != curation.JobSucceeded || got.Worker == "" || !strings.HasPrefix(got.Worker, "serve:") || !strings.HasPrefix(got.Progress, "4/4") {
+		t.Fatalf("job %s by %q, progress %q, error %q, log %q", got.State, got.Worker, got.Progress, got.Error, got.Log)
+	}
+	drafts, _ := st.List(context.Background(), curation.Filter{States: []curation.State{curation.StateDraft}})
+	if len(drafts) != 4 {
+		t.Fatalf("%d drafts", len(drafts))
+	}
+}

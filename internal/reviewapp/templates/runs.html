@@ -1,0 +1,10 @@
+{{template "head" .}}{{with .Data}}
+<div class="page-head"><div><h1>Runs</h1><p>Fine-tuning runs of {{if $.Project}}project {{$.Project}}{{else}}this project{{end}}, newest first, with their state as last polled. Same list as <code>ft run list</code>.</p></div></div>
+{{if .Runs}}<div class="card"><div class="table-wrap"><table><thead><tr><th>Run</th><th>Name</th><th>Provider</th><th>Base model</th><th>Dataset</th><th>State</th><th>Gate</th><th>Submitted</th></tr></thead><tbody>
+{{range .Runs}}<tr class="link" onclick="if(!event.target.closest('a'))location.href=this.querySelector('a').href"><td><a href="{{base}}/runs/{{.M.RunID}}"><code>{{.M.RunID}}</code></a></td><td>{{.M.Config.Name}}</td><td class="small">{{.M.Provider}}</td><td class="small">{{.M.Config.BaseModel}}</td><td><code class="small">{{short .M.DatasetVersion 18}}</code></td><td>{{template "jobstatus" .M.Job.Status}}</td><td>{{template "verdict" .Verdict}}</td><td class="small">{{.M.SubmittedAt.Local.Format "Jan 2, 2006 15:04"}}</td></tr>{{end}}
+</tbody></table></div></div>
+{{else}}<div class="card card-pad muted">No runs yet: build a dataset, then <code>ft run submit</code> a run config.</div>{{end}}
+{{end}}{{template "foot"}}
+{{define "jobstatus"}}{{if eq (print .) "succeeded"}}<span class="tag good">succeeded</span>{{else if or (eq (print .) "failed") (eq (print .) "cancelled")}}<span class="tag bad">{{.}}</span>{{else}}<span class="tag info">{{.}}</span>{{end}}{{end}}
+{{define "verdict"}}{{if eq . "promote"}}<span class="tag good">promote</span>{{else if eq . "reject"}}<span class="tag bad">reject</span>{{else}}<span class="muted small">not evaluated</span>{{end}}{{end}}
+{{define "check"}}{{if eq .Status "passed"}}<span class="tag good">passed</span>{{else if eq .Status "failed"}}<span class="tag bad">failed</span>{{else if eq .Status "unchecked"}}<span class="tag warn">unchecked</span>{{end}} {{.Text}}{{end}}

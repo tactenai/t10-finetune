@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"fmt"
 	"strings"
 	"t10-finetune/internal/artifacts"
@@ -55,8 +56,8 @@ func newRunCmd() *cobra.Command {
 		Short: "Check, estimate, confirm, upload and start a fine-tuning job",
 		Args:  cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
-			_, err := ops.SubmitRun(cmd.Context(), cliEnv(cmd), ops.SubmitInput{Config: args[0]})
-			return err
+			in := ops.SubmitInput{Config: args[0]}
+			return asCLIJob(cmd, "run.submit", in, func(ctx context.Context, e *ops.Env) (any, error) { return ops.SubmitRun(ctx, e, in) })
 		},
 	}
 	submitFlags(submit)
@@ -66,8 +67,8 @@ func newRunCmd() *cobra.Command {
 		Short: "Run again with exactly the same config, dataset version and seed",
 		Args:  cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
-			_, err := ops.SubmitRun(cmd.Context(), cliEnv(cmd), ops.SubmitInput{From: args[0]})
-			return err
+			in := ops.SubmitInput{From: args[0]}
+			return asCLIJob(cmd, "run.resubmit", in, func(ctx context.Context, e *ops.Env) (any, error) { return ops.SubmitRun(ctx, e, in) })
 		},
 	}
 	submitFlags(resubmit)
@@ -101,8 +102,7 @@ func newRunCmd() *cobra.Command {
 		Short: "Cancel the provider job",
 		Args:  cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
-			_, err := ops.CancelRun(cmd.Context(), cliEnv(cmd), args[0])
-			return err
+			return asCLIJob(cmd, "run.cancel", map[string]string{"run_id": args[0]}, func(ctx context.Context, e *ops.Env) (any, error) { return ops.CancelRun(ctx, e, args[0]) })
 		},
 	}
 

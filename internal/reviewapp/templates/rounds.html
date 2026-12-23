@@ -4,7 +4,7 @@
   <div><div class="crumbs"><a href="{{base}}/rounds">Rounds</a><span>/</span><span>{{.ID}}</span></div>
   <h1>Round <span class="id" style="font-size:15px">{{.ID}}</span></h1>
   <p>{{.Model}} on <code>{{.TaskSet}}</code> · {{.Attempts}} attempts per task · started by {{.CreatedBy}}{{with .Note}} · {{.}}{{end}}</p></div>
-  <form method="post" action="{{base}}/rounds/{{.ID}}/approve-rest">{{if .Blocked}}<button type="button" disabled style="opacity:.55;cursor:not-allowed" title="{{.Blocked}}">Approve the rest</button>{{else}}<button class="primary">Approve the rest ({{index .States "needs_review"}})</button>{{end}}</form>
+  <form method="post" action="{{base}}/rounds/{{.ID}}/approve-rest">{{csrf}}{{if .Blocked}}<button type="button" disabled style="opacity:.55;cursor:not-allowed" title="{{.Blocked}}">Approve the rest</button>{{else}}<button class="primary">Approve the rest ({{index .States "needs_review"}})</button>{{end}}</form>
 </div>
 <div class="card stats">
   <div class="stat"><b>{{len .Records}}</b><span>Sessions</span></div>

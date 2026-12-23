@@ -1,0 +1,14 @@
+{{define "jobfields"}}{{range .Fields}}<label class="field">{{.Key}}{{if eq .Type "bool"}} <input type="checkbox" name="{{.Key}}" value="true"{{if .Checked}} checked{{end}}{{if .Disabled}} disabled{{end}}>{{if .Disabled}}<input type="hidden" name="{{.Key}}" value="true">{{end}}
+{{else if eq .Type "list"}}<textarea name="{{.Key}}" rows="2" placeholder="{{if .Default}}{{.Default}}{{else}}comma or line separated{{end}}">{{.Value}}</textarea>
+{{else}}<input name="{{.Key}}" value="{{.Value}}" placeholder="{{.Default}}"{{if or (eq .Type "int") (eq .Type "number")}} inputmode="decimal" size="8"{{end}}{{if .Suggest}} list="suggest-{{.Key}}"{{end}}>{{if .Suggest}}<datalist id="suggest-{{.Key}}">{{range .Suggest}}<option value="{{.}}">{{end}}</datalist>{{end}}{{end}}
+{{with .Problem}}<span class="small" style="color:var(--bad)">{{.}}</span>{{end}}</label>{{end}}{{end}}
+{{template "head" .}}{{with .Data}}
+<div class="page-head"><div><a class="small" href="{{base}}/jobs">← Jobs</a><h1>{{.Info.Title}}</h1><p>{{.Info.About}} The same as <code>{{.Info.Command}}</code>; empty fields take the value shown faintly.</p></div></div>
+<form class="card" method="post" action="{{.Action}}">{{csrf}}<div class="card-body">
+{{with .Problem}}<div class="alert error">{{.}}</div>{{end}}
+{{if .Fake}}<p class="small"><span class="tag warn">dry run</span> This app was started with --fake, so this job runs on the offline dry-run model and costs nothing.</p>{{end}}
+{{template "jobfields" .}}
+{{if .Needs}}<div class="alert error small">Not configured where the app runs: {{range $i, $n := .Needs}}{{if $i}}, {{end}}<code>{{$n}}</code>{{end}}. Set {{if eq (len .Needs) 1}}it{{else}}them{{end}} and restart <code>ft review serve</code>, or tick fake for a dry run.</div>{{end}}
+<p class="small muted">A job that can cost money first works out an estimate and waits for you to confirm it.</p></div>
+<div class="card-foot">{{if not .Runner}}<span class="small muted">This app runs no jobs; start it with <code>ft review serve</code>.</span>{{else if .Needs}}<span class="small muted">Set what's missing to start this job.</span>{{else}}<button class="primary">Start</button>{{end}}</div></form>
+{{end}}{{template "foot"}}

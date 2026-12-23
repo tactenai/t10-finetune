@@ -114,6 +114,7 @@ func newProjectCmd() *cobra.Command {
 			fmt.Fprintf(out, "project:   %s\n", project.Label())
 			fmt.Fprintf(out, "directory: %s\n", project.Dir)
 			fmt.Fprintf(out, "reviewers: %s\n", reviewerList(cfg.Reviewers))
+			fmt.Fprintf(out, "operators: %s\n", operatorList(cfg.Operators))
 			fmt.Fprintf(out, "records:   %s\n", sum.states())
 			fmt.Fprintf(out, "datasets:  %d", sum.Datasets)
 			if sum.LatestDataset != "" {
@@ -216,6 +217,15 @@ func summarize(ctx context.Context, name, dir string) (projectSummary, error) {
 func reviewerList(names []string) string {
 	if len(names) == 0 {
 		return "anyone (no reviewers listed in ft.yaml)"
+	}
+	return strings.Join(names, ", ")
+}
+
+// operatorList says who may use the operator actions in the review app. The CLI doesn't
+// check the list.
+func operatorList(names []string) string {
+	if len(names) == 0 {
+		return "none (no operators listed in ft.yaml; the app's operator actions are off)"
 	}
 	return strings.Join(names, ", ")
 }

@@ -31,10 +31,11 @@ None in `openspec/specs/` (no archived specs yet). The review actions from the u
 
 - **Code:**
   - `internal/reviewapp`: the guard, new pages and handlers, and a jobs page.
-  - New `internal/ops`: operations moved out of `cmd/ft`.
-  - New `internal/jobs`: the runner, cancellation and the estimate tokens.
-  - `internal/curation`: store migration 8 adds a `jobs` table, plus `Operators()`.
-  - `cmd/ft`: commands become thin wrappers; there is a new `ft job` command, and `review serve` starts the runner.
+  - `internal/ops` (exists): gains progress reporting, cancellation between items, and the remaining operations moved out of `cmd/ft`.
+  - New `internal/jobs`: the job kinds, the runner core and the estimate confirmation, moved out of `tunemodule` so the app, the CLI and the module share them; it gains the kinds the module lacks and a local runner.
+  - `internal/curation`: no migration (the `jobs` table exists); a store method to record a job the CLI runs.
+  - `internal/tunemodule`: its worker uses `internal/jobs`, with follow-ups, model probes and run polling kept on top.
+  - `cmd/ft`: commands become thin wrappers; there is a new `ft job` command, and `review serve` starts the local runner.
 - **Config:** `operators:` in each project's `ft.yaml` (optional; when it is missing, nobody can use the operator actions in the app, and the CLI is unchanged).
 - **Compatibility:** CLI flags and output stay the same. A browser tab opened before the upgrade needs a reload to get a CSRF token. A client that posts without a token, for example a script, is refused.
 - **Docs:** `docs/review.md` gets an operations section, `docs/projects.md` documents `operators:`, and a new `docs/web-operations.md` maps each CLI command to its page or says it is CLI-only.

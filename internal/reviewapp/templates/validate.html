@@ -1,0 +1,9 @@
+{{template "head" .}}{{with .Data}}
+<div class="page-head"><div><a class="small" href="{{base}}/datasets/{{.Version}}">← Dataset</a><h1>Validate <code>{{.Version}}</code></h1>
+<p>Record shape, ids, token length and leaks across splits: the checks <code>ft data validate {{.Version}}</code> runs.</p></div></div>
+<div class="card"><div class="card-head"><b>{{if .Err}}<span class="tag bad">{{len .Result.Issues}} issues</span>{{else}}<span class="tag good">valid</span>{{end}}</b></div>
+{{if .Result.Issues}}<div class="table-wrap"><table><thead><tr><th>Split</th><th>Record</th><th>Problem</th></tr></thead><tbody>
+{{range .Result.Issues}}<tr><td>{{.Split}}</td><td><a href="{{base}}/records/{{.RecordID}}"><code>{{.RecordID}}</code></a></td><td>{{.Problem}}</td></tr>{{end}}
+</tbody></table></div>{{end}}
+<details class="card-foot"><summary class="small">What the command prints</summary><pre class="small">{{.Output}}{{.Err}}</pre></details></div>
+{{end}}{{template "foot"}}

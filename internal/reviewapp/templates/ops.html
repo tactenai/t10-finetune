@@ -1,0 +1,44 @@
+{{template "head" .}}{{with .Data}}
+<div class="page-head"><div><h1>Operate</h1><p>The project's operator actions. Each runs the same operation as its CLI command and writes where that command does, in the project's folder. Long and paid work runs as jobs.</p></div></div>
+{{if not $.Operator}}<div class="card card-pad muted">Only the project's operators can use these actions.</div>{{else}}
+<div class="grid-2">
+<form class="card" method="post" action="{{base}}/ops/build">{{csrf}}<div class="card-head"><b>Build a dataset</b><span class="sub">ft data build</span></div><div class="card-body">
+  <div class="row"><label class="field">Seed <input name="seed" value="0" size="6"></label><label class="field">Train <input name="train" value="0.8" size="4"></label><label class="field">Val <input name="val" value="0.1" size="4"></label><label class="field">Test <input name="test" value="0.1" size="4"></label></div>
+  <p class="small muted">Freezes the approved records into a content-hashed version; a record that copies evaluation data refuses the build.</p></div>
+  <div class="card-foot"><button class="primary">Build</button></div></form>
+<form class="card" method="post" action="{{base}}/ops/export">{{csrf}}<div class="card-head"><b>Export a dataset</b><span class="sub">ft data export</span></div><div class="card-body">
+  <div class="row"><label class="field">Version <select name="version">{{range .Versions}}<option>{{.}}</option>{{end}}</select></label><label class="field">Format <select name="format">{{range .Formats}}<option{{if eq . "openai-chat"}} selected{{end}}>{{.}}</option>{{end}}</select></label></div>
+  <p class="small muted">Writes the train and validation splits to data/exports/&lt;version&gt;; never the test split.</p></div>
+  <div class="card-foot"><button {{if not .Versions}}disabled{{end}}>Export</button></div></form>
+<form class="card" method="post" action="{{base}}/ops/register">{{csrf}}<div class="card-head"><b>Add or refresh a registry record</b><span class="sub">ft registry add</span></div><div class="card-body">
+  <label class="field">Run <select name="run_id">{{range .Runs}}<option>{{.}}</option>{{end}}</select></label></div>
+  <div class="card-foot"><button {{if not .Runs}}disabled{{end}}>Register</button></div></form>
+<form class="card" method="post" action="{{base}}/ops/recompute">{{csrf}}<div class="card-head"><b>Recompute an evaluation</b><span class="sub">ft eval recompute</span></div><div class="card-body">
+  <label class="field">Run <select name="run_id">{{range .Evaluated}}<option>{{.}}</option>{{end}}</select></label>
+  <p class="small muted">Scores the saved outputs again and applies the gate; saves nothing. A judge metric costs money: recompute those with the CLI.</p></div>
+  <div class="card-foot"><button {{if not .Evaluated}}disabled{{end}}>Recompute</button></div></form>
+{{if .Packs}}<form class="card" method="post" action="{{base}}/ops/world">{{csrf}}<div class="card-head"><b>Generate a world</b><span class="sub">ft sales world</span></div><div class="card-body">
+  <div class="row"><label class="field">Pack <select name="pack">{{range .Packs}}<option>{{.}}</option>{{end}}</select></label><label class="field">Seed <input name="seed" value="1" size="5"></label><label class="field">Split <select name="split"><option>train</option><option>eval</option></select></label></div>
+  <p class="small muted">The same pack, seed and split always give the same world.</p></div>
+  <div class="card-foot"><button>Generate</button></div></form>
+<form class="card" method="post" action="{{base}}/ops/gold-export">{{csrf}}<div class="card-head"><b>Export gold files</b><span class="sub">ft data gold export</span></div><div class="card-body">
+  <label class="field">Pack <select name="pack"><option value="">every pack</option>{{range .Packs}}<option>{{.}}</option>{{end}}</select></label>
+  <p class="small muted">Approved records from evaluation worlds, one file per pack version, each with its contamination set.</p></div>
+  <div class="card-foot"><button>Export gold</button></div></form>{{end}}
+<form class="card" method="post" action="{{base}}/ops/records-export">{{csrf}}<div class="card-head"><b>Export records</b><span class="sub">ft data records export</span></div><div class="card-body">
+  <div class="row">{{range .States}}<label class="small"><input type="checkbox" name="state" value="{{.}}"{{if eq (print .) "approved"}} checked{{end}}> {{.}}</label> {{end}}</div>
+  <p class="small muted">Downloads ft-records JSONL with provenance, for another project's import page.</p></div>
+  <div class="card-foot"><button>Download</button></div></form>
+<form class="card" method="post" action="{{base}}/ops/import" enctype="multipart/form-data">{{csrf}}<div class="card-head"><b>Import records</b><span class="sub">ft source import</span></div><div class="card-body">
+  <label class="field">File <input type="file" name="file" accept=".jsonl,.json,.csv,.txt,.md" required></label>
+  <div class="row"><label class="field">Format <select name="format"><option value="">from the extension</option><option>jsonl</option><option>csv</option><option>transcript</option><option>ft-records</option><option>openai-tools</option><option>anthropic</option></select></label><label class="field">Category <input name="category" size="12"></label></div>
+  <details><summary class="small">Field names and sessions</summary><div class="row">
+    <label class="field">Messages field <input name="messages_field" placeholder="messages" size="10"></label><label class="field">User field <input name="user_field" size="10"></label><label class="field">Assistant field <input name="assistant_field" size="10"></label><label class="field">System field <input name="system_field" size="10"></label><label class="field">Category field <input name="category_field" size="10"></label></div>
+    <div class="row"><label class="field">Tools file <input type="file" name="tools" accept=".json"></label><label class="field">Harness <input name="harness" size="10"></label><label class="field">Harness version <input name="harness_version" size="6"></label></div></details>
+  <p class="small muted">Up to 64 MB. The file is kept as data/uploads/&lt;sha256&gt;, and each draft's provenance names it.</p></div>
+  <div class="card-foot"><button class="primary">Import</button></div></form>
+<form class="card" method="post" action="{{base}}/ops/backup">{{csrf}}<div class="card-head"><b>Back up the store</b><span class="sub">ft data backup</span></div><div class="card-body">
+  <p class="small muted">Writes a dated copy of the store to data/backups.</p></div>
+  <div class="card-foot"><button>Back up</button></div></form>
+</div>{{end}}
+{{end}}{{template "foot"}}

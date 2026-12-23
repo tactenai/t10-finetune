@@ -20,6 +20,8 @@ type Agent struct {
 	Client *llm.Client
 	// Corrections is how many recent reviewer corrections to show as examples (default 5).
 	Corrections int
+	// Progress, when set, is told after each record of a bulk pass how many are done.
+	Progress func(done, total int)
 }
 
 // ErrCannotDecide is returned when asked to approve or reject: only people decide.
@@ -231,7 +233,23 @@ func (a *Agent) ContinueBulk(ctx context.Context, batchID string, limit int) (*B
 		done[id] = true
 	}
 	res := &BulkResult{Batch: b, Failed: map[string]string{}}
+	total := 0
+	for _, id := range b.RecordIDs {
+		if !done[id] {
+			total++
+		}
+	}
+	if limit > 0 && total > limit {
+		total = limit
+	}
 	ran := 0
+	tick := func() {
+		if a.Progress != nil {
+			a.Progress(ran, total)
+		}
+	}
+	tick()
+	var cancelled error
 	for _, id := range b.RecordIDs {
 		if done[id] {
 			continue
@@ -240,19 +258,26 @@ func (a *Agent) ContinueBulk(ctx context.Context, batchID string, limit int) (*B
 			res.Remaining++
 			continue
 		}
+		if res.Stopped == "" && ctx.Err() != nil {
+			// Cancelled between records: the rest stays for `continue`.
+			cancelled, res.Stopped = ctx.Err(), "cancelled"
+		}
 		if res.Stopped != "" {
 			res.Remaining++
 			continue
 		}
-		ran++
 		_, err := a.propose(ctx, id, b.Instruction, b.ID)
 		switch {
 		case err == nil:
 			res.Proposed++
 		case errors.Is(err, ErrNoChange):
 			res.NoChange++
-		case errors.Is(err, llm.ErrBudgetExhausted):
-			res.Stopped = err.Error()
+		case errors.Is(err, llm.ErrBudgetExhausted), ctx.Err() != nil:
+			if ctx.Err() != nil {
+				cancelled, res.Stopped = ctx.Err(), "cancelled"
+			} else {
+				res.Stopped = err.Error()
+			}
 			res.Remaining++
 			continue // not processed: a later run picks it up
 		default:
@@ -261,8 +286,10 @@ func (a *Agent) ContinueBulk(ctx context.Context, batchID string, limit int) (*B
 		if err := a.Store.MarkBatchDone(ctx, b.ID, id); err != nil {
 			return res, err
 		}
+		ran++
+		tick()
 	}
-	return res, nil
+	return res, cancelled
 }
 
 // EstimateBulk is the worst-case cost of running instruction over the records.

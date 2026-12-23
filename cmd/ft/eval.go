@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"fmt"
 	"path/filepath"
 	"t10-finetune/internal/artifacts"
@@ -8,9 +9,7 @@ import (
 	"github.com/spf13/cobra"
 
 	"t10-finetune/internal/eval"
-	"t10-finetune/internal/llm"
 	"t10-finetune/internal/ops"
-	"t10-finetune/internal/runs"
 )
 
 func newEvalCmd() *cobra.Command {
@@ -28,7 +27,8 @@ func newEvalCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			_, err = ops.EvalRun(cmd.Context(), a.env(cmd), ops.EvalInput{RunID: args[0], Endpoint: tunedURL, TunedModel: tunedModel, KeyEnv: keyEnv})
+			in := ops.EvalInput{RunID: args[0], Endpoint: tunedURL, TunedModel: tunedModel, KeyEnv: keyEnv}
+			err = a.asJob(cmd, "evaluation.run", in, func(ctx context.Context, e *ops.Env) (any, error) { return ops.EvalRun(ctx, e, in) })
 			return err
 		},
 	}
@@ -47,63 +47,8 @@ func newEvalCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			dir, _ := cmd.Flags().GetString("runs-dir")
-			m, err := loadRun(dir, args[0])
-			if err != nil {
-				return err
-			}
-			c := m.Config.Eval
-			gate := m.Config.Gate
-			if metricsFile != "" {
-				rc, err := runs.LoadConfig(metricsFile)
-				if err != nil {
-					return err
-				}
-				c, gate = rc.Eval, rc.Gate
-			}
-			var judge *llm.Client
-			for _, mc := range c.Metrics {
-				if mc.Type == "judge" {
-					if judge, err = clientFromFlags(cmd, a, "judge"); err != nil {
-						return err
-					}
-				}
-			}
-			res, _, err := eval.Recompute(cmd.Context(), filepath.Join(dir, m.RunID, "eval", "outputs.jsonl"), c, judge)
-			if err != nil {
-				return err
-			}
-			res.RunID = m.RunID
-			if c.Mode == "rollout" {
-				rollDir := filepath.Join(dir, m.RunID, "eval", "rollouts")
-				recs, err := eval.LoadRollouts(rollDir)
-				if err != nil {
-					return err
-				}
-				ag := eval.SummarizeRollouts(recs)
-				ag.Dir = rollDir
-				tasks := map[string]bool{}
-				for _, r := range recs {
-					tasks[r.Task] = true
-					ag.Attempts = max(ag.Attempts, r.Attempt)
-				}
-				ag.Tasks = len(tasks)
-				res.Agent = &ag
-			}
-			if c.Mode == "extraction" {
-				x, err := ops.RecomputeExtraction(cmd.Context(), a.env(cmd), dir, m, c)
-				if err != nil {
-					return err
-				}
-				res.Extraction = x
-				if prev, err := eval.LoadResults(filepath.Join(dir, m.RunID, "eval")); err == nil {
-					res.BaseModel, res.TunedModel = prev.BaseModel, prev.TunedModel
-				}
-			}
-			d := eval.Decide(res, gate)
-			res.Decision = &d
-			ops.PrintResults(a.out, res)
-			return nil
+			_, err = ops.Recompute(cmd.Context(), a.env(cmd), ops.RecomputeInput{RunID: args[0], Config: metricsFile})
+			return err
 		},
 	}
 	recompute.Flags().StringVar(&metricsFile, "config", "", "run config whose eval/gate sections to use instead of the run's own")

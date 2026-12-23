@@ -72,10 +72,13 @@ type ExtractionRunner struct {
 	Temperature float64
 	MaxTokens   int
 	OutDir      string // outputs go to OutDir/extraction/outputs.jsonl
+	// Progress, when set, is told after each gold item how many of the total are done.
+	Progress func(done, total int)
 }
 
 // Run calls both models on every item and saves the outputs. It stops at the spend limit,
-// keeping what ran, and reports why.
+// keeping what ran, and reports why. Cancelled (ctx done), it stops between items, saves the
+// outputs so far and returns the context's error.
 func (r *ExtractionRunner) Run(ctx context.Context) ([]ExtractionOutput, string, error) {
 	var outs []ExtractionOutput
 	stopped := ""
@@ -83,8 +86,20 @@ func (r *ExtractionRunner) Run(ctx context.Context) ([]ExtractionOutput, string,
 	if maxTok == 0 {
 		maxTok = 1024
 	}
+	tick := func(done int) {
+		if r.Progress != nil {
+			r.Progress(done, len(r.Items))
+		}
+	}
 items:
-	for _, it := range r.Items {
+	for i, it := range r.Items {
+		tick(i)
+		if err := ctx.Err(); err != nil {
+			if serr := SaveExtractionOutputs(filepath.Join(r.OutDir, "extraction", "outputs.jsonl"), outs); serr != nil {
+				return nil, "", serr
+			}
+			return outs, "cancelled", err
+		}
 		msgs, err := r.prompt(ctx, it)
 		if err != nil {
 			return nil, "", fmt.Errorf("%s item %s: %w", it.File, it.Item.ID, err)
@@ -113,6 +128,7 @@ items:
 			}
 			outs = append(outs, o)
 		}
+		tick(i + 1)
 	}
 	if err := SaveExtractionOutputs(filepath.Join(r.OutDir, "extraction", "outputs.jsonl"), outs); err != nil {
 		return nil, "", err
@@ -238,52 +254,48 @@ func LoadExtractionOutputs(path string) ([]ExtractionOutput, error) {
 // decideExtraction applies the extractor gate.
 func decideExtraction(x *ExtractionResults, g Gate, d *Decision) {
 	if x.Stopped != "" {
-		d.Reasons = append(d.Reasons, "evaluation ended early ("+x.Stopped+"); results cover what ran")
+		d.note("evaluation ended early (" + x.Stopped + "); results cover what ran")
 	}
 	b, t := x.TrainingBase, x.TrainingTuned
 	switch delta := t.F1 - b.F1; {
 	case t.Items == 0 || b.Items == 0:
-		d.Promote = false
-		d.Reasons = append(d.Reasons, "no gold items from training packs: F1 could not be compared")
+		d.fail("no gold items from training packs: F1 could not be compared")
 	case delta < g.MinF1Improvement-1e-9:
-		d.Promote = false
-		d.Reasons = append(d.Reasons, fmt.Sprintf("mutation F1 (training packs): tuned %.3f vs base %.3f (%+.3f) is short of the required +%.3f", t.F1, b.F1, delta, g.MinF1Improvement))
+		d.fail(fmt.Sprintf("mutation F1 (training packs): tuned %.3f vs base %.3f (%+.3f) is short of the required +%.3f", t.F1, b.F1, delta, g.MinF1Improvement))
 	default:
-		d.Reasons = append(d.Reasons, fmt.Sprintf("mutation F1 (training packs): tuned %.3f vs base %.3f (%+.3f, required +%.3f)", t.F1, b.F1, delta, g.MinF1Improvement))
+		d.pass(fmt.Sprintf("mutation F1 (training packs): tuned %.3f vs base %.3f (%+.3f, required +%.3f)", t.F1, b.F1, delta, g.MinF1Improvement))
 	}
 	bo, to := x.Base.Overall, x.Tuned.Overall
 	if to.AmbiguousItems == 0 {
-		d.Reasons = append(d.Reasons, "guessed-when-should-ask: no ambiguous gold items, unchecked")
+		d.note("guessed-when-should-ask: no ambiguous gold items, unchecked")
 	} else if rise := to.GuessedRate - bo.GuessedRate; rise > g.MaxGuessIncrease+1e-9 {
-		d.Promote = false
-		d.Reasons = append(d.Reasons, fmt.Sprintf("guessed-when-should-ask: tuned %.3f vs base %.3f rises %.3f, more than the allowed %.3f", to.GuessedRate, bo.GuessedRate, rise, g.MaxGuessIncrease))
+		d.fail(fmt.Sprintf("guessed-when-should-ask: tuned %.3f vs base %.3f rises %.3f, more than the allowed %.3f", to.GuessedRate, bo.GuessedRate, rise, g.MaxGuessIncrease))
 	} else {
-		d.Reasons = append(d.Reasons, fmt.Sprintf("guessed-when-should-ask: tuned %.3f vs base %.3f (allowed rise %.3f)", to.GuessedRate, bo.GuessedRate, g.MaxGuessIncrease))
+		d.pass(fmt.Sprintf("guessed-when-should-ask: tuned %.3f vs base %.3f (allowed rise %.3f)", to.GuessedRate, bo.GuessedRate, g.MaxGuessIncrease))
 	}
 	if rise := to.InvalidRate - bo.InvalidRate; rise > g.MaxInvalidIncrease+1e-9 {
-		d.Promote = false
-		d.Reasons = append(d.Reasons, fmt.Sprintf("invalid calls: tuned %.3f vs base %.3f rises %.3f, more than the allowed %.3f", to.InvalidRate, bo.InvalidRate, rise, g.MaxInvalidIncrease))
+		d.fail(fmt.Sprintf("invalid calls: tuned %.3f vs base %.3f rises %.3f, more than the allowed %.3f", to.InvalidRate, bo.InvalidRate, rise, g.MaxInvalidIncrease))
 	} else {
-		d.Reasons = append(d.Reasons, fmt.Sprintf("invalid calls: tuned %.3f vs base %.3f (allowed rise %.3f)", to.InvalidRate, bo.InvalidRate, g.MaxInvalidIncrease))
+		d.pass(fmt.Sprintf("invalid calls: tuned %.3f vs base %.3f (allowed rise %.3f)", to.InvalidRate, bo.InvalidRate, g.MaxInvalidIncrease))
 	}
 	for _, p := range x.HeldOutPacks {
 		tp, ok1 := x.Tuned.ByPack[p]
 		bp, ok2 := x.Base.ByPack[p]
 		if !ok1 || !ok2 || tp.Items == 0 {
-			d.Reasons = append(d.Reasons, fmt.Sprintf("held-out pack %s: no gold items, unchecked", p))
+			d.note(fmt.Sprintf("held-out pack %s: no gold items, unchecked", p))
 			continue
 		}
 		ok := true
 		if tp.F1 < g.HeldOutFloor-1e-9 {
 			ok = false
-			d.Reasons = append(d.Reasons, fmt.Sprintf("held-out pack %s: tuned F1 %.3f is below the floor %.3f", p, tp.F1, g.HeldOutFloor))
+			d.fail(fmt.Sprintf("held-out pack %s: tuned F1 %.3f is below the floor %.3f", p, tp.F1, g.HeldOutFloor))
 		}
 		if drop := bp.F1 - tp.F1; drop > g.MaxHeldOutDrop+1e-9 {
 			ok = false
-			d.Reasons = append(d.Reasons, fmt.Sprintf("held-out pack %s: tuned F1 %.3f vs base %.3f drops %.3f, more than the allowed %.3f", p, tp.F1, bp.F1, drop, g.MaxHeldOutDrop))
+			d.fail(fmt.Sprintf("held-out pack %s: tuned F1 %.3f vs base %.3f drops %.3f, more than the allowed %.3f", p, tp.F1, bp.F1, drop, g.MaxHeldOutDrop))
 		}
 		if ok {
-			d.Reasons = append(d.Reasons, fmt.Sprintf("held-out pack %s: tuned F1 %.3f vs base %.3f (floor %.3f, allowed drop %.3f)", p, tp.F1, bp.F1, g.HeldOutFloor, g.MaxHeldOutDrop))
+			d.pass(fmt.Sprintf("held-out pack %s: tuned F1 %.3f vs base %.3f (floor %.3f, allowed drop %.3f)", p, tp.F1, bp.F1, g.HeldOutFloor, g.MaxHeldOutDrop))
 		} else {
 			d.Promote = false
 		}

@@ -273,6 +273,9 @@ func (a *app) env(cmd *cobra.Command) *ops.Env {
 	e.Client = func(role string) (*llm.Client, error) { return clientFromFlags(cmd, a, role) }
 	e.Confirm = func(what string, est, limit float64) error { return a.confirmCost(cmd, what, est, limit) }
 	e.Reviewer = a.cfg.reviewer
+	e.AgentModel = func(role string, limit float64) (harness.Model, *llm.Budget, error) {
+		return a.cfg.agentModel(role, false, limit)
+	}
 	return e
 }
 

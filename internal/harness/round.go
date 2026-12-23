@@ -26,6 +26,8 @@ type RoundOptions struct {
 	Harness    string         // recorded with the tool sets
 	Audit      curation.NewRound
 	Created    curation.Author
+	// Progress, when set, is told after each attempt how many of the total are done.
+	Progress func(done, total int)
 }
 
 // RoundReport summarizes a round.
@@ -57,31 +59,52 @@ func RunRound(ctx context.Context, s *curation.Store, o RoundOptions) (*RoundRep
 	}
 	rep := &RoundReport{Round: round}
 	status, note := "done", ""
+	total, done := 0, 0
+	for _, t := range o.Tasks {
+		if t.Split != "test" {
+			total += o.Attempts
+		}
+	}
+	tick := func() {
+		if o.Progress != nil {
+			o.Progress(done, total)
+		}
+	}
+	tick()
+	var cancelled error
 run:
 	for _, t := range o.Tasks {
 		if t.Split == "test" {
 			continue
 		}
 		for a := 1; a <= o.Attempts; a++ {
+			// Cancelled between attempts: keep and queue the sessions made so far.
+			if cancelled = ctx.Err(); cancelled != nil {
+				status, note, rep.Stopped = "stopped", "cancelled", "cancelled"
+				break run
+			}
 			stop, err := runRoundAttempt(ctx, s, o, round, t, a, rep)
 			if err != nil {
-				s.FinishRound(ctx, round.ID, "stopped", err.Error(), rep.SpendUSD)
+				s.FinishRound(context.WithoutCancel(ctx), round.ID, "stopped", err.Error(), rep.SpendUSD)
 				return rep, err
 			}
+			done++
+			tick()
 			if stop != "" {
 				status, note, rep.Stopped = "stopped", stop, stop
 				break run
 			}
 		}
 	}
-	if err := queueRound(ctx, s, o.Quality, round, rep); err != nil {
+	wctx := context.WithoutCancel(ctx)
+	if err := queueRound(wctx, s, o.Quality, round, rep); err != nil {
 		return rep, err
 	}
-	if err := s.FinishRound(ctx, round.ID, status, note, rep.SpendUSD); err != nil {
+	if err := s.FinishRound(wctx, round.ID, status, note, rep.SpendUSD); err != nil {
 		return rep, err
 	}
-	rep.Round, _ = s.Round(ctx, round.ID)
-	return rep, nil
+	rep.Round, _ = s.Round(wctx, round.ID)
+	return rep, cancelled
 }
 
 func runRoundAttempt(ctx context.Context, s *curation.Store, o RoundOptions, round *curation.Round, t TaskSpec, attempt int, rep *RoundReport) (string, error) {

@@ -97,7 +97,7 @@ func EvalRun(ctx context.Context, e *Env, in EvalInput) (*eval.Results, error) {
 		}
 	}
 	outDir := filepath.Join(dir, m.RunID, "eval")
-	r := &eval.Runner{Config: m.Config.Eval, Base: base, Tuned: tuned, Judge: judge, OutDir: outDir}
+	r := &eval.Runner{Config: m.Config.Eval, Base: base, Tuned: tuned, Judge: judge, OutDir: outDir, Progress: e.Progress}
 	res, err := r.Run(ctx, m.RunID, eval.ExamplesFrom("test", test), eval.ExamplesFrom("sanity", sanity))
 	if err != nil {
 		return nil, err
@@ -308,7 +308,7 @@ func evalRollouts(ctx context.Context, e *Env, m *runs.Manifest, v *datasets.Ver
 		}
 	}
 	outDir := filepath.Join(dir, m.RunID, "eval")
-	rr := &eval.RolloutRunner{Config: *rc, Base: base, Tuned: tuned, Sandboxes: sandboxes, Tasks: tasks, Rules: qc.Rules, OutDir: outDir}
+	rr := &eval.RolloutRunner{Config: *rc, Base: base, Tuned: tuned, Sandboxes: sandboxes, Tasks: tasks, Rules: qc.Rules, OutDir: outDir, Progress: e.budgetProgress(budget)}
 	agentRes, err := rr.Run(ctx)
 	if err != nil {
 		return err
@@ -526,9 +526,13 @@ func evalExtraction(ctx context.Context, e *Env, m *runs.Manifest, v *datasets.V
 		}
 	}
 	outDir := filepath.Join(dir, m.RunID, "eval")
-	rr := &eval.ExtractionRunner{Base: base, Tuned: tuned, Items: items, Sandbox: sb, Temperature: m.Config.Eval.Temperature, MaxTokens: m.Config.Eval.MaxTokens, OutDir: outDir}
+	rr := &eval.ExtractionRunner{Base: base, Tuned: tuned, Items: items, Sandbox: sb, Temperature: m.Config.Eval.Temperature, MaxTokens: m.Config.Eval.MaxTokens, OutDir: outDir,
+		Progress: e.budgetProgress(budget)}
 	outs, stopped, err := rr.Run(ctx)
 	if err != nil {
+		if stopped == "cancelled" {
+			fmt.Fprintf(e.Out, "cancelled after %d outputs; they are saved in %s (no results, nothing registered)\n", len(outs), filepath.Join(outDir, "extraction"))
+		}
 		return err
 	}
 	x := eval.ScoreExtraction(items, outs, qc.HeldOutPacks, gold)

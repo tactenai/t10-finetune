@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"fmt"
 	"t10-finetune/internal/harness"
 	"t10-finetune/internal/ops"
@@ -31,7 +32,8 @@ func newQualityCmd() *cobra.Command {
 				return err
 			}
 			path, _ := cmd.Flags().GetString("config")
-			return ops.QualityRun(cmd.Context(), a.env(cmd), ops.QualityInput{Config: path, NoJudge: noJudge, Rescore: rescore})
+			in := ops.QualityInput{Config: path, NoJudge: noJudge, Rescore: rescore}
+			return a.asJob(cmd, "quality.run", in, func(ctx context.Context, e *ops.Env) (any, error) { return nil, ops.QualityRun(ctx, e, in) })
 		},
 	}
 	run.Flags().BoolVar(&noJudge, "no-judge", false, "skip model scoring")

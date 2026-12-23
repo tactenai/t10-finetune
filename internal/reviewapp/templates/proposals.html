@@ -24,8 +24,8 @@
     {{if .Session}}{{template "timeline" .Session}}<details style="margin-top:10px"><summary class="small muted">Show as a diff</summary>{{template "diff" .Diff}}</details>{{else}}{{template "diff" .Diff}}{{end}}
   </div>
   <div class="card-foot"><div class="row">
-    <form method="post" action="{{base}}/proposals/{{.ID}}/accept"><input type="hidden" name="back" value="{{$back}}"><button class="primary">Accept change</button></form>
-    <form method="post" action="{{base}}/proposals/{{.ID}}/reject"><input type="hidden" name="back" value="{{$back}}"><button>Reject</button></form>
+    <form method="post" action="{{base}}/proposals/{{.ID}}/accept">{{csrf}}<input type="hidden" name="back" value="{{$back}}"><button class="primary">Accept change</button></form>
+    <form method="post" action="{{base}}/proposals/{{.ID}}/reject">{{csrf}}<input type="hidden" name="back" value="{{$back}}"><button>Reject</button></form>
     <a class="btn ghost" href="{{base}}/records/{{.Record.ID}}">Open record</a>
     {{if .BatchID}}<a class="small" style="margin-left:auto" href="{{base}}/batches/{{.BatchID}}">Part of batch {{.BatchID}} →</a>{{end}}
   </div></div>

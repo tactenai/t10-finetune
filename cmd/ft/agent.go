@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"fmt"
 	"strconv"
 
@@ -9,6 +10,7 @@ import (
 
 	"t10-finetune/internal/agent"
 	"t10-finetune/internal/curation"
+	"t10-finetune/internal/ops"
 	"t10-finetune/internal/reviewapp"
 )
 
@@ -71,8 +73,7 @@ func newAgentCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			who, err := a.cfg.reviewer()
-			if err != nil {
+			if _, err := a.cfg.reviewer(); err != nil {
 				return err
 			}
 			items, err := reviewapp.Queue(cmd.Context(), a.store, reviewapp.QueueOptions{State: curation.State(state), Category: category, Origin: curation.Origin(origin), Flag: flag})
@@ -86,23 +87,9 @@ func newAgentCmd() *cobra.Command {
 			if len(ids) == 0 {
 				return fmt.Errorf("no records match")
 			}
-			ag, err := newAgent(cmd, a)
-			if err != nil {
-				return err
-			}
-			est, err := ag.EstimateBulk(cmd.Context(), ids)
-			if err != nil {
-				return err
-			}
-			if err := a.confirmCost(cmd, fmt.Sprintf("agent instruction over %d records (preview %d first)", len(ids), preview), est, ag.Client.Budget.LimitUSD); err != nil {
-				return err
-			}
-			res, err := ag.StartBulk(cmd.Context(), who, instruction, ids, preview)
-			if err != nil {
-				return err
-			}
-			printBulk(a, res)
-			return nil
+			in := ops.BulkInput{Instruction: instruction, RecordIDs: ids, Preview: preview}
+			err = a.asJob(cmd, "agent.bulk", in, func(ctx context.Context, e *ops.Env) (any, error) { return ops.AgentBulk(ctx, e, in) })
+			return err
 		},
 	}
 	start.Flags().StringVar(&instruction, "instruction", "", "what to change, in plain language (required)")
@@ -123,37 +110,9 @@ func newAgentCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			ag, err := newAgent(cmd, a)
-			if err != nil {
-				return err
-			}
-			b, err := a.store.GetBatch(cmd.Context(), args[0])
-			if err != nil {
-				return err
-			}
-			done := map[string]bool{}
-			for _, id := range b.DoneIDs {
-				done[id] = true
-			}
-			var todo []string
-			for _, id := range b.RecordIDs {
-				if !done[id] {
-					todo = append(todo, id)
-				}
-			}
-			est, err := ag.EstimateBulk(cmd.Context(), todo)
-			if err != nil {
-				return err
-			}
-			if err := a.confirmCost(cmd, fmt.Sprintf("continue batch %s over %d records", b.ID, len(todo)), est, ag.Client.Budget.LimitUSD); err != nil {
-				return err
-			}
-			res, err := ag.ContinueBulk(cmd.Context(), args[0], 0)
-			if err != nil {
-				return err
-			}
-			printBulk(a, res)
-			return nil
+			in := ops.BulkInput{BatchID: args[0]}
+			err = a.asJob(cmd, "agent.bulk", in, func(ctx context.Context, e *ops.Env) (any, error) { return ops.AgentBulk(ctx, e, in) })
+			return err
 		},
 	}
 	addSpendFlags(cont)
@@ -298,19 +257,4 @@ Register with Claude Code:
 
 	cmd.AddCommand(propose, bulk, variants, suggest, suggestions, mcpCmd)
 	return cmd
-}
-
-func printBulk(a *app, res *agent.BulkResult) {
-	fmt.Fprintf(a.out, "batch %s: %d proposals, %d unchanged, %d failed, %d not yet run\n", res.Batch.ID, res.Proposed, res.NoChange, len(res.Failed), res.Remaining)
-	for id, e := range res.Failed {
-		fmt.Fprintf(a.out, "  %s: %s\n", id, e)
-	}
-	if res.Stopped != "" {
-		fmt.Fprintf(a.out, "stopped early: %s\n", res.Stopped)
-	}
-	fmt.Fprintf(a.out, "review them at /batches/%s in the review app", res.Batch.ID)
-	if res.Remaining > 0 {
-		fmt.Fprintf(a.out, ", then: ft agent bulk continue %s", res.Batch.ID)
-	}
-	fmt.Fprintln(a.out)
 }

@@ -59,6 +59,8 @@ type RolloutRunner struct {
 	Tasks     []harness.TaskSpec
 	Rules     quality.Rules // the project's rules, for verifiers
 	OutDir    string        // rollouts are saved under OutDir/rollouts
+	// Progress, when set, is told after each held-out task how many of the total are done.
+	Progress func(done, total int)
 }
 
 // Run evaluates both models on every held-out task. Each attempt of each model starts from
@@ -75,11 +77,26 @@ func (r *RolloutRunner) Run(ctx context.Context) (*AgentResults, error) {
 	}
 	var recs []RolloutRecord
 	stopped := ""
-	tasks := 0
+	tasks, held := 0, 0
+	for _, t := range r.Tasks {
+		if t.Split != "train" {
+			held++
+		}
+	}
+	tick := func() {
+		if r.Progress != nil {
+			r.Progress(tasks, held)
+		}
+	}
+	tick()
 run:
 	for _, t := range r.Tasks {
 		if t.Split == "train" {
 			continue
+		}
+		// Rollouts are saved as they finish, so a cancelled evaluation keeps them.
+		if err := ctx.Err(); err != nil {
+			return nil, err
 		}
 		tasks++
 		for a := 1; a <= attempts; a++ {
@@ -101,6 +118,7 @@ run:
 				}
 			}
 		}
+		tick()
 	}
 	res := SummarizeRollouts(recs)
 	res.Tasks, res.Attempts, res.Stopped, res.Dir = tasks, attempts, stopped, dir
@@ -211,27 +229,23 @@ func SummarizeRollouts(recs []RolloutRecord) AgentResults {
 func decideAgent(a *AgentResults, g Gate, d *Decision) {
 	b, t := a.Base, a.Tuned
 	if t.Rollouts == 0 || b.Rollouts == 0 {
-		d.Promote = false
-		d.Reasons = append(d.Reasons, "no rollouts to compare")
+		d.fail("no rollouts to compare")
 		return
 	}
 	if a.Stopped != "" {
-		d.Reasons = append(d.Reasons, "evaluation ended early ("+a.Stopped+"); results cover what ran")
+		d.note("evaluation ended early (" + a.Stopped + "); results cover what ran")
 	}
 	if delta := t.SuccessRate - b.SuccessRate; delta < g.MinSuccessImprovement-1e-9 {
-		d.Promote = false
-		d.Reasons = append(d.Reasons, fmt.Sprintf("task success: tuned %.3f vs base %.3f (%+.3f) is short of the required +%.3f", t.SuccessRate, b.SuccessRate, delta, g.MinSuccessImprovement))
+		d.fail(fmt.Sprintf("task success: tuned %.3f vs base %.3f (%+.3f) is short of the required +%.3f", t.SuccessRate, b.SuccessRate, delta, g.MinSuccessImprovement))
 	} else {
-		d.Reasons = append(d.Reasons, fmt.Sprintf("task success: tuned %.3f vs base %.3f (%+.3f, required +%.3f)", t.SuccessRate, b.SuccessRate, delta, g.MinSuccessImprovement))
+		d.pass(fmt.Sprintf("task success: tuned %.3f vs base %.3f (%+.3f, required +%.3f)", t.SuccessRate, b.SuccessRate, delta, g.MinSuccessImprovement))
 	}
 	if rise := t.InvalidCallRate - b.InvalidCallRate; rise > g.MaxInvalidCallIncrease+1e-9 {
-		d.Promote = false
-		d.Reasons = append(d.Reasons, fmt.Sprintf("invalid tool calls: tuned %.3f vs base %.3f rises %.3f, more than the allowed %.3f", t.InvalidCallRate, b.InvalidCallRate, rise, g.MaxInvalidCallIncrease))
+		d.fail(fmt.Sprintf("invalid tool calls: tuned %.3f vs base %.3f rises %.3f, more than the allowed %.3f", t.InvalidCallRate, b.InvalidCallRate, rise, g.MaxInvalidCallIncrease))
 	} else {
-		d.Reasons = append(d.Reasons, fmt.Sprintf("invalid tool calls: tuned %.3f vs base %.3f (allowed rise %.3f)", t.InvalidCallRate, b.InvalidCallRate, g.MaxInvalidCallIncrease))
+		d.pass(fmt.Sprintf("invalid tool calls: tuned %.3f vs base %.3f (allowed rise %.3f)", t.InvalidCallRate, b.InvalidCallRate, g.MaxInvalidCallIncrease))
 	}
 	if t.DisallowedCalls > b.DisallowedCalls {
-		d.Promote = false
-		d.Reasons = append(d.Reasons, fmt.Sprintf("disallowed tool calls: tuned attempted %d, base %d", t.DisallowedCalls, b.DisallowedCalls))
+		d.fail(fmt.Sprintf("disallowed tool calls: tuned attempted %d, base %d", t.DisallowedCalls, b.DisallowedCalls))
 	}
 }

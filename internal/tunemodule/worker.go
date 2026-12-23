@@ -4,18 +4,17 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"os"
 	"strings"
 	"sync"
-	"sync/atomic"
 	"time"
 
 	"t10-finetune/internal/artifacts"
 	"t10-finetune/internal/catalog"
 	"t10-finetune/internal/curation"
 	"t10-finetune/internal/harness"
+	"t10-finetune/internal/jobs"
 	"t10-finetune/internal/llm"
 	"t10-finetune/internal/ops"
 	"t10-finetune/internal/projectcfg"
@@ -52,9 +51,6 @@ type Worker struct {
 
 // ProbeEvery is how often the worker checks model access.
 var ProbeEvery = 10 * time.Minute
-
-// errAwait ends a job's estimate pass at its first cost.
-var errAwait = errors.New("waiting for a person to confirm the estimate")
 
 func (w *Worker) defaults() {
 	if w.Heartbeat == 0 {
@@ -139,62 +135,17 @@ func (w *Worker) RunOnce(ctx context.Context) (bool, error) {
 func (w *Worker) run(parent context.Context, j *curation.Job) {
 	w.mu.Lock()
 	defer w.mu.Unlock()
-	ctx, cancel := context.WithCancel(parent)
-	defer cancel()
-	out := &jobLog{root: w.Root, id: j.ID}
-	var cancelled atomic.Bool
-	var cost float64
-	var costMu sync.Mutex
-	stop := make(chan struct{})
-	go func() { // heartbeat, and stop when a person cancels or the job was marked interrupted
-		t := time.NewTicker(w.Heartbeat)
-		defer t.Stop()
-		for {
-			select {
-			case <-stop:
-				return
-			case <-t.C:
-				costMu.Lock()
-				c := cost
-				costMu.Unlock()
-				out.flush(ctx, c)
-				if req, err := w.Root.HeartbeatJob(parent, j.ID); err == nil && req {
-					cancelled.Store(true)
-					cancel()
-					return
-				}
-			}
-		}
-	}()
-	result, est, err := w.execute(ctx, j, out, func(usd float64) {
-		costMu.Lock()
-		cost += usd
-		costMu.Unlock()
+	r := jobs.Runner{Store: w.Root, Heartbeat: w.Heartbeat}
+	r.Run(parent, j, func(ctx context.Context, out *jobLog, spent func(float64)) (any, curation.JobEstimate, error) {
+		return w.execute(ctx, j, out, spent)
+	}, func(ctx context.Context, result any, out *jobLog) {
+		w.followUps(ctx, j, result, out)
 	})
-	close(stop)
-	costMu.Lock()
-	total := cost
-	costMu.Unlock()
-	out.flush(parent, total)
-	switch {
-	case errors.Is(err, errAwait):
-		w.Root.AwaitConfirmation(parent, j.ID, est)
-	case cancelled.Load() || (err != nil && errors.Is(err, context.Canceled) && parent.Err() == nil):
-		w.Root.FinishJob(parent, j.ID, curation.JobCancelled, result, "cancelled by a person", total)
-	case parent.Err() != nil:
-		// The worker is stopping: leave the job running; the next worker marks it interrupted.
-	case err != nil:
-		w.Root.FinishJob(parent, j.ID, curation.JobFailed, result, err.Error(), total)
-	default:
-		w.followUps(parent, j, result, out)
-		out.flush(parent, total)
-		w.Root.FinishJob(parent, j.ID, curation.JobSucceeded, result, "", total)
-	}
 }
 
 // execute runs the job's operation in its project's folder.
 func (w *Worker) execute(ctx context.Context, j *curation.Job, out *jobLog, spent func(float64)) (any, curation.JobEstimate, error) {
-	var est curation.JobEstimate
+	var est curation.JobEstimate // none: the job didn't get as far as an estimate
 	kind, ok := JobKinds[j.Kind]
 	if !ok {
 		return nil, est, fmt.Errorf("unknown job kind %q", j.Kind)
@@ -209,31 +160,11 @@ func (w *Worker) execute(ctx context.Context, j *curation.Job, out *jobLog, spen
 	if err != nil {
 		return nil, est, err
 	}
-	if err := os.MkdirAll(dir, 0o755); err != nil {
-		return nil, est, err
-	}
-	back, _ := os.Getwd()
-	if err := os.Chdir(dir); err != nil {
-		return nil, est, err
-	}
-	defer os.Chdir(back)
-
 	st := w.Root.For(curation.Scope{Tenant: j.Tenant, Project: j.Project})
 	st.SetReviewers(row.Settings.Reviewers)
 	st.SetOperators(row.Settings.Operators)
-	var confirmed curation.JobEstimate
-	json.Unmarshal(j.Estimate, &confirmed)
+	gate := jobs.NewGate(j)
 	starter := curation.Author{Name: j.StartedBy, Kind: curation.Human}
-	check := func(what string, usd, limit float64) error {
-		if !confirmed.Confirmed {
-			est = curation.JobEstimate{What: what, USD: usd, LimitUSD: limit, At: time.Now().UTC()}
-			return errAwait
-		}
-		if usd > confirmed.USD*1.01+0.0001 {
-			return fmt.Errorf("the estimate grew since it was confirmed ($%.4f, confirmed $%.4f); start the job again for a new estimate", usd, confirmed.USD)
-		}
-		return nil
-	}
 	e := &ops.Env{
 		Store: st, Project: j.Project, Out: out, RegistryDir: artifacts.Registry.Rel(),
 		Quality: func(path string) (quality.Config, error) {
@@ -253,25 +184,27 @@ func (w *Worker) execute(ctx context.Context, j *curation.Job, out *jobLog, spen
 			}
 			return c, nil
 		},
-		Confirm: check,
-		ConfirmRun: func(plan *runs.Plan) (bool, error) {
-			if err := check(fmt.Sprintf("fine-tuning run %s (%s on %s)", plan.RunID, plan.Config.BaseModel, plan.Config.Provider), plan.Estimate.USD, plan.Config.SpendCapUSD); err != nil {
-				return false, err
-			}
-			return true, nil
-		},
+		Confirm:    gate.Check,
+		ConfirmRun: gate.ConfirmRun,
+		Progress:   out.Progress,
+		Spent:      spent,
 		Provider: func(name string) (providers.Provider, error) {
 			return providers.NewWith(name, providers.Options{Dir: func(k artifacts.Kind) (string, error) { return w.Files.Dir(j.Tenant, j.Project, k) }})
 		},
 		Reviewer:   func() (curation.Author, error) { return starter, nil },
 		SpendLimit: common.SpendLimit,
 	}
-	result, err := kind.run(ctx, jobScope{Store: st, Settings: row.Settings, Dir: dir}, e, j.Inputs)
-	// The files come first; now their index entries.
-	if _, ierr := (catalog.Index{Store: st, Files: w.Files}).Reindex(context.WithoutCancel(ctx)); ierr != nil && err == nil {
-		fmt.Fprintf(out, "warning: artifact index not updated: %v\n", ierr)
-	}
-	return result, est, err
+	var result any
+	err = jobs.InDir(dir, func() error {
+		var err error
+		result, err = kind.run(ctx, jobScope{Store: st, Settings: row.Settings, Dir: dir}, e, j.Inputs)
+		// The files come first; now their index entries.
+		if _, ierr := (catalog.Index{Store: st, Files: w.Files}).Reindex(context.WithoutCancel(ctx)); ierr != nil && err == nil {
+			fmt.Fprintf(out, "warning: artifact index not updated: %v\n", ierr)
+		}
+		return err
+	})
+	return result, gate.Estimate, err
 }
 
 // client builds a project's model client for a role.
@@ -335,7 +268,7 @@ func (w *Worker) RefreshRuns(ctx context.Context) {
 			j := &curation.Job{Tenant: p.Tenant, Project: p.Name, Kind: "run.refresh", Inputs: json.RawMessage(fmt.Sprintf(`{"run_id":%q}`, m.RunID)),
 				Estimate: json.RawMessage(`{"confirmed":true}`)}
 			var buf bytes.Buffer
-			log := &jobLog{discard: &buf}
+			log := jobs.DiscardLog(&buf)
 			result, _, err := w.execute(ctx, j, log, func(float64) {})
 			if err != nil {
 				w.Logf("refresh %s/%s run %s: %v", p.Tenant, p.Name, m.RunID, err)
@@ -351,45 +284,4 @@ func (w *Worker) RefreshRuns(ctx context.Context) {
 }
 
 // jobLog collects an operation's output and writes it to the job's log and progress.
-type jobLog struct {
-	root    *curation.Store
-	id      string
-	mu      sync.Mutex
-	pending strings.Builder
-	last    string          // the last whole line written
-	partial strings.Builder // what was written after it, before the next newline
-	discard *bytes.Buffer   // for runs polled outside a job
-}
-
-func (l *jobLog) Write(p []byte) (int, error) {
-	l.mu.Lock()
-	defer l.mu.Unlock()
-	if l.discard != nil {
-		return l.discard.Write(p)
-	}
-	l.pending.Write(p)
-	// Output can arrive in pieces of a line: the progress is the last whole line, so a piece
-	// such as ")" never stands for it.
-	for _, c := range string(p) {
-		if c != '\n' {
-			l.partial.WriteRune(c)
-			continue
-		}
-		if line := strings.TrimSpace(l.partial.String()); line != "" {
-			l.last = line
-		}
-		l.partial.Reset()
-	}
-	return len(p), nil
-}
-
-func (l *jobLog) flush(ctx context.Context, cost float64) {
-	l.mu.Lock()
-	defer l.mu.Unlock()
-	if l.discard != nil || l.root == nil {
-		return
-	}
-	text := l.pending.String()
-	l.pending.Reset()
-	l.root.JobProgress(context.WithoutCancel(ctx), l.id, l.last, cost, text)
-}
+type jobLog = jobs.Log

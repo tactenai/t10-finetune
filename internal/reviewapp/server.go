@@ -54,6 +54,11 @@ type Server struct {
 	// Base is the path prefix the app is mounted under (for example /p/sales); every link,
 	// form and redirect it writes starts with it. Set it with SetBase.
 	Base string
+	// Jobs, when set, lets operators start jobs that `ft review serve` runs.
+	Jobs *LocalJobs
+	// Dir is the project's folder, for the runs, registry, sales and checks pages; empty (the
+	// module, which has its own) leaves them out.
+	Dir string
 	// ReadOnlyHint is where a project's reviewers are set, for the read-only notice.
 	ReadOnlyHint string
 	tmpl         *template.Template
@@ -119,6 +124,20 @@ func (srv *Server) routes() *http.ServeMux {
 	m.HandleFunc("GET /report", srv.report)
 	m.HandleFunc("GET /datasets", srv.datasets)
 	m.HandleFunc("GET /datasets/{version}", srv.dataset)
+	m.HandleFunc("GET /runs", srv.localOnly(srv.runsPage))
+	m.HandleFunc("GET /runs/{id}", srv.localOnly(srv.runPage))
+	m.HandleFunc("GET /registry", srv.localOnly(srv.registryPage))
+	m.HandleFunc("GET /registry/promoted", srv.localOnly(srv.promotedPage))
+	m.HandleFunc("GET /registry/{run}", srv.localOnly(srv.registryRecordPage))
+	m.HandleFunc("GET /datasets/{version}/runs", srv.localOnly(srv.datasetRunsPage))
+	for _, p := range []string{"GET /sales", "GET /sales/intents", "GET /sales/packs", "GET /sales/worlds"} {
+		m.HandleFunc(p, srv.localOnly(srv.salesPage))
+	}
+	m.HandleFunc("GET /sales/worlds/{id}", srv.localOnly(srv.worldPage))
+	m.HandleFunc("GET /datasets/{version}/validate", srv.localOnly(srv.validatePage))
+	m.HandleFunc("GET /gold", srv.localOnly(srv.goldPage))
+	m.HandleFunc("GET /gold/{file}/check", srv.localOnly(srv.goldCheckPage))
+	srv.registerOps(m)
 	return m
 }
 
@@ -178,7 +197,9 @@ func (b *baseWriter) WriteHeader(code int) {
 }
 
 var funcs = template.FuncMap{
-	"base": func() string { return "" },
+	"base":      func() string { return "" },
+	"csrf":      csrfInput,
+	"csrfToken": func() string { return csrfToken },
 	"diff": func(segs []textdiff.Segment) template.HTML {
 		var b strings.Builder
 		for _, sg := range segs {
@@ -245,17 +266,24 @@ type page struct {
 	State    string         // queue state filter, for the sidebar
 	// ReadOnly explains why the reviewer can look but not change anything here.
 	ReadOnly string
+	// Operator says the person may use the operator actions (build, export, start jobs);
+	// templates show those buttons only when it is true.
+	Operator bool
 	// Project is the current project; Projects all served ones (switcher). Home marks the
 	// projects home page.
 	Project  string
 	Projects []string
 	Home     bool
-	Data     any
+	// Local says the app serves a project folder: the runs, registry, sales and checks pages.
+	Local bool
+	Sales bool // the project has sales packs
+	Data  any
 }
 
 func (s *Server) render(w http.ResponseWriter, r *http.Request, name string, p page) {
 	p.Reviewer = s.author(r).Name
 	p.Project, p.Projects = s.Project, s.Projects
+	p.Operator = s.Store.CanOperate(s.author(r))
 	if !s.Store.CanReview(s.author(r)) {
 		p.ReadOnly = fmt.Sprintf("You can read this project but not review it: its reviewers are %s (%s).", strings.Join(s.Store.Reviewers(), ", "), s.ReadOnlyHint)
 	}
@@ -284,9 +312,20 @@ func (s *Server) render(w http.ResponseWriter, r *http.Request, name string, p p
 		p.Nav = "guidelines"
 	case "report.html":
 		p.Nav = "report"
-	case "datasets.html", "dataset.html":
+	case "datasets.html", "dataset.html", "validate.html":
 		p.Nav = "datasets"
+	case "runs.html", "run.html":
+		p.Nav = "runs"
+	case "registry.html", "registryrec.html":
+		p.Nav = "registry"
+	case "jobs.html", "job.html", "jobbody.html", "jobform.html":
+		p.Nav = "jobs"
+	case "ops.html", "opresult.html":
+		p.Nav = "ops"
+	case "sales.html", "world.html", "gold.html", "goldcheck.html":
+		p.Nav = "sales"
 	}
+	p.Local, p.Sales = s.Dir != "", s.hasSales()
 	if err := s.draw(w, r, name, p); err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 	}

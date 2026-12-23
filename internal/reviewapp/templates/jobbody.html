@@ -1,0 +1,19 @@
+{{with .Data}}<div id="jobbody"{{if not .Done}}{{if not .Confirm}} hx-get="{{base}}/jobs/{{.J.ID}}" hx-trigger="every 2s" hx-swap="outerHTML"{{end}}{{end}}>
+<div class="card"><div class="card-head"><b>{{template "jobstatus" .J.State}}{{if .J.CancelRequested}} <span class="small muted">stopping at the next item</span>{{end}}</b>
+{{range .Links}} <a class="small" href="{{.Href}}">{{.Text}}</a>{{end}}
+{{if and .Operator (not .Done)}}<form method="post" action="{{base}}/jobs/{{.J.ID}}/cancel" style="margin-left:auto">{{csrf}}<button class="danger"{{if .J.CancelRequested}} disabled{{end}}>Cancel</button></form>{{end}}</div>
+<div class="card-body">
+<div>Progress: {{if .J.Progress}}{{.J.Progress}}{{else}}<span class="muted">{{if eq (print .J.State) "queued"}}waiting for the runner{{else}}–{{end}}</span>{{end}}</div>
+<div>Cost: ${{printf "%.4f" .J.CostUSD}}{{with .J.Worker}} · run by <code class="small">{{.}}</code>{{end}}</div>
+{{with .J.Error}}<div class="alert error"><pre class="small">{{.}}</pre></div>{{end}}
+{{with .Result}}<details open><summary class="small">Result</summary><pre class="small">{{.}}</pre></details>{{end}}
+{{with .Log}}<details{{if not $.Data.Done}} open{{end}}><summary class="small">Log (newest last)</summary><pre class="small">{{range .}}{{.}}
+{{end}}</pre></details>{{end}}
+</div></div>
+{{with .Confirm}}<form class="card" method="post" action="{{.Action}}">{{csrf}}<div class="card-head"><b>Confirm the estimate</b><span class="sub">valid until {{.Expires.Format "15:04"}}</span></div><div class="card-body">
+<p>{{with .Estimate}}{{if .What}}{{.What}}: {{end}}about <b>${{printf "%.2f" .USD}}</b>, against a spend limit of <b>${{printf "%.2f" .LimitUSD}}</b>.{{end}}</p>
+<p class="small muted">Token <code>{{printf "%.16s" .Token}}…</code>, for these inputs only: change any and the estimate is refused, and a new one is worked out for the new inputs.</p>
+<input type="hidden" name="token" value="{{.Token}}">
+{{template "jobfields" .}}</div>
+<div class="card-foot">{{if $.Data.Operator}}<button class="primary">Confirm and run</button>{{end}}</div></form>{{end}}
+</div>{{end}}

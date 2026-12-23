@@ -1,16 +1,14 @@
 package main
 
 import (
-	"crypto/sha256"
+	"context"
 	"fmt"
-	"os"
 
 	"github.com/spf13/cobra"
 
 	"t10-finetune/internal/artifacts"
 	"t10-finetune/internal/curation"
 	"t10-finetune/internal/harness"
-	"t10-finetune/internal/llm"
 	"t10-finetune/internal/ops"
 )
 
@@ -35,81 +33,10 @@ offline dry-run agent (--fake).`,
 			if err != nil {
 				return err
 			}
-			who, err := a.cfg.reviewer()
-			if err != nil {
-				return err
-			}
-			if tasksPath == "" {
-				return fmt.Errorf("--tasks is required")
-			}
-			tasks, err := harness.LoadTasks(tasksPath)
-			if err != nil {
-				return err
-			}
-			b, _ := os.ReadFile(tasksPath)
-			ref := fmt.Sprintf("%s@%x", tasksPath, sha256.Sum256(b))[:len(tasksPath)+13]
-			qc, err := loadQualityConfig(defaultQualityConfig)
-			if err != nil {
-				return err
-			}
-			sandboxes, err := harness.LoadSandboxes(qc.Sandboxes)
-			if err != nil {
-				return err
-			}
 			fake, _ := cmd.Flags().GetBool("fake")
-			limit, _ := cmd.Flags().GetFloat64("spend-limit")
-			var model harness.Model
-			var budget *llm.Budget
-			switch {
-			case fake:
-				model = harness.DryRun{}
-			case runID != "":
-				dir, _ := cmd.Flags().GetString("runs-dir")
-				m, err := loadRun(dir, runID)
-				if err != nil {
-					return err
-				}
-				budget = &llm.Budget{LimitUSD: limit}
-				_, tuned, err := ops.AgentModels(cliEnv(cmd), m, "", "", "", budget)
-				if err != nil {
-					return err
-				}
-				model = tuned
-			default:
-				if model, budget, err = a.cfg.agentModel("agent", false, limit); err != nil {
-					return err
-				}
-			}
-			n := 0
-			for _, t := range tasks {
-				if t.Split != "test" {
-					n++
-				}
-			}
-			if n == 0 {
-				return fmt.Errorf("%s has no training tasks (every task has split test)", tasksPath)
-			}
-			if !fake {
-				cap := limit
-				if budget != nil {
-					cap = budget.LimitUSD
-				}
-				if err := a.confirmCost(cmd, fmt.Sprintf("round: %d tasks × %d attempts with %s", n, max(attempts, 1), model.Name()), cap, cap); err != nil {
-					return err
-				}
-			}
-			rep, err := harness.RunRound(cmd.Context(), a.store, harness.RoundOptions{Model: model, Tasks: tasks, TaskSetRef: ref,
-				Sandboxes: sandboxes, Attempts: attempts, Limits: limits, Quality: qc, Harness: harnessName, Audit: audit, Created: who})
-			if err != nil {
-				return err
-			}
-			fmt.Fprintf(a.out, "round %s (%s): %d sessions from %s — %d passed, %d failed, %d unverified; spent $%.4f\n",
-				rep.Round.ID, rep.Round.Status, rep.Sessions, model.Name(), rep.Passed, rep.Failed, rep.Unverified, rep.SpendUSD)
-			if rep.Stopped != "" {
-				fmt.Fprintf(a.out, "stopped early: %s (kept what it made)\n", rep.Stopped)
-			}
-			fmt.Fprintf(a.out, "%d verified sessions queued for review; %d drawn for the audit. Decide those first, then `ft round approve %s`.\n", rep.Queued, rep.Audit, rep.Round.ID)
-			return nil
+			in := ops.RoundInput{Tasks: tasksPath, RunID: runID, Harness: harnessName, Attempts: attempts, MaxSteps: limits.Steps, Fake: fake}
+			in.Audit.Share, in.Audit.Min, in.Audit.MaxReject = audit.AuditShare, audit.AuditMin, audit.MaxAuditReject
+			return a.asJob(cmd, "round.start", in, func(ctx context.Context, e *ops.Env) (any, error) { return ops.RoundStart(ctx, e, in) })
 		},
 	}
 	start.Flags().StringVar(&tasksPath, "tasks", "", "task set (JSONL); tasks with split test are never used")

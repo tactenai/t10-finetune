@@ -1,0 +1,5 @@
+{{template "head" .}}{{with .Data}}
+<div class="page-head"><div><a class="small" href="{{base}}/ops">← Operate</a><h1>{{.Title}}</h1><p class="small muted">The same as <code>{{.Command}}</code></p></div></div>
+<div class="card"><div class="card-head"><b>{{if .Err}}<span class="tag bad">refused</span>{{else}}<span class="tag good">done</span>{{end}}</b>{{range .Links}} <a class="small" href="{{.Href}}">{{.Text}}</a>{{end}}</div>
+<div class="card-body">{{with .Err}}<div class="alert error"><pre class="small">{{.}}</pre></div>{{end}}{{with .Output}}<pre class="small">{{.}}</pre>{{end}}</div></div>
+{{end}}{{template "foot"}}

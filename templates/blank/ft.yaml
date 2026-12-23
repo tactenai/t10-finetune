@@ -4,6 +4,9 @@
 # reviewers: who may approve, reject, edit or audit records in this project.
 # Leave it out (or empty) to let any reviewer review.
 reviewers: []
+# operators: who may build datasets, export, generate worlds and start jobs in the review
+# app. Leave it empty and nobody can; the CLI doesn't check this list.
+operators: []
 llm:
   model: ""
   pricing:

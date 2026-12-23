@@ -746,6 +746,20 @@ type JudgeReport struct {
 // Judge scores undecided records that have an answer and no duplicate, rule or contamination
 // flag. Records already scored under the current rubric version are skipped unless rescore.
 func Judge(ctx context.Context, s *curation.Store, c *llm.Client, rescore bool) (*JudgeReport, error) {
+	return JudgeWith(ctx, s, c, JudgeOptions{Rescore: rescore})
+}
+
+// JudgeOptions are Judge's switches.
+type JudgeOptions struct {
+	Rescore bool
+	// Progress, when set, is told after each candidate how many of the total are done.
+	Progress func(done, total int)
+}
+
+// JudgeWith is Judge with progress. It stops between records when ctx is done, keeping the
+// scores already stored.
+func JudgeWith(ctx context.Context, s *curation.Store, c *llm.Client, o JudgeOptions) (*JudgeReport, error) {
+	rescore := o.Rescore
 	rubric, rv := DefaultRubric, 0
 	if g, err := s.CurrentGuideline(ctx, curation.GuidelineRubric); err == nil {
 		rubric, rv = g.Body, g.Version
@@ -761,7 +775,25 @@ func Judge(ctx context.Context, s *curation.Store, c *llm.Client, rescore bool) 
 	if c.Budget != nil {
 		start = c.Budget.Spent()
 	}
-	for _, r := range recs {
+	defer func() {
+		if c.Budget != nil {
+			rep.CostUSD = c.Budget.Spent() - start
+		}
+	}()
+	tick := func(done int) {
+		if o.Progress != nil {
+			o.Progress(done, len(recs))
+		}
+	}
+	i := 0
+	defer func() { tick(i) }()
+	for ; i < len(recs); i++ {
+		r := recs[i]
+		tick(i)
+		if err := ctx.Err(); err != nil {
+			rep.Stopped = "cancelled"
+			return rep, err
+		}
 		st, err := Status(ctx, s, r)
 		if err != nil {
 			return rep, err
@@ -806,9 +838,6 @@ func Judge(ctx context.Context, s *curation.Store, c *llm.Client, rescore bool) 
 			return rep, err
 		}
 		rep.Scored++
-	}
-	if c.Budget != nil {
-		rep.CostUSD = c.Budget.Spent() - start
 	}
 	return rep, nil
 }

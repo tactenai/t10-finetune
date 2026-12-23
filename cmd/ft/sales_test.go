@@ -498,10 +498,24 @@ func hasSignal(sigs []curation.Signal, kind, name string) bool {
 func withReviewApp(t *testing.T, fn func(h http.Handler)) {
 	t.Helper()
 	old, oldListen := serveReview, listenReview
-	serveReview = func(ln net.Listener, handler http.Handler) error { ln.Close(); fn(handler); return nil }
+	serveReview = func(ln net.Listener, handler http.Handler) error {
+		ln.Close()
+		fn(asLocalPage(handler, ln.Addr()))
+		return nil
+	}
 	listenReview = func(network, _ string) (net.Listener, error) { return net.Listen(network, "127.0.0.1:0") }
 	defer func() { serveReview, listenReview = old, oldListen }()
 	ft(t, "review", "serve", "--no-agent")
+}
+
+// asLocalPage sends each request as the app's own page in a local browser would: to the
+// listener's loopback address, with this process's CSRF token.
+func asLocalPage(h http.Handler, addr net.Addr) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		r.Host = addr.String()
+		r.Header.Set("X-CSRF-Token", reviewapp.CSRFToken())
+		h.ServeHTTP(w, r)
+	})
 }
 
 func get(t *testing.T, h http.Handler, path string) string {

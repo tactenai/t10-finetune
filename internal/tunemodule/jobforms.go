@@ -427,7 +427,7 @@ func problemOf(err error) (field, text string) {
 	text = strings.TrimPrefix(err.Error(), errInvalidInputs.Error()+": ")
 	var fe *fieldError
 	if errors.As(err, &fe) {
-		return fe.field, text
+		return fe.Field, text
 	}
 	return "", text
 }

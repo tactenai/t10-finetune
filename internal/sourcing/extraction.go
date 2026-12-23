@@ -35,6 +35,15 @@ type ExtractionGenerator struct {
 	// Weights per intent (coverage gaps); Batch is scenarios per teacher call (default 5).
 	Weights map[string]float64
 	Batch   int
+	// Progress, when set, is told after each scenario (scenario-first: each batch) how many of
+	// the total are done.
+	Progress func(done, total int)
+}
+
+func (g *ExtractionGenerator) tick(done, total int) {
+	if g.Progress != nil {
+		g.Progress(done, total)
+	}
 }
 
 // ExtractionReport summarizes a run.
@@ -117,7 +126,12 @@ func (g *ExtractionGenerator) Scenarios(ctx context.Context, n int) (*Extraction
 	if err != nil {
 		return nil, err
 	}
+	g.tick(0, n)
 	for done := 0; done < n; {
+		// Cancelled between batches: what was made is kept.
+		if err := cancelled(ctx, &rep.GenReport); err != nil {
+			return rep, err
+		}
 		var batch []*sales.Scenario
 		for len(batch) < g.batch() && done+len(batch) < n {
 			sc, err := s.Next()
@@ -178,6 +192,7 @@ func (g *ExtractionGenerator) Scenarios(ctx context.Context, n int) (*Extraction
 			}
 			rep.Created = append(rep.Created, id)
 		}
+		g.tick(done, n)
 	}
 	return rep, nil
 }
@@ -249,7 +264,13 @@ func (g *ExtractionGenerator) TeacherLabelled(ctx context.Context, n int) (*Extr
 		return nil, err
 	}
 	labeler := "teacher:" + g.teacher()
-	for i := 0; i < n; i++ {
+	i := 0
+	defer func() { g.tick(i, n) }()
+	for ; i < n; i++ {
+		g.tick(i, n)
+		if err := cancelled(ctx, &rep.GenReport); err != nil {
+			return rep, err
+		}
 		sc, err := s.Next()
 		if err != nil {
 			return rep, err

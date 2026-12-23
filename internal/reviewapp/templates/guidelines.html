@@ -4,12 +4,12 @@
 </div>
 <div class="grid-2">
 <div>
-  <form class="card" method="post" action="{{base}}/guidelines"><input type="hidden" name="kind" value="review">
+  <form class="card" method="post" action="{{base}}/guidelines">{{csrf}}<input type="hidden" name="kind" value="review">
     <div class="card-head"><h2>Reviewer guidelines</h2>{{with .Review}}<span class="sub"><span class="tag">v{{.Version}}</span> by {{.Author.Name}}</span>{{else}}<span class="sub">No version yet</span>{{end}}</div>
     <div class="card-body"><textarea name="body" style="min-height:240px" placeholder="What makes a record good enough to approve? e.g. answers must cite the policy and give exact day counts.">{{with .Review}}{{.Body}}{{end}}</textarea></div>
     <div class="card-foot row spread"><span class="small muted">Shown next to every record under review.</span><button class="primary">Publish new version</button></div>
   </form>
-  <form class="card" method="post" action="{{base}}/guidelines"><input type="hidden" name="kind" value="rubric">
+  <form class="card" method="post" action="{{base}}/guidelines">{{csrf}}<input type="hidden" name="kind" value="rubric">
     <div class="card-head"><h2>Judge rubric</h2>{{with .Rubric}}<span class="sub"><span class="tag">v{{.Version}}</span> by {{.Author.Name}}</span>{{else}}<span class="sub">Using the built-in default</span>{{end}}</div>
     <div class="card-body"><textarea name="body" class="mono" style="min-height:200px">{{with .Rubric}}{{.Body}}{{else}}{{.DefaultRubric}}{{end}}</textarea></div>
     <div class="card-foot row spread"><span class="small muted">Records are re-scored on the next <code>ft quality run</code>.</span><button class="primary">Publish new version</button></div>
@@ -20,7 +20,7 @@
     <div class="card-head"><h2>Suggested additions</h2><span class="tag {{if .Suggestions}}accent{{end}}">{{len .Suggestions}} pending</span></div>
     {{range $i, $s := .Suggestions}}<div class="card-body"{{if $i}} style="border-top:1px solid var(--line)"{{end}}>
       <div style="color:var(--fg)">{{$s.Addition}}</div><div class="small muted" style="margin-top:4px">{{$s.Evidence}} · {{$s.Author}}</div>
-      <div class="row" style="margin-top:10px"><form method="post" action="{{base}}/suggestions/{{$s.ID}}/accept"><button class="primary sm">Add to guidelines</button></form><form method="post" action="{{base}}/suggestions/{{$s.ID}}/reject"><button class="sm ghost">Dismiss</button></form></div>
+      <div class="row" style="margin-top:10px"><form method="post" action="{{base}}/suggestions/{{$s.ID}}/accept">{{csrf}}<button class="primary sm">Add to guidelines</button></form><form method="post" action="{{base}}/suggestions/{{$s.ID}}/reject">{{csrf}}<button class="sm ghost">Dismiss</button></form></div>
     </div>{{else}}<div class="card-body small muted">None. The agent suggests rules after reviewers repeat the same kind of correction (<code>ft agent suggest-guideline</code>).</div>{{end}}
   </div>
   <div class="card">

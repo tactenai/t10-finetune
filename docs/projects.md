@@ -77,6 +77,19 @@ Your own name goes in `ft.local.yaml` (in the workspace for every project, or in
 
 The list prevents mistakes, not attacks: the app runs on localhost for a few trusted reviewers and has no login.
 
+## Operators
+
+The same `ft.yaml` lists who may run operations from the review app:
+
+```yaml
+reviewers: [felix, wang-li]
+operators: [felix]
+```
+
+In the app, only operators see and use the actions that write files, build or export datasets, change the registry, generate worlds or start jobs (generation, quality runs, evals, run submission). Anyone else gets *Only operators can do this*, with this project's operators listed. Reviewers who aren't operators keep their review actions and every read-only page.
+
+With no list (or `operators: []`), nobody can use the app's operator actions, and the app behaves as before. `ft project show` prints the list. The CLI doesn't check it: whoever runs `ft` in a terminal can already run every command.
+
 ## Review app
 
 `bin/ft review serve` at the workspace root serves every project. The home page lists the projects you review with their queue, flagged records, approvals this week and coverage gaps; each project lives under `/p/<name>/`, with its name and a switcher in the sidebar. If you review only one project, the app opens it directly. `bin/ft --project sales review serve` serves only `sales`. See [review.md](review.md).
@@ -114,3 +127,26 @@ restart the review app with `ft --project order-management review serve` (or `ft
 It copies everything to `backups/pre-project-<time>/`, moves `ft.yaml`, `ft.local.yaml`, `configs/`, `data/`, `runs/` and `registry/` into `projects/NAME/`, marks the store, checks every dataset version's hash and compares every registered run's lineage before and after. Record, dataset and run hashes don't change. To undo it, move the backup's files back to the root.
 
 3. Restart the review app.
+
+## Jobs
+
+Commands that run long or cost money are recorded as jobs in the project's store, beside the jobs the review app runs:
+- generation (`ft source generate …`, `ft source distill`);
+- `ft quality run` and `ft quality cross-check`;
+- `ft agent bulk start|continue`;
+- `ft eval run` and `ft round start`;
+- `ft run submit|resubmit|cancel`.
+
+A command prints as it always has, and its job's log gets the same lines. It is refused while another job changes the same thing, and the refusal names that job and who started it:
+- the same run (an evaluation, a cancel, a resubmit);
+- the same world, for generation;
+- the same task set, for rounds;
+- or one quality pass at a time per project (a quality run or a cross-check).
+
+```sh
+ft job list              # newest first; jobs whose process is gone show as interrupted
+ft job show job_8f3a…    # inputs, state, who started it, cost, result and log
+ft job cancel job_8f3a…  # a queued job at once; a running one at its next item
+```
+
+A cancelled job keeps what it made before it stopped, as the spend limit does. `ft review serve` runs the jobs started from the app, one at a time. When it stops, it asks a running job to stop and waits up to 10 seconds. A job that is still running then shows as interrupted the next time the app starts; nothing resumes it by itself.

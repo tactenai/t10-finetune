@@ -36,17 +36,27 @@ type BatchModel interface {
 	GenerateBatch(ctx context.Context, prompts [][]llm.Message, s Settings) ([]string, error)
 }
 
-func generateAll(ctx context.Context, m Model, prompts [][]llm.Message, s Settings) ([]string, error) {
+// generateAll asks m for every prompt, calling tick after each (after the whole batch for a
+// batch model). It stops between prompts when ctx is done.
+func generateAll(ctx context.Context, m Model, prompts [][]llm.Message, s Settings, tick func(n int)) ([]string, error) {
 	if b, ok := m.(BatchModel); ok {
-		return b.GenerateBatch(ctx, prompts, s)
+		out, err := b.GenerateBatch(ctx, prompts, s)
+		if err == nil {
+			tick(len(prompts))
+		}
+		return out, err
 	}
 	out := make([]string, len(prompts))
 	for i, p := range prompts {
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
 		t, err := m.Generate(ctx, p, s)
 		if err != nil {
 			return nil, fmt.Errorf("example %d: %w", i, err)
 		}
 		out[i] = t
+		tick(1)
 	}
 	return out, nil
 }
@@ -178,6 +188,9 @@ type Runner struct {
 	OutDir string
 	// SanityOnly allows an empty test set (rollout mode: the tasks are the test).
 	SanityOnly bool
+	// Progress, when set, is told after each output how many of the total (every example,
+	// for both models) are done.
+	Progress func(done, total int)
 }
 
 // Run generates outputs for both models on the test examples and the sanity set, scores
@@ -198,11 +211,19 @@ func (r *Runner) Run(ctx context.Context, runID string, test, sanity []Example) 
 	for i, ex := range all {
 		prompts[i] = ex.Prompt
 	}
-	base, err := generateAll(ctx, r.Base, prompts, s)
+	done, total := 0, 2*len(prompts)
+	tick := func(n int) {
+		done += n
+		if r.Progress != nil {
+			r.Progress(done, total)
+		}
+	}
+	tick(0)
+	base, err := generateAll(ctx, r.Base, prompts, s, tick)
 	if err != nil {
 		return nil, fmt.Errorf("base model: %w", err)
 	}
-	tuned, err := generateAll(ctx, r.Tuned, prompts, s)
+	tuned, err := generateAll(ctx, r.Tuned, prompts, s, tick)
 	if err != nil {
 		return nil, fmt.Errorf("tuned model: %w", err)
 	}
@@ -420,6 +441,26 @@ type Decision struct {
 	Promote bool     `json:"promote"`
 	Verdict string   `json:"verdict"` // "promote" or "reject"
 	Reasons []string `json:"reasons"`
+	// Checks are the reasons with each rule's outcome (results saved before them have none).
+	Checks []Check `json:"checks,omitempty"`
+}
+
+// Check is one gate rule's outcome, with its numbers.
+type Check struct {
+	Status string `json:"status"` // passed, failed or unchecked
+	Text   string `json:"text"`
+}
+
+// The gate's checks: each adds a reason; a failed one stops the promotion.
+func (d *Decision) pass(text string) { d.add("passed", text) }
+func (d *Decision) note(text string) { d.add("unchecked", text) }
+func (d *Decision) fail(text string) {
+	d.Promote = false
+	d.add("failed", text)
+}
+func (d *Decision) add(status, text string) {
+	d.Reasons = append(d.Reasons, text)
+	d.Checks = append(d.Checks, Check{Status: status, Text: text})
 }
 
 // Decide applies the gate rule.
@@ -431,18 +472,15 @@ func Decide(res *Results, g Gate) Decision {
 	} else if res.Agent != nil {
 		decideAgent(res.Agent, g, &d)
 	} else if !ok || t.N == 0 {
-		d.Promote = false
-		d.Reasons = append(d.Reasons, fmt.Sprintf("no %s results on the test split", g.Metric))
+		d.fail(fmt.Sprintf("no %s results on the test split", g.Metric))
 	} else if t.Delta() < g.MinImprovement-1e-9 {
-		d.Promote = false
-		d.Reasons = append(d.Reasons, fmt.Sprintf("%s: tuned %.3f vs base %.3f (%+.3f) is short of the required +%.3f by %.3f",
+		d.fail(fmt.Sprintf("%s: tuned %.3f vs base %.3f (%+.3f) is short of the required +%.3f by %.3f",
 			g.Metric, t.Tuned, t.Base, t.Delta(), g.MinImprovement, g.MinImprovement-t.Delta()))
 	} else {
-		d.Reasons = append(d.Reasons, fmt.Sprintf("%s: tuned %.3f vs base %.3f (%+.3f, required +%.3f)", g.Metric, t.Tuned, t.Base, t.Delta(), g.MinImprovement))
+		d.pass(fmt.Sprintf("%s: tuned %.3f vs base %.3f (%+.3f, required +%.3f)", g.Metric, t.Tuned, t.Base, t.Delta(), g.MinImprovement))
 	}
 	if len(res.Sanity) == 0 {
-		d.Promote = false
-		d.Reasons = append(d.Reasons, "no sanity-set results: regression could not be checked")
+		d.fail("no sanity-set results: regression could not be checked")
 	}
 	names := make([]string, 0, len(res.Sanity))
 	for k := range res.Sanity {
@@ -452,10 +490,9 @@ func Decide(res *Results, g Gate) Decision {
 	for _, k := range names {
 		s := res.Sanity[k]
 		if drop := -s.Delta(); drop > g.MaxSanityDrop+1e-9 {
-			d.Promote = false
-			d.Reasons = append(d.Reasons, fmt.Sprintf("sanity %s: tuned %.3f vs base %.3f drops %.3f, more than the allowed %.3f (possible forgetting)", k, s.Tuned, s.Base, drop, g.MaxSanityDrop))
+			d.fail(fmt.Sprintf("sanity %s: tuned %.3f vs base %.3f drops %.3f, more than the allowed %.3f (possible forgetting)", k, s.Tuned, s.Base, drop, g.MaxSanityDrop))
 		} else {
-			d.Reasons = append(d.Reasons, fmt.Sprintf("sanity %s: tuned %.3f vs base %.3f (allowed drop %.3f)", k, s.Tuned, s.Base, g.MaxSanityDrop))
+			d.pass(fmt.Sprintf("sanity %s: tuned %.3f vs base %.3f (allowed drop %.3f)", k, s.Tuned, s.Base, g.MaxSanityDrop))
 		}
 	}
 	d.Verdict = "reject"

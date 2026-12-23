@@ -1,24 +1,33 @@
 package main
 
 import (
-	"path/filepath"
-	"t10-finetune/internal/artifacts"
-	"t10-finetune/internal/harness"
-
+	"cmp"
+	"context"
 	"fmt"
+	"io"
 	"net"
 	"net/http"
+	"os"
+	"os/signal"
+	"path/filepath"
 	"strconv"
 	"strings"
-	"t10-finetune/internal/workspace"
+	"syscall"
 	"time"
 
 	"github.com/spf13/cobra"
 
+	"t10-finetune/internal/artifacts"
 	"t10-finetune/internal/curation"
+	"t10-finetune/internal/harness"
+	"t10-finetune/internal/jobs"
+	"t10-finetune/internal/llm"
+	"t10-finetune/internal/ops"
+	"t10-finetune/internal/providers"
 	"t10-finetune/internal/quality"
 	"t10-finetune/internal/reviewapp"
 	"t10-finetune/internal/salesreview"
+	"t10-finetune/internal/workspace"
 )
 
 func newReviewCmd() *cobra.Command {
@@ -36,14 +45,16 @@ selected, every project is served under /p/<name>/ with a projects home page at 
 			var handler http.Handler
 			var who curation.Author
 			var urls []string
+			var served []jobs.LocalProject
 			if project.Legacy() && !hasProjects(project.Root) {
 				// Single-project root layout: one app at /.
-				srv, closeFn, err := projectReviewServer(cmd, "", project.Dir)
+				srv, lp, closeFn, err := projectReviewServer(cmd, "", project.Dir)
 				if err != nil {
 					return err
 				}
 				defer closeFn()
 				handler, who, urls = srv, srv.Reviewer, []string{"/"}
+				served = append(served, lp)
 			} else {
 				names := []string{project.Name}
 				if project.Name == "" {
@@ -54,12 +65,13 @@ selected, every project is served under /p/<name>/ with a projects home page at 
 				}
 				servers := map[string]*reviewapp.Server{}
 				for _, n := range names {
-					srv, closeFn, err := projectReviewServer(cmd, n, filepath.Join(project.Root, workspace.ProjectsDir, n))
+					srv, lp, closeFn, err := projectReviewServer(cmd, n, filepath.Join(project.Root, workspace.ProjectsDir, n))
 					if err != nil {
 						return fmt.Errorf("project %s: %w", n, err)
 					}
 					defer closeFn()
 					servers[n] = srv
+					served = append(served, lp)
 					who = srv.Reviewer
 					urls = append(urls, "/p/"+n+"/")
 				}
@@ -79,12 +91,18 @@ selected, every project is served under /p/<name>/ with a projects home page at 
 					fmt.Fprintf(out, "  %s  http://%s%s\n", strings.Trim(strings.TrimPrefix(u, "/p/"), "/"), ln.Addr(), u)
 				}
 			}
-			return serveReview(ln, handler)
+			// Every request, static files included, passes the loopback Host and CSRF checks.
+			fake, _ := cmd.Flags().GetBool("fake")
+			host, _ := os.Hostname()
+			runner := &jobs.LocalRunner{Projects: served, ID: fmt.Sprintf("serve:%s:%d", host, os.Getpid()), Fake: fake,
+				Logf: func(format string, a ...any) { fmt.Fprintf(out, format+"\n", a...) }}
+			guarded := reviewapp.Guard(handler, ln.Addr())
+			return serveWithJobs(cmd.Context(), out, runner, func() error { return serveReview(ln, guarded) })
 		},
 	}
 	serve.Flags().StringVar(&addr, "addr", "127.0.0.1:8377", "listen address (keep it on localhost: there is no login)")
 	cmd.PersistentFlags().StringVar(&qualityConfigPath, "quality-config", defaultQualityConfig, "quality settings (rules, evaluation sets, low score, audit rate)")
-	serve.Flags().Bool("fake", false, "use the offline dry-run model for the agent panel")
+	serve.Flags().Bool("fake", false, "use the offline dry-run model for the agent panel and every job: no keys, no cost")
 	serve.Flags().Bool("no-agent", false, "hide the agent panel")
 	var reason string
 	decide := func(use, short string, to curation.State) *cobra.Command {
@@ -182,10 +200,11 @@ const defaultQualityConfig = "configs/quality.yaml"
 
 // projectReviewServer opens one project's store and settings (from dir, without changing
 // directory, so several projects can be served together) and builds its review app.
-func projectReviewServer(cmd *cobra.Command, name, dir string) (*reviewapp.Server, func(), error) {
+func projectReviewServer(cmd *cobra.Command, name, dir string) (*reviewapp.Server, jobs.LocalProject, func(), error) {
+	var none jobs.LocalProject
 	cfg, err := loadConfigIn(dir)
 	if err != nil {
-		return nil, nil, err
+		return nil, none, nil, err
 	}
 	storePath, _ := cmd.Flags().GetString("store")
 	if !filepath.IsAbs(storePath) {
@@ -193,7 +212,7 @@ func projectReviewServer(cmd *cobra.Command, name, dir string) (*reviewapp.Serve
 	}
 	st, err := curation.OpenProject(storePath, name)
 	if err != nil {
-		return nil, nil, err
+		return nil, none, nil, err
 	}
 	st.SetReviewers(cfg.Reviewers)
 	st.SetOperators(cfg.Operators)
@@ -201,28 +220,31 @@ func projectReviewServer(cmd *cobra.Command, name, dir string) (*reviewapp.Serve
 	who, err := cfg.reviewer()
 	if err != nil {
 		closeFn()
-		return nil, nil, err
+		return nil, none, nil, err
 	}
 	qc, err := loadQualityConfigIn(dir, qualityConfigPath)
 	if err != nil {
 		closeFn()
-		return nil, nil, err
+		return nil, none, nil, err
 	}
 	a := &app{cfg: cfg, store: st, out: cmd.OutOrStdout(), in: cmd.InOrStdin()}
 	ag, err := reviewAgent(cmd, a)
 	if err != nil {
 		closeFn()
-		return nil, nil, err
+		return nil, none, nil, err
 	}
 	srv, err := reviewapp.New(st, who, qc, ag)
 	if err != nil {
 		closeFn()
-		return nil, nil, err
+		return nil, none, nil, err
 	}
 	srv.DatasetsDir, _ = artifacts.Local{Root: dir}.Dir("", "", artifacts.Datasets)
+	srv.Dir = dir
 	if ex := salesreview.For(qc); ex != nil {
 		srv.Extraction = ex
 	}
+	fakeJobs, _ := cmd.Flags().GetBool("fake")
+	srv.Jobs = &reviewapp.LocalJobs{Fake: fakeJobs, Needs: jobNeeds(cfg, dir)}
 	if noAgent, _ := cmd.Flags().GetBool("no-agent"); !noAgent {
 		fake, _ := cmd.Flags().GetBool("fake")
 		if g, err := regeneratorIn(dir, cfg, qc, fake); err != nil {
@@ -231,7 +253,7 @@ func projectReviewServer(cmd *cobra.Command, name, dir string) (*reviewapp.Serve
 			srv.Regen = g
 		}
 	}
-	return srv, closeFn, nil
+	return srv, jobs.LocalProject{Name: name, Dir: dir, Store: st, Env: jobEnv(name, cfg, st)}, closeFn, nil
 }
 
 func labelFor(name string) string {
@@ -260,4 +282,64 @@ var listenReview = net.Listen
 var serveReview = func(ln net.Listener, h http.Handler) error {
 	hs := &http.Server{Handler: h, ReadHeaderTimeout: 10 * time.Second}
 	return hs.Serve(ln)
+}
+
+// jobEnv builds a served project's environment for the jobs `review serve` runs. The runner
+// runs them in the project's folder, so the paths are the project's relative paths, as the CLI
+// has them in a project.
+func jobEnv(name string, cfg *Config, st *curation.Store) func(*curation.Job, bool, func(float64)) (*ops.Env, error) {
+	return func(_ *curation.Job, fake bool, spent func(float64)) (*ops.Env, error) {
+		e := &ops.Env{Store: st, Project: name, RegistryDir: defaultRegistryDir, Provider: providers.New}
+		e.Quality = func(path string) (quality.Config, error) {
+			if path == "" {
+				path = defaultQualityConfig
+			}
+			return loadQualityConfig(path)
+		}
+		e.Client = func(role string) (*llm.Client, error) {
+			c, err := cfg.client(role, fake, 0)
+			if err != nil {
+				return nil, err
+			}
+			c.Record = func(purpose string, r llm.Result) {
+				st.RecordLLMCall(context.Background(), purpose, r.Model, r.PromptVersion, r.CostUSD)
+				spent(r.CostUSD)
+			}
+			return c, nil
+		}
+		e.AgentModel = func(role string, limit float64) (harness.Model, *llm.Budget, error) {
+			return cfg.agentModel(role, fake, limit)
+		}
+		return e, nil
+	}
+}
+
+// jobsStopWait is how long stopping `review serve` waits for a running job to stop.
+var jobsStopWait = 10 * time.Second
+
+// serveWithJobs serves the app and runs its jobs until serve returns or the process is asked
+// to stop. Then it asks the running job to stop at its next item and waits up to 10 s; a job
+// still running is named, and the next start marks it interrupted.
+func serveWithJobs(ctx context.Context, out io.Writer, r *jobs.LocalRunner, serve func() error) error {
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	ctx, stop := signal.NotifyContext(ctx, os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	runCtx, cancel := context.WithCancel(ctx)
+	done := make(chan struct{})
+	go func() { r.Run(runCtx); close(done) }()
+	errc := make(chan error, 1)
+	go func() { errc <- serve() }()
+	var err error
+	select {
+	case err = <-errc:
+	case <-ctx.Done():
+		fmt.Fprintln(out, "stopping")
+	}
+	cancel()
+	if j := r.Stop(done, jobsStopWait); j != nil {
+		fmt.Fprintf(out, "job %s (%s in %s) is still running; it will show as interrupted when the app starts again\n", j.ID, j.Kind, cmp.Or(j.Project, "this project"))
+	}
+	return err
 }

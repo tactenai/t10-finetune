@@ -9,6 +9,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"t10-finetune/internal/ops"
 	"t10-finetune/internal/registry"
 )
 
@@ -16,18 +17,9 @@ var defaultRegistryDir = artifacts.Registry.Rel()
 
 // register writes (or refreshes) the registry record for a run.
 func register(cmd *cobra.Command, runsDir, runID string) error {
-	r, err := registry.FromRun(runsDir, runID)
-	if err != nil {
-		return err
-	}
-	if err := workspace.CheckProject("run", r.RunID, r.Project, project.Name); err != nil {
-		return err
-	}
-	if err := registry.Save(defaultRegistryDir, r); err != nil {
-		return err
-	}
-	fmt.Fprintf(cmd.OutOrStdout(), "registered %s in %s/\n", runID, defaultRegistryDir)
-	return nil
+	e := cliEnv(cmd)
+	e.RunOptions.RunsDir = runsDir
+	return ops.Register(e, runID)
 }
 
 func newRegistryCmd() *cobra.Command {

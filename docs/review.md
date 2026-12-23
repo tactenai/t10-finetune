@@ -25,6 +25,16 @@ Review app for alice at http://127.0.0.1:8377 (Ctrl-C to stop)
 
 Open that address. The app only listens on localhost. Don't expose it: anyone who can reach it can approve records as you.
 
+### What the app accepts
+
+The app has no login, so it checks every request instead:
+
+- **Local addresses only.** It answers only when the browser asks for `127.0.0.1`, `localhost` or `[::1]` with the port it's serving on. Any other name gets `421 Misdirected Request` and an empty page, even when that name resolves to your machine. This stops a website from renaming itself to 127.0.0.1 to reach the app (DNS rebinding). Open the app at the address `ft review serve` prints. A LAN address or a host alias won't work.
+- **A token on every change.** Each time the app starts, it makes a random token and puts it in every form and every in-page request. A change (approve, edit, publish and so on) without that token is refused with 403, and nothing changes. This also refuses a change from a tab opened before the app restarted: the page says *This page is out of date*. Reload it and try again.
+- **Its own pages only.** A change that a browser marks as coming from another site is refused with 403, token or not.
+
+Scripts that post to the app without the token are refused too. Use the `ft` commands instead, such as `ft review approve`. The app trusts the machine: another user or process on the same computer can still open its pages.
+
 `ft --project sales review serve` serves only `sales`. To try the app on demo data first, run `make seed` (it fills the `order-management` project).
 
 ### Projects
@@ -86,6 +96,49 @@ Shortcuts are ignored while you type in a field.
 ## 7. Report
 
 **Report** shows the same numbers as `ft quality report`: counts, score distribution, category coverage against targets, and the audit-sample rejection rate.
+
+## 8. Runs, registry, sales and checks
+
+Under **Models**, every reviewer can see the project's runs and models. What these pages show is what the matching CLI commands print, read from the same files.
+
+**Runs** lists the fine-tuning runs, newest first, with their state as last polled (`ft run list`). A run's page shows:
+- the provider job and the dataset version it trained on;
+- the evaluation's metrics, base and tuned side by side: chat metrics, rollouts, or mutation F1 per pack with held-out packs marked;
+- the gold files with their SHA-256 and item counts;
+- the gate's decision with every rule marked passed, failed or unchecked, with its numbers;
+- the manifest.
+
+![A rejected sales extractor: mutation F1 passed, the held-out pack meddicc-demo failed at 0.300 against a floor of 0.450, and the per-pack table marks it held out](images/review-run.png)
+
+Evaluations from before rules were marked list their reasons without the passed and failed marks.
+
+**Registry** lists the registered runs, with **Promoted** for those the gate promoted (`ft registry promoted`). A model's page traces its lineage, as `ft registry lineage` does:
+- the run and provider job;
+- the dataset version and every run trained on it;
+- the reviewers who approved its training records and the guideline versions they approved under;
+- any self-training rounds that contributed;
+- the records themselves, linked.
+
+![A model's lineage: run, provider job ftjob-1, dataset version approved by alice, F1 per pack and the gold files with their hashes](images/review-lineage.png)
+
+**Sales** appears in projects with sales packs. It shows:
+- the 12 intents and their tiers (`ft sales intents`);
+- each pack's check result (`ft sales pack check`);
+- the project's worlds.
+
+![The Sales page: the 12 intents with their tiers, and both packs checking out, with the held-out marker of c74111](images/review-sales.png)
+
+A world's page shows the world as of a time you choose: accounts, deals with their roles, the people known by then with their aliases, the collisions, and the ledger. It renders the same snapshot the sales sandbox serves at that time, so people met and records written later are absent, and a correction shows the record it corrects.
+
+![World train-c74111-1 as of 2026-11-02: its collisions, accounts and deals](images/review-world.png)
+
+**Checks** run the CLI's checks and show their findings, with what the command prints:
+- a dataset version's page links to **Validate** (`ft data validate`);
+- the Sales page links to the gold files, each with **Check** (`ft gold check`). A gold item naming someone who isn't in its snapshot is listed with `unknown_entity`.
+
+## 9. Jobs and operating the project
+
+**Jobs** lists long and paid work, started here or by the CLI, and **Operate** gives the project's operators its actions: build, export, gold files, worlds, imports and the registry. [web-operations.md](web-operations.md) maps every CLI command to its page.
 
 ## Agent help
 

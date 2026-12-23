@@ -52,8 +52,8 @@ func TestProgressIsAWholeLine(t *testing.T) {
 	for _, p := range []string{"run run-1: pending (provider: queued", ", job ft-2", ")\n", "  next "} {
 		l.Write([]byte(p))
 	}
-	if l.last != "run run-1: pending (provider: queued, job ft-2)" {
-		t.Fatalf("%q", l.last)
+	if l.Last() != "run run-1: pending (provider: queued, job ft-2)" {
+		t.Fatalf("%q", l.Last())
 	}
 }
 

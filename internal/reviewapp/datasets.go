@@ -54,6 +54,9 @@ func (s *Server) datasetsDir() string {
 	if s.DatasetsDir != "" {
 		return s.DatasetsDir
 	}
+	if s.Dir != "" {
+		return s.in(artifacts.Datasets.Rel())
+	}
 	return artifacts.Datasets.Rel()
 }
 

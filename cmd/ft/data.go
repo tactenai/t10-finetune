@@ -3,11 +3,9 @@ package main
 import (
 	"fmt"
 	"os"
-	"path/filepath"
 	"t10-finetune/internal/artifacts"
 	"t10-finetune/internal/catalog"
 	"t10-finetune/internal/ops"
-	"t10-finetune/internal/sourcing"
 	"t10-finetune/internal/workspace"
 
 	"github.com/spf13/cobra"
@@ -47,23 +45,8 @@ func newDataCmd() *cobra.Command {
 		Args:  cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			root, _ := cmd.Flags().GetString("root")
-			v, err := resolveDataset(root, args[0])
-			if err != nil {
-				return err
-			}
-			issues, err := v.Validate(datasets.ValidateOptions{MaxTokens: maxTokens})
-			if err != nil {
-				return err
-			}
-			out := cmd.OutOrStdout()
-			for _, is := range issues {
-				fmt.Fprintf(out, "%s %s: %s\n", is.Split, is.RecordID, is.Problem)
-			}
-			if len(issues) > 0 {
-				return fmt.Errorf("%d issues in %s", len(issues), v.Manifest.Version)
-			}
-			fmt.Fprintf(out, "%s is valid\n", v.Manifest.Version)
-			return nil
+			_, err := ops.ValidateDataset(cliEnv(cmd), ops.ValidateInput{Root: root, Version: args[0], MaxTokens: maxTokens})
+			return err
 		},
 	}
 	validate.Flags().IntVar(&maxTokens, "max-tokens", 4096, "maximum tokens per example for the target model (0 = no limit)")
@@ -76,45 +59,8 @@ func newDataCmd() *cobra.Command {
 		Args:  cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			root, _ := cmd.Flags().GetString("root")
-			v, err := resolveDataset(root, args[0])
-			if err != nil {
-				return err
-			}
-			issues, err := v.Validate(datasets.ValidateOptions{MaxTokens: maxTokens})
-			if err != nil {
-				return err
-			}
-			if len(issues) > 0 {
-				return fmt.Errorf("%d validation issues; run `ft data validate %s`", len(issues), v.Manifest.Version)
-			}
-			out := cmd.OutOrStdout()
-			findings, err := v.CheckUpload(allowSensitive)
-			for _, f := range findings {
-				for _, m := range f.Matches {
-					fmt.Fprintf(out, "sensitive: %s %s: %s %s\n", f.Split, f.RecordID, m.Name, m.Match)
-				}
-			}
-			if err != nil {
-				return err
-			}
-			e, err := datasets.GetExporter(format)
-			if err != nil {
-				return err
-			}
-			dir := outDir
-			if dir == "" {
-				dir = filepath.Join(artifacts.Exports.Rel(), v.Manifest.Version)
-			}
-			res, err := v.Export(e, dir)
-			if err != nil {
-				return err
-			}
-			for _, sp := range []string{datasets.Train, datasets.Val} {
-				if p := res.Files[sp]; p != "" {
-					fmt.Fprintf(out, "%s: %s (%d records)\n", sp, p, res.Counts[sp])
-				}
-			}
-			return nil
+			_, err := ops.ExportDataset(cliEnv(cmd), ops.ExportInput{Root: root, Version: args[0], Format: format, OutDir: outDir, AllowSensitive: allowSensitive, MaxTokens: maxTokens})
+			return err
 		},
 	}
 	export.Flags().StringVar(&format, "format", "openai-chat", "export format")
@@ -155,12 +101,8 @@ func newDataCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			p, err := a.store.Backup(cmd.Context(), backupDir)
-			if err != nil {
-				return err
-			}
-			fmt.Fprintf(a.out, "backed up to %s\n", p)
-			return nil
+			_, err = ops.Backup(cmd.Context(), a.env(cmd), backupDir)
+			return err
 		},
 	}
 	backup.Flags().StringVar(&backupDir, "dir", artifacts.Backups.Rel(), "backup directory")
@@ -235,16 +177,6 @@ messages, the "chosen" and "rejected" continuations, and who decided.`,
 			if err != nil {
 				return err
 			}
-			var states []curation.State
-			for _, st := range recStates {
-				if !curation.State(st).Valid() {
-					return fmt.Errorf("unknown state %q", st)
-				}
-				states = append(states, curation.State(st))
-			}
-			if project.Name == "" {
-				return fmt.Errorf("records can only be moved between named projects: run `ft project migrate NAME` first")
-			}
 			w := a.out
 			if recOut != "" && recOut != "-" {
 				f, err := os.Create(recOut)
@@ -254,7 +186,7 @@ messages, the "chosen" and "rejected" continuations, and who decided.`,
 				defer f.Close()
 				w = f
 			}
-			n, err := sourcing.ExportRecords(cmd.Context(), a.store, project.Name, states, w)
+			n, err := ops.ExportRecords(cmd.Context(), a.env(cmd), recStates, w)
 			if err != nil {
 				return err
 			}
@@ -304,16 +236,4 @@ messages, the "chosen" and "rejected" continuations, and who decided.`,
 	reindex.Flags().BoolVar(&check, "check", false, "list where the index and the files disagree, and change nothing")
 	cmd.AddCommand(build, validate, export, list, backup, restore, prefs, records, reindex, newGoldCmd())
 	return cmd
-}
-
-// resolveDataset finds a dataset version, refusing one built in another project.
-func resolveDataset(root, ref string) (*datasets.Version, error) {
-	v, err := datasets.Resolve(root, ref)
-	if err != nil {
-		return nil, err
-	}
-	if err := workspace.CheckProject("dataset", v.Manifest.Version, v.Manifest.Project, project.Name); err != nil {
-		return nil, err
-	}
-	return v, nil
 }

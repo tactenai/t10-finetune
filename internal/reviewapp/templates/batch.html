@@ -6,8 +6,8 @@
     {{if .Model}}<p>{{.Model}}</p>{{end}}
   </div>
   {{if .Pending}}<div class="row">
-    <form method="post" action="{{base}}/batches/{{.ID}}/reject-all"><button>Reject all pending</button></form>
-    <form method="post" action="{{base}}/batches/{{.ID}}/accept-all"><button class="primary">Accept all {{.Pending}} pending</button></form>
+    <form method="post" action="{{base}}/batches/{{.ID}}/reject-all">{{csrf}}<button>Reject all pending</button></form>
+    <form method="post" action="{{base}}/batches/{{.ID}}/accept-all">{{csrf}}<button class="primary">Accept all {{.Pending}} pending</button></form>
   </div>{{end}}
 </div>
 
@@ -27,8 +27,8 @@
     {{if .Session}}{{template "timeline" .Session}}<details style="margin-top:10px"><summary class="small muted">Show as a diff</summary>{{template "diff" .Diff}}</details>{{else}}{{template "diff" .Diff}}{{end}}
   </div>
   {{if eq .Status "pending"}}<div class="card-foot"><div class="row">
-    <form method="post" action="{{base}}/proposals/{{.ID}}/accept"><input type="hidden" name="back" value="/batches/{{.BatchID}}"><button class="primary">Accept</button></form>
-    <form method="post" action="{{base}}/proposals/{{.ID}}/reject"><input type="hidden" name="back" value="/batches/{{.BatchID}}"><button>Reject</button></form>
+    <form method="post" action="{{base}}/proposals/{{.ID}}/accept">{{csrf}}<input type="hidden" name="back" value="/batches/{{.BatchID}}"><button class="primary">Accept</button></form>
+    <form method="post" action="{{base}}/proposals/{{.ID}}/reject">{{csrf}}<input type="hidden" name="back" value="/batches/{{.BatchID}}"><button>Reject</button></form>
   </div></div>{{end}}
 </div>{{end}}
 {{end}}{{template "foot"}}

@@ -1,20 +1,16 @@
 package tunemodule
 
 import (
-	"bytes"
 	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
-	"maps"
 	"math"
 	"os"
 	"path"
 	"path/filepath"
-	"reflect"
 	"regexp"
-	"slices"
 	"strconv"
 	"strings"
 	"unicode/utf8"
@@ -22,6 +18,7 @@ import (
 	"t10-finetune/internal/artifacts"
 	"t10-finetune/internal/curation"
 	"t10-finetune/internal/datasets"
+	"t10-finetune/internal/jobs"
 	"t10-finetune/internal/ops"
 	"t10-finetune/internal/projectcfg"
 	"t10-finetune/internal/runs"
@@ -171,7 +168,7 @@ type jobScope struct {
 	Dir      string // the project's folder on the artifact volume
 }
 
-// jobKind is one kind of job.
+// jobKind is one kind of job: the shared kind (internal/jobs), checked against a jobScope.
 type jobKind struct {
 	// fields are the input fields the kind accepts.
 	fields []string
@@ -187,98 +184,21 @@ type jobKind struct {
 
 // newKind makes a kind whose inputs are defaults overlaid with what was given.
 func newKind[T any](defaults T, check func(context.Context, jobScope, T) error, run func(context.Context, jobScope, *ops.Env, T) (any, error)) jobKind {
-	given, kept := jsonFields(reflect.TypeFor[T]())
-	k := jobKind{fields: given, defaults: map[string]any{}}
-	if b, err := json.Marshal(defaults); err == nil {
-		json.Unmarshal(b, &k.defaults)
-	}
-	parse := func(ctx context.Context, sc jobScope, in json.RawMessage, fields []string) (T, error) {
-		x := defaults
-		if err := decodeInputs(in, fields, &x); err != nil {
-			return x, err
-		}
-		return x, check(ctx, sc, x)
-	}
-	k.check = func(ctx context.Context, sc jobScope, in json.RawMessage) error {
-		_, err := parse(ctx, sc, in, given)
-		return err
-	}
-	k.run = func(ctx context.Context, sc jobScope, e *ops.Env, in json.RawMessage) (any, error) {
-		x, err := parse(ctx, sc, in, slices.Concat(given, kept))
-		if err != nil {
-			return nil, err
-		}
-		return run(ctx, sc, e, x)
-	}
-	return k
-}
-
-// jsonFields are the JSON names of a struct's fields, with its embedded structs' own: those a
-// person may give, and those only the service keeps in a job.
-func jsonFields(t reflect.Type) (given, kept []string) {
-	for _, f := range reflect.VisibleFields(t) {
-		name, _, _ := strings.Cut(f.Tag.Get("json"), ",")
-		switch {
-		case name == "" || name == "-":
-		case f.Tag.Get("given") == "never":
-			kept = append(kept, name)
-		default:
-			given = append(given, name)
-		}
-	}
-	slices.Sort(given)
-	return given, kept
+	k := jobs.NewKind(defaults, check, run)
+	return jobKind{fields: k.Fields, defaults: k.Defaults, check: k.Check, run: k.Run, fix: k.Fix}
 }
 
 // errInvalidInputs is for inputs a job's kind doesn't take.
-var errInvalidInputs = errors.New("invalid inputs")
+var errInvalidInputs = jobs.ErrInvalidInputs
 
-// fieldError is a problem with one input field, so a form can show it beside that field. It is
-// still the error it wraps (errInvalidInputs, or not found) for the API.
-type fieldError struct {
-	field string
-	err   error
-}
-
-func (e *fieldError) Error() string { return e.err.Error() }
-func (e *fieldError) Unwrap() error { return e.err }
+// fieldError is a problem with one input field, so a form can show it beside that field.
+type fieldError = jobs.FieldError
 
 // onField marks err, if any, as a problem with field.
-func onField(field string, err error) error {
-	if err == nil {
-		return nil
-	}
-	return &fieldError{field, err}
-}
+func onField(field string, err error) error { return jobs.OnField(field, err) }
 
 // invalid is a problem with field's value.
-func invalid(field, format string, a ...any) error {
-	return onField(field, fmt.Errorf("%w: "+format, append([]any{errInvalidInputs}, a...)...))
-}
-
-// decodeInputs reads a job's inputs into into, refusing any field but the kind's.
-func decodeInputs(in json.RawMessage, fields []string, into any) error {
-	if len(in) == 0 {
-		return nil
-	}
-	var given map[string]json.RawMessage
-	if err := json.Unmarshal(in, &given); err != nil {
-		return fmt.Errorf("%w: they must be a JSON object", errInvalidInputs)
-	}
-	var unknown []string
-	for _, name := range slices.Sorted(maps.Keys(given)) {
-		if !slices.Contains(fields, name) {
-			unknown = append(unknown, name)
-		}
-	}
-	if len(unknown) > 0 {
-		return fmt.Errorf("%w: this job doesn't take %s (it takes %s)", errInvalidInputs, strings.Join(unknown, ", "), strings.Join(fields, ", "))
-	}
-	if err := json.Unmarshal(in, into); err != nil {
-		return fmt.Errorf("%w: %v", errInvalidInputs, err)
-	}
-	return nil
-}
+func invalid(field, format string, a ...any) error { return jobs.Invalid(field, format, a...) }
 
 // ---- What a name may refer to ----
 
@@ -500,7 +420,7 @@ var JobKinds = map[string]jobKind{
 				if err := sc.run(x.From); err != nil {
 					var fe *fieldError
 					if errors.As(err, &fe) {
-						fe.field = "from"
+						fe.Field = "from"
 					}
 					return err
 				}
@@ -588,16 +508,7 @@ func withFix(k jobKind, fix func(jobScope, json.RawMessage) (json.RawMessage, er
 
 // withKey is the JSON object in with key set to v, or left out when v is nil.
 func withKey(in json.RawMessage, key string, v any) (json.RawMessage, error) {
-	var m map[string]any
-	dec := json.NewDecoder(bytes.NewReader(in))
-	dec.UseNumber()
-	if err := dec.Decode(&m); err != nil {
-		return nil, err
-	}
-	if delete(m, key); v != nil {
-		m[key] = v
-	}
-	return json.Marshal(m)
+	return jobs.WithKey(in, key, v)
 }
 
 // runKind is a kind that does one thing to one run.
@@ -614,15 +525,4 @@ func runKind(op func(context.Context, *ops.Env, string) (*runs.Manifest, error))
 }
 
 // lockFor is what a job may not run beside, in one project.
-func lockFor(kind string, inputs json.RawMessage) string {
-	if l, ok := jobLocks[kind]; ok {
-		return l
-	}
-	var x struct {
-		RunID    string `json:"run_id"`
-		From     string `json:"from"`
-		Settings string `json:"settings"`
-	}
-	json.Unmarshal(inputs, &x)
-	return kind + ":" + cmp.Or(x.RunID, x.From, x.Settings) // one per run, or per run settings
-}
+func lockFor(kind string, inputs json.RawMessage) string { return jobs.LockFor(kind, inputs) }

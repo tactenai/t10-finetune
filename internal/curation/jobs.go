@@ -43,7 +43,7 @@ type Job struct {
 }
 
 // ErrJobConflict is returned for a job whose lock another queued or running job holds.
-var ErrJobConflict = errors.New("a job of this kind is already queued or running")
+var ErrJobConflict = errors.New("a job on the same thing is already queued or running")
 
 // MaxJobLog is how many log lines a job keeps (the newest).
 const MaxJobLog = 5000
@@ -73,18 +73,34 @@ func (s *Store) CreateJob(ctx context.Context, kind, lock string, inputs, estima
 
 // CreateJobAfter queues a job as CreateJob does, recording the job it follows.
 func (s *Store) CreateJobAfter(ctx context.Context, kind, lock string, inputs, estimate any, by Author, after string) (*Job, error) {
+	return s.createJob(ctx, kind, lock, inputs, estimate, by, after, "")
+}
+
+// StartJob records a job a process runs itself (a CLI command), already running with worker
+// as its worker, under the same lock as a queued one. The process heartbeats and finishes it.
+func (s *Store) StartJob(ctx context.Context, kind, lock string, inputs any, by Author, worker string) (*Job, error) {
+	return s.createJob(ctx, kind, lock, inputs, map[string]any{}, by, "", worker)
+}
+
+func (s *Store) createJob(ctx context.Context, kind, lock string, inputs, estimate any, by Author, after, worker string) (*Job, error) {
 	id := newID("job_")
 	err := s.inTx(ctx, func(tx *Tx) error {
-		var other string
-		err := tx.QueryRowContext(ctx, `SELECT id FROM jobs WHERE @scope AND lock_key = ? AND state IN ('queued', 'running')`, lock).Scan(&other)
+		var other, otherKind, otherBy string
+		err := tx.QueryRowContext(ctx, `SELECT id, kind, started_by FROM jobs WHERE @scope AND lock_key = ? AND state IN ('queued', 'running')`, lock).Scan(&other, &otherKind, &otherBy)
 		if err == nil {
-			return fmt.Errorf("%w: %s (%s)", ErrJobConflict, other, kind)
+			return fmt.Errorf("%w: %s (%s, started by %s)", ErrJobConflict, other, otherKind, otherBy)
 		}
 		if !errors.Is(err, sql.ErrNoRows) {
 			return err
 		}
-		_, err = tx.ExecContext(ctx, `INSERT INTO jobs (@scols, id, kind, lock_key, inputs, estimate, started_by, state, created_at, after_job) VALUES (@svals, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-			id, kind, lock, mustJSON(inputs), mustJSON(estimate), by.Name, JobQueued, s.ts(), after)
+		if worker == "" {
+			_, err = tx.ExecContext(ctx, `INSERT INTO jobs (@scols, id, kind, lock_key, inputs, estimate, started_by, state, created_at, after_job) VALUES (@svals, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+				id, kind, lock, mustJSON(inputs), mustJSON(estimate), by.Name, JobQueued, s.ts(), after)
+		} else {
+			now := s.ts()
+			_, err = tx.ExecContext(ctx, `INSERT INTO jobs (@scols, id, kind, lock_key, inputs, estimate, started_by, state, created_at, after_job, worker, started_at, heartbeat_at) VALUES (@svals, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+				id, kind, lock, mustJSON(inputs), mustJSON(estimate), by.Name, JobRunning, now, after, worker, now, now)
+		}
 		if err != nil && strings.Contains(strings.ToLower(err.Error()), "unique") {
 			return fmt.Errorf("%w (%s)", ErrJobConflict, kind)
 		}

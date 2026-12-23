@@ -1,0 +1,45 @@
+{{template "head" .}}{{with .Data}}{{$m := .M}}
+<div class="page-head"><div><a class="small" href="{{base}}/runs">← Runs</a><h1>Run <code>{{$m.RunID}}</code></h1>
+<p>{{$m.Config.Name}} · {{$m.Config.BaseModel}} on {{$m.Provider}} · {{$m.Config.Method}} · submitted {{$m.SubmittedAt.Local.Format "Jan 2, 2006 15:04"}}{{if .Registered}} · <a href="{{base}}/registry/{{$m.RunID}}">registry record and lineage</a>{{end}}</p></div></div>
+<div class="grid-2">
+  <div class="card"><div class="card-head"><b>Provider job</b></div><div class="card-body small">
+    <div>State: {{template "jobstatus" $m.Job.Status}} {{with $m.Job.ProviderStatus}}<span class="muted">(provider: {{.}})</span>{{end}}</div>
+    {{with $m.Job.ID}}<div>Job: <code>{{.}}</code></div>{{end}}
+    {{with $m.Job.Message}}<div>Message: {{.}}</div>{{end}}
+    {{with $m.Result}}<div>Result: {{.Type}}{{with .ModelID}} <code>{{.}}</code>{{end}}</div>{{end}}
+    <div>Estimate: ${{printf "%.2f" $m.Estimate.USD}} · spend cap ${{printf "%.2f" $m.Config.SpendCapUSD}}</div>
+    {{if not $m.FinishedAt.IsZero}}<div>Finished {{$m.FinishedAt.Local.Format "Jan 2, 2006 15:04"}}</div>{{end}}
+    {{with $m.ReproducedFrom}}<div>Reproduces <a href="{{base}}/runs/{{.}}"><code>{{.}}</code></a></div>{{end}}
+  </div></div>
+  <div class="card"><div class="card-head"><b>Data</b></div><div class="card-body small">
+    <div>Dataset: <a href="{{base}}/datasets/{{$m.DatasetVersion}}"><code>{{$m.DatasetVersion}}</code></a></div>
+    <div>{{with $m.Stats.TrainExamples}}Train {{.}} examples · {{end}}{{with $m.ExportFormat}}export {{.}} · {{end}}seed {{$m.Config.Seed}}</div>
+    {{with $m.InputsHash}}<div>Inputs hash <code>{{short . 16}}</code>{{if $m.Replica}} · replica {{$m.Replica}}{{end}}</div>{{end}}
+  </div></div>
+</div>
+{{with .Results}}{{$res := .}}
+<div class="card"><div class="card-head"><b>Gate</b><span class="sub">{{template "verdict" (or (and .Decision .Decision.Verdict) "")}} · evaluated {{.At.Local.Format "Jan 2, 2006 15:04"}}{{if .CostUSD}} · judge ${{printf "%.4f" .CostUSD}}{{end}}</span></div>
+<div class="card-body"><ul class="checks">{{range $.Data.Checks}}<li>{{template "check" .}}</li>{{else}}<li class="muted">no decision recorded</li>{{end}}</ul></div></div>
+{{if $.Data.Metrics}}<div class="card"><div class="card-head"><b>Metrics</b><span class="sub">base <code>{{.BaseModel}}</code> and tuned <code>{{.TunedModel}}</code></span></div>
+<div class="table-wrap"><table><thead><tr><th>Set</th><th>Metric</th><th>Base</th><th>Tuned</th><th>Change</th><th>Items</th></tr></thead><tbody>
+{{range $.Data.Metrics}}<tr><td class="small">{{.Set}}</td><td>{{.Name}}</td><td>{{printf "%.3f" .Base}}</td><td>{{printf "%.3f" .Tuned}}</td><td>{{printf "%+.3f" .Delta}}</td><td class="small">{{.N}}</td></tr>{{end}}
+</tbody></table></div></div>{{end}}
+{{with .Agent}}<div class="card"><div class="card-head"><b>Rollouts</b><span class="sub">{{.Tasks}} held-out tasks × {{.Attempts}} attempts{{with .Stopped}} · stopped early: {{.}}{{end}}</span></div>
+<div class="table-wrap"><table><thead><tr><th></th><th>Rollouts</th><th>Passed</th><th>Success</th><th>Invalid calls</th><th>Disallowed calls</th><th>Mean steps</th></tr></thead><tbody>
+<tr><td>base</td><td>{{.Base.Rollouts}}</td><td>{{.Base.Passed}}</td><td>{{printf "%.3f" .Base.SuccessRate}}</td><td>{{printf "%.3f" .Base.InvalidCallRate}}</td><td>{{.Base.DisallowedCalls}}</td><td>{{printf "%.1f" .Base.MeanSteps}}</td></tr>
+<tr><td>tuned</td><td>{{.Tuned.Rollouts}}</td><td>{{.Tuned.Passed}}</td><td>{{printf "%.3f" .Tuned.SuccessRate}}</td><td>{{printf "%.3f" .Tuned.InvalidCallRate}}</td><td>{{.Tuned.DisallowedCalls}}</td><td>{{printf "%.1f" .Tuned.MeanSteps}}</td></tr>
+</tbody></table></div></div>{{end}}
+{{with $.Data.Extraction}}{{template "extraction" .}}{{end}}
+{{else}}<div class="card card-pad muted">Not evaluated yet{{if eq (print $m.Job.Status) "succeeded"}}: <code>ft eval run {{$m.RunID}}</code>{{end}}.</div>{{end}}
+<details class="card card-pad"><summary class="small">Manifest</summary><pre class="small">{{.Manifest}}</pre></details>
+{{end}}{{template "foot"}}
+{{define "extraction"}}<div class="card"><div class="card-head"><b>Mutation F1 per pack</b><span class="sub">held-out packs are only ever used for evaluation</span></div>
+<div class="table-wrap"><table><thead><tr><th>Pack</th><th>Gold items</th><th>Base F1</th><th>Tuned F1</th></tr></thead><tbody>
+<tr><td><b>{{.Training.Pack}}</b></td><td>{{.Training.Items}}</td><td>{{printf "%.3f" .Training.BaseF1}}</td><td>{{printf "%.3f" .Training.TunedF1}}</td></tr>
+{{range .Packs}}<tr><td>{{.Pack}}{{if .HeldOut}} <span class="tag warn">held out</span>{{end}}</td><td>{{.Items}}</td><td>{{printf "%.3f" .BaseF1}}</td><td>{{printf "%.3f" .TunedF1}}</td></tr>{{end}}
+</tbody></table></div>
+<div class="card-foot small muted">Guessed when it should ask: base {{printf "%.3f" .BaseGuessed}}, tuned {{printf "%.3f" .TunedGuessed}} · invalid calls: base {{printf "%.3f" .BaseInvalid}}, tuned {{printf "%.3f" .TunedInvalid}}</div></div>
+<div class="card"><div class="card-head"><b>Gold files</b></div>
+<div class="table-wrap"><table><thead><tr><th>File</th><th>Pack</th><th>Items</th><th>SHA-256</th></tr></thead><tbody>
+{{range .Gold}}<tr><td><code class="small">{{.Path}}</code></td><td>{{.Pack}} v{{.PackVersion}}{{if .HeldOut}} <span class="tag warn">held out</span>{{end}}</td><td>{{.Items}}</td><td><code class="small">{{.SHA256}}</code></td></tr>{{end}}
+</tbody></table></div></div>{{end}}

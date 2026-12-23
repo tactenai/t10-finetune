@@ -53,7 +53,10 @@ func QualityRun(ctx context.Context, e *Env, in QualityInput) error {
 			if err := e.Confirm(fmt.Sprintf("judge %d records", todo), c.EstimateJob(todo, chars/max(todo, 1)+900), c.Budget.LimitUSD); err != nil {
 				return err
 			}
-			rep, err := quality.Judge(ctx, e.Store, c, in.Rescore)
+			rep, err := quality.JudgeWith(ctx, e.Store, c, quality.JudgeOptions{Rescore: in.Rescore, Progress: e.Progress})
+			if rep != nil && rep.Stopped == "cancelled" {
+				fmt.Fprintf(e.Out, "judged %d records before being cancelled; their scores are kept\n", rep.Scored)
+			}
 			if err != nil {
 				return err
 			}

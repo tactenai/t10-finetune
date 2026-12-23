@@ -51,6 +51,25 @@ type Generator struct {
 	Client *llm.Client
 	// Instructions are extra guidance appended to every prompt (e.g. from a sourcing config).
 	Instructions string
+	// Progress, when set, is told after each item how many of the total are done.
+	Progress func(done, total int)
+}
+
+// tick reports progress after an item.
+func (g *Generator) tick(done, total int) {
+	if g.Progress != nil {
+		g.Progress(done, total)
+	}
+}
+
+// cancelled stops between items when ctx is done: what was made so far is kept, and the
+// report says why it stopped.
+func cancelled(ctx context.Context, rep *GenReport) error {
+	if err := ctx.Err(); err != nil {
+		rep.Stopped = "cancelled"
+		return err
+	}
+	return nil
 }
 
 // GenReport summarizes a generation job. Records created before a stop are kept.
@@ -104,7 +123,14 @@ func (g *Generator) ExpandSeeds(ctx context.Context, o SeedOptions) (*GenReport,
 	}
 	rep := &GenReport{}
 	start := g.spent()
-	for i := 0; i < o.N; i++ {
+	defer func() { rep.CostUSD = g.spent() - start }()
+	i := 0
+	defer func() { g.tick(i, o.N) }()
+	for ; i < o.N; i++ {
+		g.tick(i, o.N)
+		if err := cancelled(ctx, rep); err != nil {
+			return rep, err
+		}
 		var shown []*curation.Record
 		var parents []string
 		for j := 0; j < per; j++ {
@@ -143,7 +169,6 @@ func (g *Generator) ExpandSeeds(ctx context.Context, o SeedOptions) (*GenReport,
 		}
 		rep.Created = append(rep.Created, rec.ID)
 	}
-	rep.CostUSD = g.spent() - start
 	return rep, nil
 }
 
@@ -166,24 +191,39 @@ func (g *Generator) GenerateFromDocuments(ctx context.Context, o DocOptions) (*G
 	}
 	rep := &GenReport{}
 	start := g.spent()
-	done := 0
-	for _, path := range o.Paths {
+	defer func() { rep.CostUSD = g.spent() - start }()
+	texts := make([]string, len(o.Paths))
+	total := 0
+	for i, path := range o.Paths {
 		data, err := os.ReadFile(path)
 		if err != nil {
 			return rep, err
 		}
+		texts[i] = string(data)
+		total += len(SplitPassages(texts[i], o.ChunkChars))
+	}
+	if o.MaxPassages > 0 && total > o.MaxPassages {
+		total = o.MaxPassages
+	}
+	done := 0
+	defer func() { g.tick(done, total) }()
+	for i, path := range o.Paths {
 		name := cmp.Or(o.Names[path], filepath.Base(path))
-		for pi, passage := range SplitPassages(string(data), o.ChunkChars) {
+		for pi, passage := range SplitPassages(texts[i], o.ChunkChars) {
 			if o.MaxPassages > 0 && done >= o.MaxPassages {
 				break
+			}
+			g.tick(done, total)
+			if err := cancelled(ctx, rep); err != nil {
+				return rep, err
 			}
 			done++
 			res, err := g.Client.Run(ctx, "doc-qa", DocQAPrompt, map[string]any{"Passage": passage, "K": k, "Instructions": g.Instructions})
 			if err != nil {
+				done--
 				if err := stop(rep, err); err != nil {
 					return rep, err
 				}
-				rep.CostUSD = g.spent() - start
 				return rep, nil
 			}
 			pairs, perr := parseQAList(res.Text)
@@ -209,7 +249,6 @@ func (g *Generator) GenerateFromDocuments(ctx context.Context, o DocOptions) (*G
 			}
 		}
 	}
-	rep.CostUSD = g.spent() - start
 	return rep, nil
 }
 
@@ -235,17 +274,23 @@ func (g *Generator) Distill(ctx context.Context, o DistillOptions) (*GenReport, 
 	if err != nil {
 		return nil, err
 	}
+	var todo []*curation.Record
+	for _, r := range recs {
+		if NeedsAnswer(r) && (o.Limit <= 0 || len(todo) < o.Limit) {
+			todo = append(todo, r)
+		}
+	}
 	rep := &GenReport{}
 	start := g.spent()
-	n := 0
-	for _, r := range recs {
-		if !NeedsAnswer(r) {
-			continue
+	defer func() { rep.CostUSD = g.spent() - start }()
+	i := 0
+	defer func() { g.tick(i, len(todo)) }()
+	for ; i < len(todo); i++ {
+		r := todo[i]
+		g.tick(i, len(todo))
+		if err := cancelled(ctx, rep); err != nil {
+			return rep, err
 		}
-		if o.Limit > 0 && n >= o.Limit {
-			break
-		}
-		n++
 		var msgs []llm.Message
 		for _, m := range r.Messages {
 			msgs = append(msgs, llm.Message{Role: m.Role, Content: m.Content})
@@ -272,7 +317,6 @@ func (g *Generator) Distill(ctx context.Context, o DistillOptions) (*GenReport, 
 		}
 		rep.Created = append(rep.Created, r.ID)
 	}
-	rep.CostUSD = g.spent() - start
 	return rep, nil
 }
 

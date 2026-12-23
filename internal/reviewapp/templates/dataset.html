@@ -1,6 +1,6 @@
 {{template "head" .}}{{with .Data}}{{$m := .Manifest}}
 <div class="page-head"><div><a class="small" href="{{base}}/datasets">← Datasets</a><h1>Dataset <code>{{$m.Version}}</code></h1>
-<p>{{if $.Project}}Project {{$.Project}} · {{end}}built {{$m.CreatedAt.Local.Format "Jan 2, 2006 15:04"}} · train {{index $m.Counts "train"}} · val {{index $m.Counts "val"}} · test {{index $m.Counts "test"}} · seed {{$m.Seed}}</p></div></div>
+<p>{{if $.Project}}Project {{$.Project}} · {{end}}built {{$m.CreatedAt.Local.Format "Jan 2, 2006 15:04"}} · train {{index $m.Counts "train"}} · val {{index $m.Counts "val"}} · test {{index $m.Counts "test"}} · seed {{$m.Seed}}</p>{{if $.Local}}<p class="small"><a href="{{base}}/datasets/{{$m.Version}}/validate">Validate</a> · <a href="{{base}}/datasets/{{$m.Version}}/runs">Runs trained on it</a></p>{{end}}</div></div>
 <div class="grid-2">
   <div class="card"><div class="card-head"><b>Coverage</b><span class="sub">records in this version against the project's targets</span></div>
     <div class="table-wrap"><table><thead><tr><th>Category</th><th>Records</th><th>Target</th></tr></thead><tbody>

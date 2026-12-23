@@ -368,8 +368,9 @@ func (s *Server) jobView(r *http.Request, j *curation.Job) jobView {
 	if len(j.Result) > 0 && string(j.Result) != "null" {
 		var x any
 		json.Unmarshal(j.Result, &x)
-		b, _ := json.MarshalIndent(x, "", "  ")
-		v.Result = string(b)
+		if b, _ := json.MarshalIndent(x, "", "  "); string(b) != "{}" {
+			v.Result = string(b) // a job with no result yet has an empty object
+		}
 		if m, ok := x.(map[string]any); ok {
 			if id, ok := m["run_id"].(string); ok && validName(id) {
 				v.Links = append(v.Links, link{"Run " + id, s.Base + "/runs/" + id})

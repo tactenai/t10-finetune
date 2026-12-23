@@ -25,6 +25,18 @@ The overview also shows what the project spent, and Workbench's bell tells each 
 
 The GIF is a dry run on a local stack: the training and judge models are offline stand-ins, so the scores in it are made up.
 
+## The local review app: run a whole project from the browser
+
+![ft review serve: an operator generates a sales world, confirms a paid job's estimate, reviews records, builds a dataset, fine-tunes, evaluates and opens the registry's lineage](docs/media/review-app-demo.gif)
+
+`ft review serve` is more than a review queue. Reviewers read, edit and approve records; the project's **operators** (`operators:` in `ft.yaml`) also run it from the same pages:
+
+- **Operate:** build, export and back up datasets, generate sales worlds, export gold files, add runs to the registry, and import uploaded files.
+- **Jobs:** every long or paid CLI command has a form. Jobs show live progress, cost so far and their log, and can be cancelled. A paid job stops at its estimate until an operator confirms it. Jobs started from the CLI appear in the same list.
+- **Runs, registry and checks:** each run's evaluation and gate verdict, the registry's lineage from a model back to the people who approved its data, sales worlds as of any day, dataset validation and gold checks.
+
+The app only answers its own pages on this machine (loopback, a CSRF token per process, same-origin for jobs). [docs/web-operations.md](docs/web-operations.md) maps every CLI command to its page; [docs/review.md](docs/review.md) walks through the pages. The GIF is a dry run with offline stand-in models, so its scores are made up; `DEMO_GIF=$PWD/docs/media/review-app-demo.gif go test ./cmd/ft -run TestDemoGIF` records it again.
+
 ## Try the review app with demo data
 
 ```sh

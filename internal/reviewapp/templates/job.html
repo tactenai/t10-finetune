@@ -1,5 +1,5 @@
 {{template "head" .}}
-<div class="page-head"><div><a class="small" href="{{base}}/jobs">← Jobs</a><h1>{{.Data.Info.Title}} <code>{{.Data.J.ID}}</code></h1><p class="small muted">{{.Data.J.Kind}}{{with .Data.Info.Command}} · the same as <code>{{.}}</code>{{end}} · started by {{.Data.J.StartedBy}} · {{.Data.J.CreatedAt.Format "Jan 2 15:04:05"}}</p></div></div>
+<div class="page-head"><div><a class="small" href="{{base}}/jobs">← Jobs</a><h1>{{.Data.Info.Title}} <code>{{.Data.J.ID}}</code></h1><p class="small muted">{{.Data.J.Kind}}{{with .Data.Info.Command}} · the same as <code>{{.}}</code>{{end}} · started by {{.Data.J.StartedBy}} · {{.Data.J.CreatedAt.Local.Format "Jan 2 15:04:05"}}</p></div></div>
 {{with .Data.Changed}}<div class="alert">The inputs changed after the estimate, so job <a href="{{base}}/jobs/{{.}}"><code>{{.}}</code></a>'s estimate was refused and it was cancelled. This job works out a new estimate for the new inputs.</div>{{end}}
 {{template "jobbody.html" .}}
 {{template "foot"}}

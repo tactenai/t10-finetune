@@ -245,3 +245,21 @@ func readAll(resp *http.Response) string {
 	b, _ := io.ReadAll(resp.Body)
 	return string(b)
 }
+
+// TestJobTimesAreLocal: job pages show when a job started in the server's time zone, as the
+// run and dataset pages do, not in the store's UTC.
+func TestJobTimesAreLocal(t *testing.T) {
+	old := time.Local
+	time.Local = time.FixedZone("UTC+5:30", 5*3600+1800) // an offset no test machine is in by chance
+	t.Cleanup(func() { time.Local = old })
+	f, world, _, _ := jobsFixture(t, true)
+	id := f.startJob(t, "source.generate.extraction", url.Values{"world": {world}, "n": {"2"}})
+	j := waitJob(t, f.s, id, inState(curation.JobSucceeded))
+	local, utc := j.CreatedAt.In(time.Local), j.CreatedAt.UTC()
+	if _, body := f.get(t, "/jobs/"+id); !strings.Contains(body, local.Format("Jan 2 15:04:05")) || strings.Contains(body, utc.Format("Jan 2 15:04:05")) {
+		t.Errorf("job page doesn't show %s (local):\n%s", local.Format("Jan 2 15:04:05"), body)
+	}
+	if _, body := f.get(t, "/jobs"); !strings.Contains(body, local.Format("Jan 2 15:04")) || strings.Contains(body, utc.Format("Jan 2 15:04")) {
+		t.Errorf("jobs list doesn't show %s (local):\n%s", local.Format("Jan 2 15:04"), body)
+	}
+}

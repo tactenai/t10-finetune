@@ -10,7 +10,7 @@
 {{with .Log}}<details{{if not $.Data.Done}} open{{end}}><summary class="small">Log (newest last)</summary><pre class="small">{{range .}}{{.}}
 {{end}}</pre></details>{{end}}
 </div></div>
-{{with .Confirm}}<form class="card" method="post" action="{{.Action}}">{{csrf}}<div class="card-head"><b>Confirm the estimate</b><span class="sub">valid until {{.Expires.Format "15:04"}}</span></div><div class="card-body">
+{{with .Confirm}}<form class="card" method="post" action="{{.Action}}">{{csrf}}<div class="card-head"><b>Confirm the estimate</b><span class="sub">valid until {{.Expires.Local.Format "15:04"}}</span></div><div class="card-body">
 <p>{{with .Estimate}}{{if .What}}{{.What}}: {{end}}about <b>${{printf "%.2f" .USD}}</b>, against a spend limit of <b>${{printf "%.2f" .LimitUSD}}</b>.{{end}}</p>
 <p class="small muted">Token <code>{{printf "%.16s" .Token}}…</code>, for these inputs only: change any and the estimate is refused, and a new one is worked out for the new inputs.</p>
 <input type="hidden" name="token" value="{{.Token}}">
